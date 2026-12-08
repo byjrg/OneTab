@@ -1,5 +1,10 @@
 # OneTab changelog
 
+## 1.5
+- Light mode: browser toolbar is white, like Brave's bottom bar, so the address bar no longer floats.
+- Widgets are vertically centred (equal space above and below).
+- Background option always visible in General: system, always light, always dark or at night.
+
 ## 1.4
 - Renamed to OneTab, new logo, credit to Bonjourr in the settings footer, LICENSE and FORK.md in the package.
 - Removed weather (widget, settings and code). Greetings stay.

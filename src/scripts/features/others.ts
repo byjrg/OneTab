@@ -72,9 +72,9 @@ export function pageControl(val: { width?: number; gap?: number }, isEvent?: tru
 
 let currentThemeMode: string
 
-// Fork: browser toolbar colour matches the top of the fixed One UI background.
-// Keep in sync with --oui-bg-a in src/styles/oneui.css
-const THEME_COLORS = { light: '#cfdef8', dark: '#07111f' } as const
+// Fork: browser toolbar colour matches Brave's bottom bar (white in light mode),
+// so the address bar doesn't float over the background.
+const THEME_COLORS = { light: '#ffffff', dark: '#07111f' } as const
 
 function applyTheme(theme: 'light' | 'dark'): void {
     document.documentElement.dataset.theme = theme
