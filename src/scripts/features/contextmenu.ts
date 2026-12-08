@@ -6,7 +6,6 @@ import { onclickdown } from 'clickdown/mod'
 import { quotes } from './quotes.ts'
 import { searchbar } from './searchbar.ts'
 import { turnRefreshButton } from '../shared/dom.ts'
-import { storage } from '../storage.ts'
 import type { SearchEngines } from '../../types/shared.ts'
 
 interface EventLocation {

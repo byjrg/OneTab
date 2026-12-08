@@ -1,5 +1,4 @@
-import { existsSync, mkdirSync } from 'node:fs'
-const ensureDirSync = (p: string): void => { mkdirSync(p, { recursive: true }) }
+import { ensureDirSync, existsSync } from '@std/fs'
 import { buildSync } from 'esbuild'
 import { httpServer } from './serve.ts'
 
