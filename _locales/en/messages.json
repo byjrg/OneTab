@@ -1,0 +1,10 @@
+{
+    "extensionName": {
+        "message": "Bonjourr · Minimalist New Tab Page",
+        "description": "extension name"
+    },
+    "extensionDesc": {
+        "message": "A beautiful and customizable new tab page inspired by iOS, designed for a calm and focused browsing experience.",
+        "description": "extension description"
+    }
+}

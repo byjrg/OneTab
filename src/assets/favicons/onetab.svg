@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b9bff"/>
+      <stop offset="1" stop-color="#2659e0"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="288" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="288" fill="url(#shine)"/>
+  <!-- inactive tab behind -->
+  <path fill="#ffffff" fill-opacity="0.38" d="
+    M 520 430 L 556 318 Q 568 282 608 282 L 724 282 Q 764 282 776 318 L 812 430 Z"/>
+  <!-- active tab + page -->
+  <path fill="#ffffff" d="
+    M 196 786
+    L 196 470
+    Q 196 418 240 412
+    L 264 318
+    Q 274 282 314 282
+    L 446 282
+    Q 486 282 496 318
+    L 520 412
+    L 772 412
+    Q 828 412 828 468
+    L 828 786
+    Q 828 830 784 830
+    L 240 830
+    Q 196 830 196 786 Z"/>
+  <!-- the numeral one -->
+  <path fill="#2f68ea" transform="translate(22 0)" d="
+    M 540 488
+    Q 564 488 564 512
+    L 564 730
+    Q 564 762 532 762
+    Q 500 762 500 730
+    L 500 566
+    L 464 590
+    Q 442 604 426 586
+    Q 412 566 432 550
+    L 508 496
+    Q 520 488 540 488 Z"/>
+</svg>
