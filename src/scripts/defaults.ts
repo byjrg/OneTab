@@ -1,4 +1,4 @@
-import { langList } from './langs.ts'
+import type { langList } from './langs.ts'
 
 import type { Navigator } from '../types/shared.ts'
 import type { Local } from '../types/local.ts'
@@ -11,7 +11,7 @@ const mobileUA = 'Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini'
 export const CURRENT_VERSION = '22.4.0'
 
 // Fork: OneTab's own version (manifest version), based on Bonjourr CURRENT_VERSION
-export const FORK_VERSION = '1.7'
+export const FORK_VERSION = '1.8'
 
 export const API_DOMAIN = 'https://services.bonjourr.fr'
 
@@ -62,14 +62,8 @@ export const IS_MOBILE = navigator.userAgentData
     ? navigator.userAgentData.mobile
     : mobileUA.some((ua) => navigator.userAgent.includes(ua))
 
-const DEFAULT_LANG = (() => {
-    for (const code of Object.keys(langList)) {
-        if (navigator.language.replace('-', '_').includes(code)) {
-            return code as keyof typeof langList
-        }
-    }
-    return 'en'
-})()
+// Fork: OneTab is Spanish only
+const DEFAULT_LANG = 'es' as keyof typeof langList
 
 // Countries that use imperial units (Fahrenheit): US, Liberia, Myanmar, some Caribbean islands
 const DEFAULT_UNIT = (() => {
@@ -205,7 +199,7 @@ export const SYNC_DEFAULT: Sync = {
     quotes: {
         on: false,
         author: false,
-        type: DEFAULT_LANG === 'zh-CN' ? 'hitokoto' : 'classic',
+        type: 'classic',
         frequency: 'day',
         last: undefined,
     },

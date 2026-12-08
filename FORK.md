@@ -21,3 +21,4 @@ Based on Bonjourr 22.4.0. OneTab versions start at 1.0; the first public build i
 - Settings button at the bottom left, half size, opens with a double tap.
 - Background option (system, always light, always dark, at night) always visible.
 - New name and logo.
+- Spanish only: other languages, the language selector and the translation system removed.

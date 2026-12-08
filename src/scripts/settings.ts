@@ -1,7 +1,7 @@
-import { darkmode, tabTitle } from './features/others.ts'
+import { darkmode } from './features/others.ts'
 import { customFont, fontIsAvailable, systemfont } from './features/fonts.ts'
 import { hideElements } from './features/hide.ts'
-import { changeGroupTitle, initGroups } from './features/links/groups.ts'
+import { initGroups } from './features/links/groups.ts'
 import { synchronization } from './features/synchronization/index.ts'
 import { linksImport } from './features/links/bookmarks.ts'
 import { quickLinks } from './features/links/index.ts'
@@ -9,20 +9,17 @@ import { openSettingsButtonEvent } from './features/contextmenu.ts'
 
 import { fadeOut, webkitRangeTrackColor } from './shared/dom.ts'
 import { BROWSER, FORK_VERSION, IS_MOBILE, PLATFORM, SYNC_DEFAULT } from './defaults.ts'
-import { toggleTraduction, tradThis, traduction, translateAriaLabels } from './utils/translations.ts'
+import { translateAriaLabels } from './utils/translations.ts'
 import { settingsNotifications } from './utils/notifications.ts'
 import { getPermissions } from './utils/permissions.ts'
 import { loadCallbacks } from './utils/onsettingsload.ts'
-import { getLangForSite } from './utils/translations.ts'
 import { onclickdown } from 'clickdown/mod'
 import { filterData } from './compatibility/apply.ts'
 import { stringify } from './utils/stringify.ts'
 import { debounce } from './utils/debounce.ts'
-import { langList } from './langs.ts'
 import { storage } from './storage.ts'
 import { parse } from './utils/parse.ts'
 
-import type { Langs } from '../types/shared.ts'
 import type { Sync } from '../types/sync.ts'
 import type { Local } from '../types/local.ts'
 
@@ -102,9 +99,7 @@ function settingsInitEvent(event: Event): void {
     document.removeEventListener('toggle-settings', settingsInitEvent)
 
     showall(sync.showall, false)
-    traduction(settings, sync.lang)
     translatePlaceholders()
-    localiseSiteLinks()
     initOptionsValues(sync, local)
     initOptionsEvents()
     settingsFooter()
@@ -187,25 +182,12 @@ function initOptionsValues(data: Sync, local: Local): void {
     // Change edit tips on mobile
     if (IS_MOBILE) {
         const tooltiptext = domsettings.querySelector('.tooltiptext .instructions')
-        const text = tradThis('Edit your Quick Links by long-pressing the icon.')
+        const text = 'Mantén pulsado un icono para editar el enlace.'
 
         if (tooltiptext) {
             tooltiptext.textContent = text
         }
     }
-
-    // inserts languages in select
-    const langInput = paramId('i_lang')
-
-    for (const [code, title] of Object.entries(langList)) {
-        const option = document.createElement('option')
-        option.value = code
-        option.text = title
-        langInput.appendChild(option)
-    }
-
-    // must be init after children appening
-    setInput('i_lang', data.lang || 'en')
 
     // Activate feature options
     toggleSettingsDropdown('quicklinks_options', data.quicklinks)
@@ -239,7 +221,7 @@ function initOptionsValues(data: Sync, local: Local): void {
         } else if (PLATFORM === 'safari') {
             browserSyncOption.textContent = 'Safari'
         } else {
-            browserSyncOption.textContent = tradThis('Automatic')
+            browserSyncOption.textContent = 'Automático'
         }
     }
 
@@ -271,10 +253,6 @@ function initOptionsEvents(): void {
 
     onclickdown(paramId('i_showall'), (_, target) => {
         showall(target.checked, true)
-    })
-
-    paramId('i_lang').addEventListener('change', function (): void {
-        switchLangs(this.value as Langs)
     })
 
     paramId('i_dark').addEventListener('change', function (): void {
@@ -514,56 +492,15 @@ function initOptionsEvents(): void {
 
 function translatePlaceholders(): void {
     const cases = [
-        ['i_title', 'Name'],
-        ['i_greeting', 'Name'],
-        ['i_greetmorning', 'Hello, $name!'],
-        ['i_greetafternoon', 'Good afternoon'],
-        ['i_greetevening', 'Good evening'],
-        ['i_greetlateevening', 'Good evening'],
-        ['i_greetnight', 'Good night'],
-        ['i_tabtitle', 'New tab'],
-        ['i_sbrequest', 'Search query: %s'],
-        ['i_sbplaceholder', 'Search'],
-        ['css-editor-textarea', 'Type in your custom CSS'],
-        ['i_importtext', 'or paste as text'],
-        ['i_addlink-title', 'Title'],
-        ['i_addlink-url', 'example.com'],
-        ['i_qtlist', 'Author, Your quote.\nAuthor, Your second quote.'],
+        ['i_title', 'Nombre'],
+        ['i_importtext', 'o pega aquí los ajustes como texto'],
+        ['i_addlink-title', 'Título'],
+        ['i_addlink-url', 'ejemplo.com'],
     ]
 
     for (const [id, text] of cases) {
-        document.getElementById(id)?.setAttribute('placeholder', tradThis(text))
+        document.getElementById(id)?.setAttribute('placeholder', text)
     }
-}
-
-function localiseSiteLinks(): void {
-    const siteLang = getLangForSite()
-
-    if (siteLang === 'en') return
-
-    for (const link of document.querySelectorAll<HTMLLinkElement>('a.site-link')) {
-        const url = new URL(link.href)
-
-        url.pathname = `/${siteLang}${url.pathname}`
-        link.href = url.toString()
-    }
-}
-
-async function switchLangs(nextLang: Langs): Promise<void> {
-    await toggleTraduction(nextLang)
-
-    storage.sync.set({ lang: nextLang })
-    document.documentElement.setAttribute('lang', nextLang)
-
-    const data = await storage.sync.get()
-
-    data.lang = nextLang
-    changeGroupTitle({ old: '', new: '' }, data)
-    tabTitle('')
-    customFont(undefined, { lang: true })
-    settingsFooter()
-    translatePlaceholders()
-    translateAriaLabels('all')
 }
 
 function showall(val: boolean, event: boolean): void {
@@ -723,9 +660,9 @@ function copySettings(): void {
         navigator.clipboard.writeText(pre?.value ?? '{}')
 
         if (copybtn) {
-            copybtn.textContent = tradThis('Copied!')
+            copybtn.textContent = '¡Copiado!'
             setTimeout(() => {
-                copybtn.textContent = tradThis('Copy')
+                copybtn.textContent = 'Copiar'
             }, 1000)
         }
     } catch (_error) {

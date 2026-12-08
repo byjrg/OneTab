@@ -4,7 +4,6 @@ import { togglePinGroup } from './groups.ts'
 import { quickLinks } from './index.ts'
 
 import { getComposedPath } from '../../shared/dom.ts'
-import { tradThis } from '../../utils/translations.ts'
 import { storage } from '../../storage.ts'
 
 import type { LinkIconType } from '../../../types/shared.ts'
@@ -145,7 +144,7 @@ export async function populateDialogWithEditLink(
             const iconValue = link.icon?.value ?? ''
 
             domiconurl.value = ''
-            domiconfilelabel.textContent = tradThis('No file chosen')
+            domiconfilelabel.textContent = 'Ningún archivo elegido'
 
             if (iconType === 'url' && iconValue) {
                 domiconurl.value = iconValue
@@ -256,23 +255,23 @@ function toggleEditInputs(): string[] {
 
     if (deleteButtonTxt) {
         if (selectall) {
-            deleteButtonTxt.textContent = tradThis('Delete selected')
+            deleteButtonTxt.textContent = 'Eliminar seleccionados'
         } else if (target.folder) {
-            deleteButtonTxt.textContent = tradThis('Delete folder')
+            deleteButtonTxt.textContent = 'Eliminar carpeta'
         } else if (target.link) {
-            deleteButtonTxt.textContent = tradThis('Delete link')
+            deleteButtonTxt.textContent = 'Eliminar enlace'
         } else if (target.title) {
-            deleteButtonTxt.textContent = tradThis('Delete group')
+            deleteButtonTxt.textContent = 'Eliminar grupo'
         }
     }
 
     if (addButtonTxt) {
         if (selectall) {
-            addButtonTxt.textContent = tradThis('Create new folder')
+            addButtonTxt.textContent = 'Crear nueva carpeta'
         } else if (target.title) {
-            addButtonTxt.textContent = tradThis('Add new group')
+            addButtonTxt.textContent = 'Añadir nuevo grupo'
         } else {
-            addButtonTxt.textContent = tradThis('Add new link')
+            addButtonTxt.textContent = 'Añadir nuevo enlace'
         }
     }
 

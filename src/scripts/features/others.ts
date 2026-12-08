@@ -1,14 +1,13 @@
 import { minutator, suntime } from '../shared/time.ts'
 import { stringMaxSize } from '../shared/generic.ts'
 import { eventDebounce } from '../utils/debounce.ts'
-import { tradThis } from '../utils/translations.ts'
 import { storage } from '../storage.ts'
 import { isTypingTarget } from './links/helpers.ts'
 
 export function tabTitle(val?: string, isEvent?: true): void {
     val ??= ''
 
-    const tabTitle = stringMaxSize(val, 80) || tradThis('New tab')
+    const tabTitle = stringMaxSize(val, 80) || 'Nueva pestaña'
 
     if (tabTitle !== document.title) {
         document.title = tabTitle

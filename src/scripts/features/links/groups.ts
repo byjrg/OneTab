@@ -4,7 +4,6 @@ import { initblocks } from './index.ts'
 import { startDrag } from './drag.ts'
 
 import { transitioner } from '../../utils/transitioner.ts'
-import { tradThis } from '../../utils/translations.ts'
 import { storage } from '../../storage.ts'
 
 import type { LinkGroups, Sync } from '../../../types/sync.ts'
@@ -49,12 +48,12 @@ function createGroups(linkgroups: LinkGroups): void {
         button.classList.toggle('synced', synced.includes(group))
 
         if (isTopSite) {
-            button.textContent = tradThis('Most visited')
+            button.textContent = 'Más visitados'
             button.classList.add('topsites-title')
         }
 
         if (isDefault) {
-            button.textContent = tradThis('Default group')
+            button.textContent = 'Grupo por defecto'
         }
 
         if (isAddMore) {

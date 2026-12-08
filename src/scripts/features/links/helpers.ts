@@ -1,6 +1,5 @@
 import { stringMaxSize } from '../../shared/generic.ts'
 import { API_DOMAIN } from '../../defaults.ts'
-import { tradThis } from '../../utils/translations.ts'
 
 import type { Link, LinkElem, LinkIconType } from '../../../types/shared.ts'
 import type { Sync } from '../../../types/sync.ts'
@@ -48,7 +47,7 @@ export function createTitle(link: Link): string {
         if (isElem(link)) {
             link.title = new URL(link.url)?.hostname.replace('www.', '')
         } else {
-            link.title = tradThis('folder')
+            link.title = 'carpeta'
         }
     } catch (_) {
         //

@@ -2,10 +2,10 @@
     "manifest_version": 3,
     "name": "OneTab",
     "short_name": "OneTab",
-    "version": "1.7",
-    "description": "One UI start page for new tabs on Brave Android. Unofficial fork of Bonjourr (GPL-3.0).",
+    "version": "1.8",
+    "description": "Página de nueva pestaña con estilo One UI para Brave en Android. Fork no oficial de Bonjourr (GPL-3.0).",
     "author": "OneTab, fork of Bonjourr by Victor Azevedo and Tahoe Beetschen",
-    "default_locale": "en",
+    "default_locale": "es",
     "icons": {
         "128": "src/assets/favicons/favicon-128x128.png"
     },

@@ -1,5 +1,10 @@
 # OneTab changelog
 
+## 1.8
+- Spanish only: all texts are written in Spanish in the HTML and code. Removed the other 45 languages,
+  the language selector and the translation system (nothing is translated or downloaded at runtime).
+- Thinner, outline gear for the settings button, readable at small size.
+
 ## 1.7
 - "Hide settings icon" is back (General). The hidden button still opens settings with a double tap,
   and shows up while waiting for the second tap.

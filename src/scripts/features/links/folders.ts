@@ -2,7 +2,6 @@ import { getLiFromEvent, getLinksInFolder } from './helpers.ts'
 import { initblocks } from './index.ts'
 
 import { transitioner } from '../../utils/transitioner.ts'
-import { tradThis } from '../../utils/translations.ts'
 import { storage } from '../../storage.ts'
 
 import type { LinkFolder } from '../../../types/shared.ts'
@@ -76,7 +75,7 @@ function openFolder(data: Sync, li: HTMLLIElement): void {
         initblocks(data)
 
         if (linktitle) {
-            linktitle.textContent = folder?.title || tradThis('Folder')
+            linktitle.textContent = folder?.title || 'Carpeta'
         }
     }
 

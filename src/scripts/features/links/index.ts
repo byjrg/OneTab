@@ -19,7 +19,6 @@ import { randomString, stringMaxSize } from '../../shared/generic.ts'
 import { displayInterface } from '../../shared/display.ts'
 import { getHTMLTemplate } from '../../shared/dom.ts'
 import { eventDebounce } from '../../utils/debounce.ts'
-import { tradThis } from '../../utils/translations.ts'
 import { storage } from '../../storage.ts'
 
 import type { Link, LinkElem, LinkFolder, LinkIcon } from '../../../types/shared.ts'
@@ -234,13 +233,13 @@ export function initblocks(sync: Sync, local?: Local): true {
         domlinkblocks.prepend(linkgroup)
 
         if (group.title === 'topsites') {
-            linktitle.textContent = tradThis('Most visited')
+            linktitle.textContent = 'Más visitados'
             linktitle.classList.add('topsites-title')
             linkgroup.classList.add('topsites-group')
         }
 
         if (group.title === 'default') {
-            linktitle.textContent = tradThis('Default group')
+            linktitle.textContent = 'Grupo por defecto'
         }
     }
 

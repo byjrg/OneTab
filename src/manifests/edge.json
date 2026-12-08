@@ -5,7 +5,7 @@
     "version": "22.4.0",
     "description": "__MSG_extensionDesc__",
     "author": "Victor Azevedo and Tahoe Beetschen",
-    "default_locale": "en",
+    "default_locale": "es",
     "icons": {
         "128": "src/assets/favicons/favicon-128x128.png"
     },

@@ -1,5 +1,4 @@
 import { addGridWidget, defaultLayouts, gridParse, gridStringify, removeGridWidget } from './layout-helpers.ts'
-import { countryCodeToLanguageCode } from '../utils/translations.ts'
 import { SEARCHBAR_ENGINES, SYNC_DEFAULT } from '../defaults.ts'
 import { randomString } from '../shared/generic.ts'
 import { bundleLinks } from '../utils/bundlelinks.ts'
@@ -244,7 +243,8 @@ export function quotesJsonToCsv(data: Import): Import {
 }
 
 export function toIsoLanguageCode(data: Import): Import {
-    data.lang = countryCodeToLanguageCode(data.lang ?? 'en')
+    // Fork: OneTab is Spanish only
+    data.lang = 'es'
     return data
 }
 

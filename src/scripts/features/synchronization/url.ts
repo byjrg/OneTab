@@ -1,4 +1,3 @@
-import { tradThis } from '../../utils/translations.ts'
 import type { Sync } from '../../../types/sync.ts'
 
 export async function receiveFromURL(url = ''): Promise<Sync> {
@@ -40,8 +39,8 @@ export async function isDistantUrlValid(url = ''): Promise<boolean> {
 }
 
 const DISTANT_ERROR = {
-    URL: tradThis('Not a valid URL'),
-    FAIL: tradThis('Cannot access resource right now'),
-    PROXY: tradThis('Cannot access resource, even with proxy'),
-    JSON: tradThis('Response is not valid JSON'),
+    URL: 'URL no válida',
+    FAIL: 'No se puede acceder al recurso en este momento',
+    PROXY: 'No se puede acceder al recurso, ni siquiera con el proxy',
+    JSON: 'La respuesta no es JSON válido',
 }

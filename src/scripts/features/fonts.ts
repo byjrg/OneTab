@@ -1,4 +1,3 @@
-import { tradThis } from '../utils/translations.ts'
 import { displayInterface } from '../shared/display.ts'
 import { onSettingsLoad } from '../utils/onsettingsload.ts'
 import { eventDebounce } from '../utils/debounce.ts'
@@ -143,7 +142,7 @@ async function updateFontFamily(data: Sync, family: string): Promise<Font> {
         const weightlist = navigator.onLine ? await googleFontWeights(family) : undefined
 
         if (!weightlist) {
-            familyForm.warn(tradThis('Cannot load this font'))
+            familyForm.warn('No se puede cargar esta fuente')
             return data.font
         }
 
@@ -276,7 +275,7 @@ function systemFontChecker(family: string): boolean {
 
     const p = document.createElement('p')
     p.setAttribute('style', 'position: absolute; opacity: 0; font-family: invalid font;')
-    p.textContent = `mqlskdjfhgpaozieurytwnxbcv?./,;:1234567890${tradThis('New tab')}`
+    p.textContent = `mqlskdjfhgpaozieurytwnxbcv?./,;:1234567890${'Nueva pestaña'}`
     document.getElementById('interface')?.prepend(p)
 
     const firstW = p.getBoundingClientRect().width

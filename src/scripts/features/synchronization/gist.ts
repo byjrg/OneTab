@@ -1,4 +1,4 @@
-import { getLang, tradThis } from '../../utils/translations.ts'
+import { getLang } from '../../utils/translations.ts'
 import { isStorageDefault } from '../../storage.ts'
 
 import type { Sync } from '../../../types/sync.ts'
@@ -30,13 +30,13 @@ export async function setGistStatus(token?: string, id?: string): Promise<boolea
 
     if (!token) {
         document.querySelector('#gist-sync-status')?.remove()
-        base.textContent = tradThis('Waiting for authentification')
+        base.textContent = 'Esperando la autenticación'
         return false
     }
 
     if (!id) {
         document.querySelector('#gist-sync-status')?.remove()
-        base.textContent = tradThis('No saved data yet')
+        base.textContent = 'No hay datos guardados aún'
         return false
     }
 
@@ -44,7 +44,7 @@ export async function setGistStatus(token?: string, id?: string): Promise<boolea
 
     if (resp.status !== 200) {
         document.querySelector('#gist-sync-status')?.remove()
-        base.textContent = tradThis('No saved data yet')
+        base.textContent = 'No hay datos guardados aún'
         return false
     }
 
@@ -67,7 +67,7 @@ export async function setGistStatus(token?: string, id?: string): Promise<boolea
 
     wrapper?.appendChild(link)
 
-    base.textContent = tradThis('Last update')
+    base.textContent = 'Última actualización'
 
     return true
 }
@@ -220,11 +220,11 @@ function gistHeaders(token: string): HeadersInit {
 }
 
 const GIST_ERROR = {
-    ID: tradThis('Invalid Gist ID in settings.'),
-    TOKEN: tradThis('Invalid token.'),
-    NOGIST: tradThis('Bonjourr file not found in Gists.'),
-    NOCONN: tradThis('Cannot connect to GitHub.'),
-    JSON: tradThis('Invalid JSON response from GitHub.'),
-    OTHER: tradThis('Unexpected GitHub Gist error.'),
-    DEFAULT: tradThis('Tried to send default config.'),
+    ID: 'ID de Gist inválido en la configuración.',
+    TOKEN: 'Token inválido.',
+    NOGIST: 'No se encontró el archivo de OneTab en tus Gists.',
+    NOCONN: 'No se puede conectar a GitHub.',
+    JSON: 'Respuesta JSON inválida de GitHub.',
+    OTHER: 'Error inesperado de GitHub Gist.',
+    DEFAULT: 'Se intentó enviar la configuración por defecto.',
 }

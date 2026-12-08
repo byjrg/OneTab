@@ -6,7 +6,7 @@
     "description": "__MSG_extensionDesc__",
     "author": "Victor Azevedo and Tahoe Beetschen",
     "homepage_url": "https://bonjourr.fr",
-    "default_locale": "en",
+    "default_locale": "es",
     "icons": {
         "128": "src/assets/favicons/favicon-128x128.png"
     },

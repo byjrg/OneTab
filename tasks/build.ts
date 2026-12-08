@@ -238,44 +238,15 @@ function manifests(platform: Platform): void {
 }
 
 function locales(platform: Platform): void {
-    const langs = Array.from(Deno.readDirSync('_locales'))
-        .filter((entry) => entry.isDirectory && entry.name !== '.DS_Store')
-        .map((entry) => entry.name)
-
-    for (const lang of langs) {
-        const output = `release/${platform}/_locales/${lang}`
-
-        ensureDirSync(output)
-
-        Deno.copyFileSync(
-            `_locales/${lang}/translations.json`,
-            `${output}/translations.json`,
-        )
-
-        if (platform !== 'online') {
-            Deno.copyFileSync(
-                `_locales/${lang}/messages.json`,
-                `${output}/messages.json`,
-            )
-        }
-
-        /**
-         * #873
-         * Duplicates language variant _locales with underscores
-         * because the Chrome Web Stores/Edge do not use the correct ISO standard for language codes
-         */
-        if ((platform === 'chrome' || platform === 'edge') && lang.includes('-')) {
-            const undercoredLang = lang.replaceAll('-', '_')
-            const output = `release/${platform}/_locales/${undercoredLang}`
-
-            ensureDirSync(output)
-
-            Deno.copyFileSync(
-                `_locales/${lang}/messages.json`,
-                `${output}/messages.json`,
-            )
-        }
+    // Fork: OneTab is Spanish only. Texts live in the HTML and code; the browser
+    // only needs the Spanish messages.json because the manifest's default locale is "es".
+    if (platform === 'online') {
+        return
     }
+
+    const output = `release/${platform}/_locales/es`
+    ensureDirSync(output)
+    Deno.copyFileSync('_locales/es/messages.json', `${output}/messages.json`)
 }
 
 // Deno stuff

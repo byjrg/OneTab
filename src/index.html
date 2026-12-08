@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" dir="auto">
+<html lang="es" dir="auto">
     <head>
-        <title>New tab</title>
+        <title>Nueva pestaña</title>
 
         <meta charset="utf-8" />
         <meta name="theme-color" content="#ffffff" />
@@ -29,19 +29,19 @@
         <dialog id="contextmenu">
             <form id="editlink-form">
                 <label id="edit-title" autofocus>
-                    <span class="trn">Title</span>
+                    <span>Título</span>
                     <input
                         id="e-title"
                         type="text"
                         name="e-title"
                         maxlength="64"
                         autocomplete="off"
-                        placeholder="Example"
+                        placeholder="Ejemplo"
                     />
                 </label>
 
                 <label id="edit-url">
-                    <span class="trn">Link</span>
+                    <span>Enlace</span>
                     <input
                         id="e-url"
                         type="text"
@@ -55,22 +55,22 @@
                 </label>
 
                 <label id="edit-icon">
-                    <span class="trn">Icon</span>
+                    <span>Icono</span>
                     <select name="edit-icon" id="e-icon-type">
-                        <option value="auto" class="trn">Website favicon</option>
-                        <option value="file" class="trn">Local file</option>
-                        <option value="url" class="trn">URL</option>
+                        <option value="auto">Favicon del sitio web</option>
+                        <option value="file">Archivo local</option>
+                        <option value="url">URL</option>
                     </select>
                 </label>
 
                 <label id="edit-icon-file">
-                    <span class="trn">File</span>
+                    <span>Archivo</span>
                     <input id="e-icon-file" type="file" name="edit-icon-file" accept="image/*" />
-                    <span id="e-icon-file-label" class="trn">No file chosen</span>
+                    <span id="e-icon-file-label">Ningún archivo elegido</span>
                 </label>
 
                 <label id="edit-icon-url">
-                    <span class="trn">URL</span>
+                    <span>URL</span>
                     <input
                         id="e-icon-url"
                         type="url"
@@ -83,13 +83,13 @@
 
                 <hr />
 
-                <!-- <button type="submit" class="trn" id="edit-inputs">Submit from inputs</button> -->
+                <!-- <button type="submit" id="edit-inputs">Enviar</button> -->
                 <button type="submit" class="btn-red" id="edit-delete" formnovalidate>
                     <svg class="contextmenu-icon" aria-hidden="true">
                         <use href="src/assets/interface/contextmenu-sprites.svg#contextmenu-delete"></use>
                     </svg>
 
-                    <span class="trn">Delete something</span>
+                    <span>Eliminar</span>
                 </button>
 
                 <button type="submit" id="edit-refresh">
@@ -97,7 +97,7 @@
                         <use href="src/assets/interface/contextmenu-sprites.svg#contextmenu-refresh"></use>
                     </svg>
 
-                    <span class="trn">Refresh icon</span>
+                    <span>Actualizar icono</span>
                 </button>
 
                 <button type="submit" id="edit-add">
@@ -105,7 +105,7 @@
                         <use href="src/assets/interface/contextmenu-sprites.svg#contextmenu-add"></use>
                     </svg>
 
-                    <span class="trn">Add something</span>
+                    <span>Añadir</span>
                 </button>
 
                 <button type="submit" id="edit-pin">
@@ -113,7 +113,7 @@
                         <use href="src/assets/interface/contextmenu-sprites.svg#contextmenu-locked"></use>
                     </svg>
 
-                    <span class="trn">Pin group</span>
+                    <span>Fijar grupo</span>
                 </button>
 
                 <button type="submit" id="edit-unpin">
@@ -121,7 +121,7 @@
                         <use href="src/assets/interface/contextmenu-sprites.svg#contextmenu-unlocked"></use>
                     </svg>
 
-                    <span class="trn">Unpin group</span>
+                    <span>Desfijar grupo</span>
                 </button>
 
                 <button type="submit" id="edit-unfolder">
@@ -129,16 +129,16 @@
                         <use href="src/assets/interface/contextmenu-sprites.svg#contextmenu-undo-2"></use>
                     </svg>
 
-                    <span class="trn">Remove from folder</span>
+                    <span>Eliminar de carpeta</span>
                 </button>
 
                 <button type="submit" id="edit-apply">
                     <svg class="contextmenu-icon" aria-hidden="true">
                         <use href="src/assets/interface/contextmenu-sprites.svg#contextmenu-save"></use>
                     </svg>
-                    <span class="trn">Apply changes</span>
+                    <span>Aplicar cambios</span>
                 </button>
-                <button type="submit" class="trn" id="edit-synced">Synced links cannot be modified</button>
+                <button type="submit" id="edit-synced">Los enlaces sincronizados no se pueden modificar</button>
             </form>
 
             <div id="contextActions">
@@ -150,14 +150,14 @@
                     <svg class="contextmenu-icon" aria-hidden="true">
                         <use href="src/assets/interface/contextmenu-sprites.svg#contextmenu-links"></use>
                     </svg>
-                    <span class="trn">Edit quick links settings</span>
+                    <span>Ajustes de los enlaces rápidos</span>
                 </button>
 
                 <button data-action="add-new-link">
                     <svg class="contextmenu-icon" aria-hidden="true">
                         <use href="src/assets/interface/contextmenu-sprites.svg#contextmenu-add"></use>
                     </svg>
-                    <span class="trn">Add new quick link</span>
+                    <span>Añadir enlace rápido</span>
                 </button>
             </div>
 
@@ -176,8 +176,8 @@
 
 
         <div id="show-settings" data-hide="settingsicon">
-            <button title="Toggle settings menu">
-                <svg class="settings-gear" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill-rule="evenodd" d="M9.49 4.72 L9.84 2.24 L14.16 2.24 L14.51 4.72 L15.38 5.08 L17.37 3.57 L20.43 6.63 L18.92 8.62 L19.28 9.49 L21.76 9.84 L21.76 14.16 L19.28 14.51 L18.92 15.38 L20.43 17.37 L17.37 20.43 L15.38 18.92 L14.51 19.28 L14.16 21.76 L9.84 21.76 L9.49 19.28 L8.62 18.92 L6.63 20.43 L3.57 17.37 L5.08 15.38 L4.72 14.51 L2.24 14.16 L2.24 9.84 L4.72 9.49 L5.08 8.62 L3.57 6.63 L6.63 3.57 L8.62 5.08 Z M15.30 12 A3.3 3.3 0 1 0 8.70 12 A3.3 3.3 0 1 0 15.30 12 Z"/></svg>
+            <button title="Abrir o cerrar las opciones">
+                <svg class="settings-gear" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9.59 4.79 L10.09 2.59 L13.91 2.59 L14.41 4.79 L15.39 5.20 L17.30 3.99 L20.01 6.70 L18.80 8.61 L19.21 9.59 L21.41 10.09 L21.41 13.91 L19.21 14.41 L18.80 15.39 L20.01 17.30 L17.30 20.01 L15.39 18.80 L14.41 19.21 L13.91 21.41 L10.09 21.41 L9.59 19.21 L8.61 18.80 L6.70 20.01 L3.99 17.30 L5.20 15.39 L4.79 14.41 L2.59 13.91 L2.59 10.09 L4.79 9.59 L5.20 8.61 L3.99 6.70 L6.70 3.99 L8.61 5.20 Z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
         </div>
 
@@ -191,20 +191,20 @@
                     <div id="bookmarks-header">
                         <div id="bookmarks-intro">
                             <!-- deno-fmt-ignore -->
-                            <span class="trn">
-                                Synchronized groups are automatically updated to match your browser bookmarks. Learn more on
+                            <span>
+                                Los grupos sincronizados se actualizan solos para coincidir con los marcadores del navegador. Más información en
                             </span>
 
                             <a
-                                class="trn site-link"
+                                class="site-link"
                                 target="_blank"
                                 href="https://bonjourr.fr/docs/widgets/quick-links/#link-groups"
-                            >our documentation</a>.
+                            >nuestra documentación</a>.
                         </div>
 
                         <div id="bookmarks-buttons">
-                            <button id="bmk_close" class="trn btn-red">Close</button>
-                            <button id="bmk_apply" class="trn" disabled>Import selection</button>
+                            <button id="bmk_close" class="btn-red">Cerrar</button>
+                            <button id="bmk_apply" disabled>Importar selección</button>
                         </div>
                     </div>
 
@@ -217,11 +217,11 @@
                     <div class="bookmarks-folder-title">
                         <h2>
                             <span class="bookmarks-folder-title-content"></span>
-                            <span class="bookmarks-folder-title-synced trn">(synced)</span>
+                            <span class="bookmarks-folder-title-synced">(sincronizado)</span>
                         </h2>
                         <div>
-                            <button class="trn b_bookmarks-folder-select">Select group</button>
-                            <button class="trn b_bookmarks-folder-sync" disabled>Sync with browser</button>
+                            <button class="b_bookmarks-folder-select">Seleccionar grupo</button>
+                            <button class="b_bookmarks-folder-sync" disabled>Sincronizar con el navegador</button>
                         </div>
                     </div>
                     <ol></ol>
@@ -272,30 +272,29 @@
             <template id="opera-explainer-template">
                 <dialog id="opera-explainer">
                     <div>
-                        <h1 class="trn">Ok so... this is embarassing 😅</h1>
+                        <h1>Vaya… esto es un poco incómodo 😅</h1>
 
-                        <p class="trn">
-                            Opera does not allow extensions to modify its new tab. While there is no official statement,
-                            we believe this is because ads on their speed dial is a good revenue source for them.
+                        <p>
+                            Opera no permite que las extensiones modifiquen su nueva pestaña. Si bien no hay una declaración oficial, creemos que esto se debe a que los anuncios en su marcación rápida son una buena fuente de ingresos para ellos.
                         </p>
 
-                        <h2 class="trn">What to do from here?</h2>
+                        <h2>¿Qué hacer desde aquí?</h2>
 
                         <ul>
-                            <li class="trn">Remove Bonjourr and use Opera speed dial</li>
-                            <li class="trn">Use a similar browser like Brave or Vivaldi</li>
+                            <li>Quitar OneTab y usar la marcación rápida de Opera</li>
+                            <li>Usa un navegador parecido, como Brave o Vivaldi</li>
                             <li>
-                                <span class="trn">Follow </span>
-                                <a href="https://bonjourr.fr/docs#opera" class="trn site-link"
-                                >this tutorial on our documentation</a>
-                                <span class="trn">. Bonjourr, or any homepage, should somewhat work!</span>
+                                <span>Seguir </span>
+                                <a href="https://bonjourr.fr/docs#opera" class="site-link"
+                                >este tutorial sobre nuestra documentación</a>
+                                <span>. ¡OneTab, o cualquier página de inicio, debería funcionar más o menos!</span>
                             </li>
                         </ul>
                     </div>
 
                     <hr />
 
-                    <button id="b_opera-explained" class="trn">Close and access Bonjourr</button>
+                    <button id="b_opera-explained">Cerrar y entrar en OneTab</button>
                 </dialog>
             </template>
 

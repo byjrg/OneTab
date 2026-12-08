@@ -22,39 +22,33 @@
 
     <div class="param" id="accept-permissions">
         <div class="wrapper">
-            <label for="b_accept-permissions" class="trn"
-            >Synchronized links require the user to accept permissions</label>
-            <button id="b_accept-permissions" class="param-btn trn">Ask permission</button>
+            <label for="b_accept-permissions"
+            >Los enlaces sincronizados requieren que el usuario acepte permisos</label>
+            <button id="b_accept-permissions" class="param-btn">Pedir permiso</button>
         </div>
     </div>
 </div>
 
 <div class="settings-title" id="general_title">
-    <h2><span class="settings-emoji">🌎 </span><span class="trn">General</span></h2>
+    <h2><span class="settings-emoji">🌎 </span><span>General</span></h2>
 </div>
 
 <div class="param">
     <div class="showall wrapper">
-        <label for="i_showall" class="trn">Show all settings</label>
+        <label for="i_showall">Mostrar todas las opciones</label>
         <input id="i_showall" class="switch" type="checkbox" />
     </div>
 
     <hr />
 
-    <div class="choose_language wrapper">
-        <label for="i_lang" class="trn">Language</label>
-        <select id="i_lang" class="lang"></select>
-    </div>
-
-    <hr />
 
     <div class="darkmode wrapper">
-        <label for="i_dark" class="trn">Background</label>
+        <label for="i_dark">Fondo</label>
         <select id="i_dark" class="theme">
-            <option value="system" class="trn">System</option>
-            <option value="disable" class="trn">Always light</option>
-            <option value="enable" class="trn">Always dark</option>
-            <option value="auto" class="trn">At night</option>
+            <option value="system">Sistema</option>
+            <option value="disable">Siempre claro</option>
+            <option value="enable">Siempre oscuro</option>
+            <option value="auto">Por la noche</option>
         </select>
     </div>
 
@@ -62,8 +56,8 @@
 
     <div class="settingshide wrapper">
         <span>
-            <label for="i_settingshide" class="trn">Hide settings icon</label>
-            <button class="tooltip tthidesettingsicon" title="What does this do?">
+            <label for="i_settingshide">Ocultar el botón de opciones</label>
+            <button class="tooltip tthidesettingsicon" title="¿Qué hace esto?">
                 ?
             </button>
         </span>
@@ -77,24 +71,24 @@
 </div>
 
 <div class="settings-title" id="links_title">
-    <h2><span class="settings-emoji">🔗 </span><span class="trn">Quick Links</span></h2>
+    <h2><span class="settings-emoji">🔗 </span><span>Enlaces rápidos</span></h2>
 
-    <button class="tooltip ttlinks" title="Tips on Quick Links">?</button>
+    <button class="tooltip ttlinks" title="Ayuda sobre los enlaces rápidos">?</button>
 
     <p class="tooltiptext dropdown ttlinks">
-        <span class="trn">These are Bonjourr's bookmarks. Edit your Quick Links by right clicking the icon.</span>
+        <span>Estos son tus enlaces rápidos. Haz clic derecho en un icono para editarlo.</span>
         <a
-            class="trn site-link"
+            class="site-link"
             href="https://bonjourr.fr/docs/widgets/quick-links/"
             rel="noreferrer noopener"
             target="_blank"
-        >Learn more</a>
+        >Más información</a>
     </p>
 </div>
 
 <div class="param">
     <div class="activate_quicklinks wrapper">
-        <label for="i_quicklinks" class="trn">Enable</label>
+        <label for="i_quicklinks">Activar</label>
         <input id="i_quicklinks" class="switch" type="checkbox" />
     </div>
 
@@ -102,7 +96,7 @@
         <hr />
 
         <div class="wrapper">
-            <label for="i_addlink" class="trn">Add link</label>
+            <label for="i_addlink">Añadir enlace</label>
             <form id="f_addlink">
                 <div>
                     <div>
@@ -111,8 +105,8 @@
                             name="addlink-title"
                             id="i_addlink-title"
                             maxlength="64"
-                            placeholder="Title"
-                            aria-label="Add title to new link"
+                            placeholder="Título"
+                            aria-label="Título del nuevo enlace"
                             autocomplete="off"
                         />
                         <input
@@ -121,8 +115,8 @@
                             id="i_addlink-url"
                             minlength="3"
                             maxlength="4096"
-                            placeholder="example.com"
-                            aria-label="Add URL to new link"
+                            placeholder="ejemplo.com"
+                            aria-label="URL del nuevo enlace"
                             autocomplete="off"
                             autocorrect="off"
                             autocapitalize="off"
@@ -142,9 +136,9 @@
             <hr />
 
             <div class="wrapper">
-                <label for="b_importbookmarks" class="trn">Import bookmarks</label>
+                <label for="b_importbookmarks">Importar favoritos</label>
                 <div>
-                    <button id="b_importbookmarks" class="param-btn trn">Import</button>
+                    <button id="b_importbookmarks" class="param-btn">Importar</button>
                 </div>
             </div>
         </div>
@@ -152,21 +146,21 @@
 
         <div class="as as_link dropdown">
             <p class="tooltiptext dropdown">
-                <span class="trn"
-                >Organize your links even more with groups. Right click next to a page to add another.</span>
+                <span
+                >Organiza tus enlaces en grupos. Haz clic derecho junto a un grupo para añadir otro.</span>
                 <a
-                    class="trn site-link"
+                    class="site-link"
                     href="https://bonjourr.fr/docs/widgets/quick-links/#link-groups"
                     rel="noreferrer noopener"
                     target="_blank"
-                >Learn more</a>
+                >Más información</a>
             </p>
 
             <div class="not-safari">
                 <hr />
 
                 <div class="linknewtab wrapper">
-                    <label for="i_linknewtab" class="trn">Open in new tab</label>
+                    <label for="i_linknewtab">Abrir en una pestaña nueva</label>
                     <input id="i_linknewtab" class="switch" type="checkbox" />
                 </div>
             </div>
@@ -174,7 +168,7 @@
             <hr />
 
             <div class="wrapper">
-                <label for="i_icon_radius" class="trn">Icon corner radius</label>
+                <label for="i_icon_radius">Redondeo de los iconos</label>
                 <input
                     id="i_icon_radius"
                     type="range"
@@ -190,20 +184,20 @@
             <hr />
 
             <div class="wrapper">
-                <label for="i_row" class="trn">Links per row</label>
+                <label for="i_row">Enlaces por fila</label>
                 <input id="i_row" type="range" name="i_row" min="1" max="16" step="1" value="8" class="range" />
             </div>
 
             <hr />
 
             <div class="linkstyle wrapper">
-                <label for="i_linkstyle" class="trn">Style</label>
+                <label for="i_linkstyle">Apariencia</label>
 
                 <div class="split-inputs">
                     <button
                         id="b_showtitles"
                         class="input-btn on"
-                        title="Toggle link titles"
+                        title="Mostrar nombre de los enlaces"
                     >
                         <span>T</span>
                     </button>
@@ -211,17 +205,17 @@
                     <button
                         id="b_showbackgrounds"
                         class="input-btn on"
-                        title="Toggle link backgrounds"
+                        title="Mostrar fondo de los enlaces"
                     >
                         <span></span>
                     </button>
 
                     <select id="i_linkstyle">
-                        <option value="large" class="trn">Large</option>
-                        <option value="medium" class="trn">Medium</option>
-                        <option value="small" class="trn">Small</option>
-                        <option value="inline" class="trn">Inline</option>
-                        <option value="text" class="trn">Text</option>
+                        <option value="large">Grande</option>
+                        <option value="medium">Medio</option>
+                        <option value="small">Pequeño</option>
+                        <option value="inline">En línea</option>
+                        <option value="text">Texto</option>
                     </select>
                 </div>
             </div>
@@ -231,16 +225,16 @@
 
 <div class="fonts-section">
     <div class="settings-title" id="fonts_title">
-        <h2><span class="settings-emoji">🔤 </span><span class="trn">Fonts</span></h2>
+        <h2><span class="settings-emoji">🔤 </span><span>Fuentes</span></h2>
     </div>
 
     <div class="param">
         <div class="wrapper">
             <span>
-                <label for="i_customfont" class="trn">Font family</label>
+                <label for="i_customfont">Fuente</label>
                 <button
                     class="tooltip ttfontfamily"
-                    title="Where can I preview these fonts?"
+                    title="¿Dónde puedo ver estas fuentes?"
                 >
                     ?
                 </button>
@@ -267,24 +261,24 @@
         <hr />
 
         <div class="wrapper">
-            <label for="i_weight" class="trn">Weight</label>
+            <label for="i_weight">Grosor</label>
             <select id="i_weight">
-                <option class="trn" value="100">Thin</option>
-                <option class="trn" value="200">Extra Light</option>
-                <option class="trn" value="300">Light</option>
-                <option class="trn" value="400">Normal</option>
-                <option class="trn" value="500">Medium</option>
-                <option class="trn" value="600">Semi Bold</option>
-                <option class="trn" value="700">Bold</option>
-                <option class="trn" value="800">Extra Bold</option>
-                <option class="trn" value="900">Black</option>
+                <option value="100">Ultrafino</option>
+                <option value="200">Extrafino</option>
+                <option value="300">Fino</option>
+                <option value="400">Normal</option>
+                <option value="500">Medio</option>
+                <option value="600">Seminegrita</option>
+                <option value="700">Negrita</option>
+                <option value="800">Extranegrita</option>
+                <option value="900">Ultranegrita</option>
             </select>
         </div>
 
         <hr />
 
         <div class="wrapper">
-            <label for="i_size" class="trn">Size</label>
+            <label for="i_size">Tamaño</label>
             <input id="i_size" type="range" name="fontsize" min="5" max="26" step=".05" class="range" />
         </div>
 
@@ -292,31 +286,31 @@
 </div>
 
 <div class="settings-title" id="settings-management_title">
-    <h2><span class="settings-emoji">⚙️ </span><span class="trn">Settings management</span></h2>
+    <h2><span class="settings-emoji">⚙️ </span><span>Gestión de ajustes</span></h2>
 
-    <button class="tooltip ttexport" title="Tips on imports & exports">?</button>
+    <button class="tooltip ttexport" title="Ayuda sobre importar y exportar">?</button>
 
     <p class="tooltiptext dropdown ttexport">
-        <span class="trn">Transfer your settings between multiple instances of Bonjourr.</span>
+        <span>Pasa tus ajustes de un navegador a otro.</span>
         <a
-            class="trn site-link"
+            class="site-link"
             href="https://bonjourr.fr/docs/settings-management/import-and-export/"
             rel="noreferrer noopener"
             target="_blank"
-        >Learn more</a>
+        >Más información</a>
     </p>
 </div>
 
 <div class="param" id="settings-management">
     <div id="settings-sync-options" class="as as_sync dropdown">
         <div class="wrapper">
-            <label for="i_synctype" class="trn">Synchronization type</label>
+            <label for="i_synctype">Tipo de sincronización</label>
 
             <select id="i_synctype">
-                <option class="trn not-online" value="browser" selected>Browser</option>
+                <option class="not-online" value="browser" selected>Navegador</option>
                 <option value="gist">Github Gist</option>
-                <option class="trn" value="url">Distant URL</option>
-                <option class="trn" value="off">Disabled</option>
+                <option value="url">URL remota</option>
+                <option value="off">Desactivado</option>
             </select>
         </div>
 
@@ -325,20 +319,20 @@
 
             <div class="wrapper">
                 <span>
-                    <span class="trn">Persistent storage</span>
+                    <span>Almacenamiento persistente</span>
                     <button
                         class="tooltip ttpersistentstorage"
-                        title="What is persistent storage?"
+                        title="¿Qué es el almacenamiento persistente?"
                     >
                         ?
                     </button>
                 </span>
-                <button id="b_storage-persist" class="param-btn trn">Ask permission</button>
+                <button id="b_storage-persist" class="param-btn">Pedir permiso</button>
             </div>
 
             <p class="tooltiptext dropdown ttpersistentstorage">
                 <!-- deno-fmt-ignore -->
-                <span class="trn">Enabling persistent storage ensures that Firefox will remember your settings for as long as possible.</span>
+                <span>Habilitar el almacenamiento persistente garantiza que Firefox recuerde tu configuración durante el mayor tiempo posible.</span>
             </p>
         </div>
 
@@ -346,7 +340,7 @@
             <hr />
 
             <div class="wrapper">
-                <span class="trn">Authentification token</span>
+                <span>Token de autenticación</span>
 
                 <form id="f_gistsync" class="network-form">
                     <div>
@@ -355,7 +349,7 @@
                             name="gistsync"
                             id="i_gistsync"
                             maxlength="93"
-                            aria-label="Synchronization using Github Gist"
+                            aria-label="Sincronización con GitHub Gist"
                             autocomplete="github-token"
                         />
                         <button type="submit" id="b_gistsync">
@@ -369,21 +363,21 @@
             <hr />
 
             <div class="wrapper">
-                <span class="trn">Synchronize</span>
+                <span>Sincronizar</span>
 
                 <div id="gist-sync-actions">
                     <button id="b_gistdown" class="param-btn" disabled>
                         <svg width="16" height="16" aria-hidden="true">
                             <use href="src/assets/labels/sprites.svg#icon-download"></use>
                         </svg>
-                        <span class="trn">Get</span>
+                        <span>Obtener</span>
                     </button>
                     <button id="b_gistup" class="param-btn" disabled>
                         <svg width="16" height="16" aria-hidden="true">
                             <use href="src/assets/labels/sprites.svg#icon-upload"></use>
                         </svg>
 
-                        <span class="trn">Send</span>
+                        <span>Enviar</span>
                     </button>
                 </div>
             </div>
@@ -391,7 +385,7 @@
             <hr />
 
             <div class="wrapper">
-                <span class="trn">Server status</span>
+                <span>Estado del servidor</span>
                 <div id="gist-sync-status-wrapper">
                     <span id="gist-sync-status-base"></span>
                 </div>
@@ -402,7 +396,7 @@
             <hr />
 
             <div class="wrapper">
-                <span class="trn">URL</span>
+                <span>URL</span>
 
                 <form id="f_urlsync" class="network-form">
                     <div>
@@ -411,7 +405,7 @@
                             name="i_urlsync"
                             id="i_urlsync"
                             maxlength="256"
-                            aria-label="Synchronization using a distant URL"
+                            aria-label="Sincronización con una URL remota"
                             autocomplete="urlsync"
                         />
                         <button type="submit" id="b_urlsync">
@@ -425,14 +419,14 @@
             <hr />
 
             <div class="wrapper">
-                <span class="trn">Distant URL</span>
+                <span>URL remota</span>
 
                 <div id="url-sync-actions">
                     <button id="b_urldown" class="param-btn" disabled>
                         <svg width="16" height="16" aria-hidden="true">
                             <use href="src/assets/labels/sprites.svg#icon-download"></use>
                         </svg>
-                        <span class="trn">Get</span>
+                        <span>Obtener</span>
                     </button>
                 </div>
             </div>
@@ -441,22 +435,22 @@
         <hr />
     </div>
 
-    <a id="file-download" href="" download="" aria-hidden="true" tabindex="-1">export download link</a>
+    <a id="file-download" href="" download="" aria-hidden="true" tabindex="-1">Descargar ajustes</a>
     <input id="file-import" type="file" name="file-import" accept="application/json, text/plain" />
 
     <textarea id="settings-data" spellcheck="false"></textarea>
 
     <div id="settings-changes-options" class="wrapper hidden">
-        <button id="b_settings-cancel" class="param-btn btn-red" title="Cancel changes">
-            <span class="trn">Cancel</span>
+        <button id="b_settings-cancel" class="param-btn btn-red" title="Cancelar cambios">
+            <span>Cancelar</span>
         </button>
         <button
             id="b_settings-apply"
             class="param-btn"
-            title="Load Bonjourr with these settings"
+            title="Cargar OneTab con estos ajustes"
             disabled
         >
-            <span class="trn">Apply changes</span>
+            <span>Aplicar cambios</span>
         </button>
     </div>
 
@@ -464,34 +458,34 @@
         <button
             id="b_settings-copy"
             class="param-btn"
-            title="Copy settings data to clipboard"
+            title="Copiar los ajustes al portapapeles"
         >
             <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                 <use href="src/assets/labels/sprites.svg#icon-copy"></use>
             </svg>
-            <span class="trn">Copy</span>
+            <span>Copiar</span>
         </button>
 
         <div>
             <button
                 id="b_file-load"
                 class="param-btn"
-                title="Import an existing settings file"
+                title="Importar un archivo de ajustes"
             >
                 <svg width="16" height="16" aria-hidden="true">
                     <use href="src/assets/labels/sprites.svg#icon-download"></use>
                 </svg>
-                <span class="trn">Import</span>
+                <span>Importar</span>
             </button>
             <button
                 id="b_file-save"
                 class="param-btn not-safari"
-                title="Export a new settings file"
+                title="Exportar los ajustes a un archivo"
             >
                 <svg width="16" height="16" aria-hidden="true">
                     <use href="src/assets/labels/sprites.svg#icon-upload"></use>
                 </svg>
-                <span class="trn">Export</span>
+                <span>Exportar</span>
             </button>
         </div>
     </div>
@@ -499,21 +493,21 @@
 
 <div class="param" id="reset-settings">
     <div id="reset-first" class="wrapper shown">
-        <label for="b_reset-first" class="trn">Reset all settings</label>
+        <label for="b_reset-first">Restablecer todos los ajustes</label>
 
         <div>
-            <button id="b_reset-first" class="param-btn" title="Reset all settings">
-                <span class="trn">Reset</span>
+            <button id="b_reset-first" class="param-btn" title="Restablecer todos los ajustes">
+                <span>Restablecer</span>
             </button>
         </div>
     </div>
 
     <div id="reset-conf" class="wrapper">
-        <span class="trn">Are you sure?</span>
+        <span>¿Seguro?</span>
 
         <div>
-            <button id="b_reset-apply" class="param-btn btn-red trn">I am sure</button>
-            <button id="b_reset-cancel" class="param-btn trn">No, go back</button>
+            <button id="b_reset-apply" class="param-btn btn-red">Estoy seguro</button>
+            <button id="b_reset-cancel" class="param-btn">No, volver atrás</button>
         </div>
     </div>
 </div>
@@ -521,19 +515,19 @@
 <div id="settings-footer">
     <div>
         <div id="settings-footer-links">
-            <a href="https://bonjourr.fr" title="Bonjourr's website" rel="noreferrer noopener" class="site-link">
+            <a href="https://bonjourr.fr" title="Sitio web de Bonjourr" rel="noreferrer noopener" class="site-link">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                     <use href="src/assets/labels/sprites.svg#icon-website"></use>
                 </svg>
             </a>
 
-            <a href="https://discord.com/invite/CCAR9J4qVg" title="Bonjourr's Discord server" rel="noreferrer noopener">
+            <a href="https://discord.com/invite/CCAR9J4qVg" title="Servidor de Discord de Bonjourr" rel="noreferrer noopener">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                     <use href="src/assets/labels/sprites.svg#icon-discord"></use>
                 </svg>
             </a>
 
-            <a href="https://bsky.app/profile/bonjourr.fr" title="Join us on Bluesky" rel="noreferrer noopener">
+            <a href="https://bsky.app/profile/bonjourr.fr" title="Únete a nosotros en Bluesky" rel="noreferrer noopener">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                     <use href="src/assets/labels/sprites.svg#icon-bluesky"></use>
                 </svg>
@@ -541,7 +535,7 @@
 
             <a
                 href="https://github.com/victrme/Bonjourr"
-                title="Bonjourr's GitHub repository"
+                title="Repositorio de GitHub de Bonjourr"
                 rel="noreferrer noopener"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -560,9 +554,9 @@
     </div>
 
     <div id="made-in">
-        <p class="trn">Crafted in France with ❤️</p>
+        <p>Hecho en Francia con ❤️</p>
         <p>
-            <span class="trn">by</span>
+            <span>por</span>
             <a id="signature-one" href="#" rel="noreferrer noopener"></a>
             <span> & </span>
             <a id="signature-two" href="#" rel="noreferrer noopener"></a>
@@ -573,13 +567,13 @@
         <a
             href="https://ko-fi.com/bonjourr"
             class="param-btn"
-            title="Donate to Bonjourr on Ko-fi"
+            title="Donar a Bonjourr en Ko-fi"
         >
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                 <use href="src/assets/labels/sprites.svg#icon-heart"></use>
             </svg>
 
-            <span class="trn">Support Bonjourr</span>
+            <span>Apoya a Bonjourr</span>
         </a>
     </div>
 
@@ -588,345 +582,3 @@
     </p>
 </div>
 
-<template id="timezones-select-template">
-    <optgroup label="Abbreviation Timezones">
-        <option value="HST">HST -10</option>
-        <option value="PST">PST -8</option>
-        <option value="MST">MST -7</option>
-        <option value="CST">CST -6</option>
-        <option value="EST">EST -5</option>
-        <option value="AST">AST -4</option>
-        <option value="UTC">UTC +0</option>
-        <option value="CET">CET +1</option>
-        <option value="EET">EET +2</option>
-        <option value="IST">IST +5:30</option>
-        <option value="BST">BST +6</option>
-        <option value="JST">JST +9</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Universal Time Coordinated">
-        <option value="-10:00">UTC -10</option>
-        <option value="-09:00">UTC -9</option>
-        <option value="-08:00">UTC -8</option>
-        <option value="-07:00">UTC -7</option>
-        <option value="-06:00">UTC -6</option>
-        <option value="-05:00">UTC -5</option>
-        <option value="-04:00">UTC -4</option>
-        <option value="-03:00">UTC -3</option>
-        <option value="+00:00">UTC +0</option>
-        <option value="+01:00">UTC +1</option>
-        <option value="+02:00">UTC +2</option>
-        <option value="+03:00">UTC +3</option>
-        <option value="+05:30">UTC +5:30</option>
-        <option value="+08:00">UTC +8</option>
-        <option value="+09:00">UTC +9</option>
-        <option value="+10:00">UTC +10</option>
-        <option value="+12:00">UTC +12</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Europe">
-        <option value="Europe/Andorra">Europe/Andorra</option>
-        <option value="Europe/Athens">Europe/Athens</option>
-        <option value="Europe/Belgrade">Europe/Belgrade</option>
-        <option value="Europe/Berlin">Europe/Berlin</option>
-        <option value="Europe/Brussels">Europe/Brussels</option>
-        <option value="Europe/Bucharest">Europe/Bucharest</option>
-        <option value="Europe/Budapest">Europe/Budapest</option>
-        <option value="Europe/Chisinau">Europe/Chisinau</option>
-        <option value="Europe/Dublin">Europe/Dublin</option>
-        <option value="Europe/Gibraltar">Europe/Gibraltar</option>
-        <option value="Europe/Helsinki">Europe/Helsinki</option>
-        <option value="Europe/Istanbul">Europe/Istanbul</option>
-        <option value="Europe/Kyiv">Europe/Kyiv</option>
-        <option value="Europe/Lisbon">Europe/Lisbon</option>
-        <option value="Europe/London">Europe/London</option>
-        <option value="Europe/Madrid">Europe/Madrid</option>
-        <option value="Europe/Malta">Europe/Malta</option>
-        <option value="Europe/Minsk">Europe/Minsk</option>
-        <option value="Europe/Paris">Europe/Paris</option>
-        <option value="Europe/Prague">Europe/Prague</option>
-        <option value="Europe/Riga">Europe/Riga</option>
-        <option value="Europe/Rome">Europe/Rome</option>
-        <option value="Europe/Samara">Europe/Samara</option>
-        <option value="Europe/Saratov">Europe/Saratov</option>
-        <option value="Europe/Sofia">Europe/Sofia</option>
-        <option value="Europe/Tallinn">Europe/Tallinn</option>
-        <option value="Europe/Tirane">Europe/Tirane</option>
-        <option value="Europe/Vienna">Europe/Vienna</option>
-        <option value="Europe/Vilnius">Europe/Vilnius</option>
-        <option value="Europe/Warsaw">Europe/Warsaw</option>
-        <option value="Europe/Zurich">Europe/Zurich</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="West Asia">
-        <option value="Asia/Almaty">Asia/Almaty</option>
-        <option value="Asia/Ashgabat">Asia/Ashgabat</option>
-        <option value="Asia/Baku">Asia/Baku</option>
-        <option value="Asia/Baghdad">Asia/Baghdad</option>
-        <option value="Asia/Beirut">Asia/Beirut</option>
-        <option value="Asia/Damascus">Asia/Damascus</option>
-        <option value="Asia/Dushanbe">Asia/Dushanbe</option>
-        <option value="Asia/Gaza">Asia/Gaza</option>
-        <option value="Asia/Hebron">Asia/Hebron</option>
-        <option value="Asia/Jerusalem">Asia/Jerusalem</option>
-        <option value="Asia/Kabul">Asia/Kabul</option>
-        <option value="Asia/Karachi">Asia/Karachi</option>
-        <option value="Asia/Qatar">Asia/Qatar</option>
-        <option value="Asia/Riyadh">Asia/Riyadh</option>
-        <option value="Asia/Samarkand">Asia/Samarkand</option>
-        <option value="Asia/Tbilisi">Asia/Tbilisi</option>
-        <option value="Asia/Tehran">Asia/Tehran</option>
-        <option value="Asia/Yerevan">Asia/Yerevan</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Central and east Asia">
-        <option value="Asia/Bangkok">Asia/Bangkok</option>
-        <option value="Asia/Bishkek">Asia/Bishkek</option>
-        <option value="Asia/Choibalsan">Asia/Choibalsan</option>
-        <option value="Asia/Colombo">Asia/Colombo</option>
-        <option value="Asia/Dhaka">Asia/Dhaka</option>
-        <option value="Asia/Dili">Asia/Dili</option>
-        <option value="Asia/Dubai">Asia/Dubai</option>
-        <option value="Asia/Famagusta">Asia/Famagusta</option>
-        <option value="Asia/Ho_Chi_Minh">Asia/Ho_Chi_Minh</option>
-        <option value="Asia/Hong_Kong">Asia/Hong_Kong</option>
-        <option value="Asia/Hovd">Asia/Hovd</option>
-        <option value="Asia/Jakarta">Asia/Jakarta</option>
-        <option value="Asia/Jayapura">Asia/Jayapura</option>
-        <option value="Asia/Kathmandu">Asia/Kathmandu</option>
-        <option value="Asia/Kolkata">Asia/Kolkata</option>
-        <option value="Asia/Kuching">Asia/Kuching</option>
-        <option value="Asia/Macau">Asia/Macau</option>
-        <option value="Asia/Makassar">Asia/Makassar</option>
-        <option value="Asia/Manila">Asia/Manila</option>
-        <option value="Asia/Nicosia">Asia/Nicosia</option>
-        <option value="Asia/Pontianak">Asia/Pontianak</option>
-        <option value="Asia/Pyongyang">Asia/Pyongyang</option>
-        <option value="Asia/Seoul">Asia/Seoul</option>
-        <option value="Asia/Shanghai">Asia/Shanghai</option>
-        <option value="Asia/Singapore">Asia/Singapore</option>
-        <option value="Asia/Taipei">Asia/Taipei</option>
-        <option value="Asia/Tashkent">Asia/Tashkent</option>
-        <option value="Asia/Thimphu">Asia/Thimphu</option>
-        <option value="Asia/Tokyo">Asia/Tokyo</option>
-        <option value="Asia/Ulaanbaatar">Asia/Ulaanbaatar</option>
-        <option value="Asia/Urumqi">Asia/Urumqi</option>
-        <option value="Asia/Yangon">Asia/Yangon</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="America">
-        <option value="America/Argentina/Buenos_Aires">America/Argentina/Buenos_Aires</option>
-        <option value="America/Argentina/Cordoba">America/Argentina/Cordoba</option>
-        <option value="America/Asuncion">America/Asuncion</option>
-        <option value="America/Belize">America/Belize</option>
-        <option value="America/Bogota">America/Bogota</option>
-        <option value="America/Caracas">America/Caracas</option>
-        <option value="America/Cayenne">America/Cayenne</option>
-        <option value="America/Costa_Rica">America/Costa_Rica</option>
-        <option value="America/Cuiaba">America/Cuiaba</option>
-        <option value="America/El_Salvador">America/El_Salvador</option>
-        <option value="America/Grand_Turk">America/Grand_Turk</option>
-        <option value="America/Guatemala">America/Guatemala</option>
-        <option value="America/Guayaquil">America/Guayaquil</option>
-        <option value="America/Guyana">America/Guyana</option>
-        <option value="America/Havana">America/Havana</option>
-        <option value="America/Jamaica">America/Jamaica</option>
-        <option value="America/La_Paz">America/La_Paz</option>
-        <option value="America/Lima">America/Lima</option>
-        <option value="America/Managua">America/Managua</option>
-        <option value="America/Martinique">America/Martinique</option>
-        <option value="America/Miquelon">America/Miquelon</option>
-        <option value="America/Montevideo">America/Montevideo</option>
-        <option value="America/Noronha">America/Noronha</option>
-        <option value="America/Nuuk">America/Nuuk</option>
-        <option value="America/Panama">America/Panama</option>
-        <option value="America/Paramaribo">America/Paramaribo</option>
-        <option value="America/Port-au-Prince">America/Port-au-Prince</option>
-        <option value="America/Punta_Arenas">America/Punta_Arenas</option>
-        <option value="America/Santiago">America/Santiago</option>
-        <option value="America/Santo_Domingo">America/Santo_Domingo</option>
-        <option value="America/Scoresbysund">America/Scoresbysund</option>
-        <option value="America/Tegucigalpa">America/Tegucigalpa</option>
-        <option value="America/Thule">America/Thule</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Africa">
-        <option value="Africa/Abidjan">Africa/Abidjan</option>
-        <option value="Africa/Algiers">Africa/Algiers</option>
-        <option value="Africa/Cairo">Africa/Cairo</option>
-        <option value="Africa/Casablanca">Africa/Casablanca</option>
-        <option value="Africa/El_Aaiun">Africa/El_Aaiun</option>
-        <option value="Africa/Johannesburg">Africa/Johannesburg</option>
-        <option value="Africa/Lagos">Africa/Lagos</option>
-        <option value="Africa/Maputo">Africa/Maputo</option>
-        <option value="Africa/Monrovia">Africa/Monrovia</option>
-        <option value="Africa/Nairobi">Africa/Nairobi</option>
-        <option value="Africa/Ndjamena">Africa/Ndjamena</option>
-        <option value="Africa/Sao_Tome">Africa/Sao_Tome</option>
-        <option value="Africa/Tripoli">Africa/Tripoli</option>
-        <option value="Africa/Tunis">Africa/Tunis</option>
-        <option value="Africa/Windhoek">Africa/Windhoek</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Russia">
-        <option value="Europe/Astrakhan">Europe/Astrakhan</option>
-        <option value="Europe/Kaliningrad">Europe/Kaliningrad</option>
-        <option value="Europe/Moscow">Europe/Moscow</option>
-        <option value="Europe/Ulyanovsk">Europe/Ulyanovsk</option>
-        <option value="Asia/Anadyr">Asia/Anadyr</option>
-        <option value="Asia/Barnaul">Asia/Barnaul</option>
-        <option value="Asia/Chita">Asia/Chita</option>
-        <option value="Asia/Irkutsk">Asia/Irkutsk</option>
-        <option value="Asia/Kamchatka">Asia/Kamchatka</option>
-        <option value="Asia/Khandyga">Asia/Khandyga</option>
-        <option value="Asia/Krasnoyarsk">Asia/Krasnoyarsk</option>
-        <option value="Asia/Magadan">Asia/Magadan</option>
-        <option value="Asia/Novosibirsk">Asia/Novosibirsk</option>
-        <option value="Asia/Omsk">Asia/Omsk</option>
-        <option value="Asia/Sakhalin">Asia/Sakhalin</option>
-        <option value="Asia/Tomsk">Asia/Tomsk</option>
-        <option value="Asia/Vladivostok">Asia/Vladivostok</option>
-        <option value="Asia/Yakutsk">Asia/Yakutsk</option>
-        <option value="Asia/Yekaterinburg">Asia/Yekaterinburg</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Australia">
-        <option value="Australia/Adelaide">Australia/Adelaide</option>
-        <option value="Australia/Brisbane">Australia/Brisbane</option>
-        <option value="Australia/Broken_Hill">Australia/Broken_Hill</option>
-        <option value="Australia/Darwin">Australia/Darwin</option>
-        <option value="Australia/Eucla">Australia/Eucla</option>
-        <option value="Australia/Hobart">Australia/Hobart</option>
-        <option value="Australia/Lindeman">Australia/Lindeman</option>
-        <option value="Australia/Lord_Howe">Australia/Lord_Howe</option>
-        <option value="Australia/Perth">Australia/Perth</option>
-        <option value="Australia/Sydney">Australia/Sydney</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Canada">
-        <option value="America/Dawson">America/Dawson</option>
-        <option value="America/Edmonton">America/Edmonton</option>
-        <option value="America/Fort_Nelson">America/Fort_Nelson</option>
-        <option value="America/Halifax">America/Halifax</option>
-        <option value="America/Inuvik">America/Inuvik</option>
-        <option value="America/Iqaluit">America/Iqaluit</option>
-        <option value="America/Regina">America/Regina</option>
-        <option value="America/St_Johns">America/St_Johns</option>
-        <option value="America/Toronto">America/Toronto</option>
-        <option value="America/Vancouver">America/Vancouver</option>
-        <option value="America/Whitehorse">America/Whitehorse</option>
-        <option value="America/Winnipeg">America/Winnipeg</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="United States">
-        <option value="America/Adak">America/Adak</option>
-        <option value="America/Anchorage">America/Anchorage</option>
-        <option value="America/Boise">America/Boise</option>
-        <option value="America/Chicago">America/Chicago</option>
-        <option value="America/Denver">America/Denver</option>
-        <option value="America/Detroit">America/Detroit</option>
-        <option value="America/Indiana/Indianapolis">America/Indiana/Indianapolis</option>
-        <option value="America/Kentucky/Louisville">America/Kentucky/Louisville</option>
-        <option value="America/Los_Angeles">America/Los_Angeles</option>
-        <option value="America/Menominee">America/Menominee</option>
-        <option value="America/New_York">America/New_York</option>
-        <option value="America/North_Dakota/Center">America/North_Dakota/Center</option>
-        <option value="America/Phoenix">America/Phoenix</option>
-        <option value="America/Puerto_Rico">America/Puerto_Rico</option>
-        <option value="America/Sitka">America/Sitka</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Mexico">
-        <option value="America/Bahia_Banderas">America/Bahia_Banderas</option>
-        <option value="America/Cancun">America/Cancun</option>
-        <option value="America/Chihuahua">America/Chihuahua</option>
-        <option value="America/Ciudad_Juarez">America/Ciudad_Juarez</option>
-        <option value="America/Hermosillo">America/Hermosillo</option>
-        <option value="America/Matamoros">America/Matamoros</option>
-        <option value="America/Mazatlan">America/Mazatlan</option>
-        <option value="America/Mexico_City">America/Mexico_City</option>
-        <option value="America/Ojinaga">America/Ojinaga</option>
-        <option value="America/Tijuana">America/Tijuana</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Brazil">
-        <option value="America/Araguaina">America/Araguaina</option>
-        <option value="America/Bahia">America/Bahia</option>
-        <option value="America/Belem">America/Belem</option>
-        <option value="America/Boa_Vista">America/Boa_Vista</option>
-        <option value="America/Campo_Grande">America/Campo_Grande</option>
-        <option value="America/Eirunepe">America/Eirunepe</option>
-        <option value="America/Fortaleza">America/Fortaleza</option>
-        <option value="America/Manaus">America/Manaus</option>
-        <option value="America/Porto_Velho">America/Porto_Velho</option>
-        <option value="America/Recife">America/Recife</option>
-        <option value="America/Rio_Branco">America/Rio_Branco</option>
-        <option value="America/Santarem">America/Santarem</option>
-        <option value="America/Sao_Paulo">America/Sao_Paulo</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Atlantic ocean">
-        <option value="Atlantic/Azores">Atlantic/Azores</option>
-        <option value="Atlantic/Bermuda">Atlantic/Bermuda</option>
-        <option value="Atlantic/Canary">Atlantic/Canary</option>
-        <option value="Atlantic/Cape_Verde">Atlantic/Cape_Verde</option>
-        <option value="Atlantic/Faroe">Atlantic/Faroe</option>
-        <option value="Atlantic/Madeira">Atlantic/Madeira</option>
-        <option value="Atlantic/South_Georgia">Atlantic/South_Georgia</option>
-        <option value="Atlantic/Stanley">Atlantic/Stanley</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Pacific ocean">
-        <option value="Pacific/Apia">Pacific/Apia</option>
-        <option value="Pacific/Auckland">Pacific/Auckland</option>
-        <option value="Pacific/Bougainville">Pacific/Bougainville</option>
-        <option value="Pacific/Chatham">Pacific/Chatham</option>
-        <option value="Pacific/Easter">Pacific/Easter</option>
-        <option value="Pacific/Efate">Pacific/Efate</option>
-        <option value="Pacific/Fakaofo">Pacific/Fakaofo</option>
-        <option value="Pacific/Fiji">Pacific/Fiji</option>
-        <option value="Pacific/Galapagos">Pacific/Galapagos</option>
-        <option value="Pacific/Gambier">Pacific/Gambier</option>
-        <option value="Pacific/Guadalcanal">Pacific/Guadalcanal</option>
-        <option value="Pacific/Guam">Pacific/Guam</option>
-        <option value="Pacific/Honolulu">Pacific/Honolulu</option>
-        <option value="Pacific/Kanton">Pacific/Kanton</option>
-        <option value="Pacific/Kiritimati">Pacific/Kiritimati</option>
-        <option value="Pacific/Kosrae">Pacific/Kosrae</option>
-        <option value="Pacific/Kwajalein">Pacific/Kwajalein</option>
-        <option value="Pacific/Marquesas">Pacific/Marquesas</option>
-        <option value="Pacific/Nauru">Pacific/Nauru</option>
-        <option value="Pacific/Niue">Pacific/Niue</option>
-        <option value="Pacific/Norfolk">Pacific/Norfolk</option>
-        <option value="Pacific/Noumea">Pacific/Noumea</option>
-        <option value="Pacific/Pago_Pago">Pacific/Pago_Pago</option>
-        <option value="Pacific/Palau">Pacific/Palau</option>
-        <option value="Pacific/Pitcairn">Pacific/Pitcairn</option>
-        <option value="Pacific/Port_Moresby">Pacific/Port_Moresby</option>
-        <option value="Pacific/Rarotonga">Pacific/Rarotonga</option>
-        <option value="Pacific/Tahiti">Pacific/Tahiti</option>
-        <option value="Pacific/Tarawa">Pacific/Tarawa</option>
-        <option value="Pacific/Tongatapu">Pacific/Tongatapu</option>
-    </optgroup>
-    <optgroup></optgroup>
-
-    <optgroup label="Indian ocean">
-        <option value="Indian/Chagos">Indian/Chagos</option>
-        <option value="Indian/Maldives">Indian/Maldives</option>
-        <option value="Indian/Mauritius">Indian/Mauritius</option>
-    </optgroup>
-</template>

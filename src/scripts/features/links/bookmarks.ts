@@ -3,7 +3,6 @@ import { isLink } from './helpers.ts'
 
 import { API_DOMAIN, EXTENSION, PLATFORM } from '../../defaults.ts'
 import { getHTMLTemplate, toggleDisabled } from '../../shared/dom.ts'
-import { getLang, tradThis, traduction } from '../../utils/translations.ts'
 import { settingsNotifications } from '../../utils/notifications.ts'
 import { getPermissions } from '../../utils/permissions.ts'
 import { randomString } from '../../shared/generic.ts'
@@ -123,7 +122,7 @@ function createBookmarksDialog(): void {
         container?.appendChild(folder)
 
         if (list.title === 'topsites' && syncButton) {
-            h2.textContent = tradThis('Most visited')
+            h2.textContent = 'Más visitados'
             folder.classList.add('synced')
             syncButton.setAttribute('disabled', '')
             syncButton.remove()
@@ -165,7 +164,6 @@ function createBookmarksDialog(): void {
 
     document.getElementById('bmk_apply')?.setAttribute('disabled', '')
     document.dispatchEvent(new CustomEvent('toggle-settings'))
-    traduction(bookmarksdom, getLang())
 
     bookmarksdom.showModal()
     setTimeout(() => bookmarksdom.classList.add('shown'))

@@ -6,7 +6,7 @@ import { quickLinks } from './features/links/index.ts'
 import './features/contextmenu.ts'
 
 import { displayInterface, onInterfaceDisplay } from './shared/display.ts'
-import { setTranslationCache, traduction, translateAriaLabels } from './utils/translations.ts'
+import { translateAriaLabels } from './utils/translations.ts'
 import { operaExtensionExplainer } from './startup/opera.ts'
 import { setPotatoComputerMode } from './startup/potato.ts'
 import { suntime, userDate } from './shared/time.ts'
@@ -45,7 +45,6 @@ async function startup(): Promise<void> {
 
         sync = filterData('update', sync)
 
-        local.translations = undefined
         storage.local.remove('translations')
         local = { ...LOCAL_DEFAULT, ...local }
 
@@ -55,10 +54,7 @@ async function startup(): Promise<void> {
         await storage.sync.set(sync)
     }
 
-    await setTranslationCache(sync.lang, local)
-
     displayInterface(undefined, sync)
-    traduction(null, sync.lang)
     translateAriaLabels('interface')
     userDate(sync.clock.timezone)
     suntime(local.lastWeather?.sunrise, local.lastWeather?.sunset)
