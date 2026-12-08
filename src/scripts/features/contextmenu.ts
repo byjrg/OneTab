@@ -2,21 +2,10 @@ import { populateDialogWithEditLink } from './links/edit.ts'
 import { IS_MOBILE, SYSTEM_OS } from '../defaults.ts'
 import { transitioner } from '../utils/transitioner.ts'
 import { debounce } from '../utils/debounce.ts'
-import { onclickdown } from 'clickdown/mod'
-import { quotes } from './quotes.ts'
-import { searchbar } from './searchbar.ts'
-import { turnRefreshButton } from '../shared/dom.ts'
-import type { SearchEngines } from '../../types/shared.ts'
 
 interface EventLocation {
     widgets: {
         link: boolean
-        time: boolean
-        main: boolean
-        quotes: boolean
-        pomodoro: boolean
-        searchbar: boolean
-        notes: boolean
     }
     interface: boolean
 }
@@ -26,45 +15,18 @@ interface Section {
     scrollto: string
 }
 
-const sectionMatching: Record<string, Section> = {
-    time: {
-        section: '#time',
-        scrollto: 'time_title',
-    },
-    main: {
-        section: '#main',
-        scrollto: 'main_title',
-    },
-    quotes: {
-        section: '#quotes_container',
-        scrollto: 'quotes_title',
-    },
-    pomodoro: {
-        section: '#pomodoro_container',
-        scrollto: 'pomodoro_title',
-    },
-    searchbar: {
-        section: '#sb_container',
-        scrollto: 'searchbar_title',
-    },
-    notes: {
-        section: '#notes_container',
-        scrollto: 'notes_title',
-    },
-}
+// Fork: OneTab only has quick links
+const sectionMatching: Record<string, Section> = {}
 
 const mainInterface = document.getElementById('interface') as HTMLDivElement
 const domdialog = document.getElementById('contextmenu') as HTMLDialogElement
-const searchBarActions = domdialog?.querySelector('#searchbar-actions')
 
 let eventLocation: EventLocation
 
 export function openContextMenu(event: Event): void {
     const selection = globalThis.getSelection() // imperfect selected text detection to allow for OS context menu
 
-    const notesAreSelected = document.querySelector('#notes_container div[data-selected]')
-
-    if (selection?.toString() || notesAreSelected) {
+    if (selection?.toString()) {
         return
     }
 
@@ -73,13 +35,6 @@ export function openContextMenu(event: Event): void {
     eventLocation = {
         widgets: {
             link: !!target.closest('#linkblocks'),
-            time: !!target.closest(sectionMatching.time.section),
-            main: !!target.closest(sectionMatching.main.section),
-            quotes: !!target.closest(sectionMatching.quotes.section),
-            pomodoro: !!target.closest(sectionMatching.pomodoro.section),
-            // allows context menu on whole search bar except input (to allow for native paste)
-            searchbar: !!target.closest(sectionMatching.searchbar.section) && !target.closest('#searchbar'),
-            notes: !!target.closest(sectionMatching.notes.section),
         },
         interface: target.matches('main#interface') || target.matches('body'),
     }
@@ -98,7 +53,7 @@ export function openContextMenu(event: Event): void {
     // hides/resets content from previous context menu
     for (
         const node of domdialog.querySelectorAll(
-            'label, button, hr, input, #pomodoro-info, #searchbar-actions',
+            'label, button, hr, input',
         )
     ) {
         node.classList.remove('on')
@@ -122,18 +77,6 @@ export function openContextMenu(event: Event): void {
     if (eventLocation.widgets.link) {
         populateDialogWithEditLink(event, domdialog)
         return
-    }
-
-    if (eventLocation.widgets.pomodoro) {
-        showTheseElements('#pomodoro-info')
-    }
-
-    if (eventLocation.widgets.quotes) {
-        showTheseElements('#b_interface-quotes-refresh')
-    }
-
-    if (eventLocation.widgets.searchbar) {
-        showTheseElements('#searchbar-actions')
     }
 
     if (clickedOnWidgets) {
@@ -344,25 +287,4 @@ function handleContextMenuEvents(): void {
         btn?.addEventListener('click', openSettingsButtonEvent)
     })
 
-    onclickdown(document.getElementById('b_interface-quotes-refresh'), (event) => {
-        quotes(undefined, { refresh: true })
-        turnRefreshButton(event, true)
-    })
-
-}
-
-export function initSearchBarActionsEvents(): void {
-    searchBarActions?.querySelectorAll<HTMLButtonElement>('button').forEach(function (btn): void {
-        onclickdown(btn, () => {
-            searchbar(undefined, { engine: btn.dataset.engine })
-        })
-    })
-}
-
-export function handleSearchBarActions(searchEngine: SearchEngines | undefined): void {
-    // for each switch engine button
-    searchBarActions?.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
-        button.classList.toggle('selected', button.dataset.engine === searchEngine)
-        closeContextMenu()
-    })
 }

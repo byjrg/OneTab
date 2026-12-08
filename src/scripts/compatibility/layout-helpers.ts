@@ -1,5 +1,5 @@
-import type { Move, MoveLayout, Sync } from '../../../types/sync.ts'
-import type { Widgets } from '../../../types/shared.ts'
+import type { Move, MoveLayout, Sync } from '../../types/sync.ts'
+import type { Widgets } from '../../types/shared.ts'
 
 type Grid = string[][]
 

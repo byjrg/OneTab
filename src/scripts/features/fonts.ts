@@ -1,24 +1,18 @@
-import { getLang, tradThis } from '../utils/translations.ts'
+import { tradThis } from '../utils/translations.ts'
 import { displayInterface } from '../shared/display.ts'
-import { colorInput } from '../shared/dom.ts'
 import { onSettingsLoad } from '../utils/onsettingsload.ts'
 import { eventDebounce } from '../utils/debounce.ts'
 import { networkForm } from '../shared/form.ts'
 import { SYSTEM_OS } from '../defaults.ts'
-import { apiFetch } from '../shared/api.ts'
-import { subsets } from '../langs.ts'
 import { storage } from '../storage.ts'
-import { clock } from './clock/index.ts'
-import { hexToRGB } from '../shared/generic.ts'
 
 import type { Font, Sync } from '../../types/sync.ts'
 
-interface Fontsource {
-    family: string
-    subsets: string[]
-    weights: number[]
-    variable: boolean
-}
+//
+//	Fork: fonts come from Google Fonts (fonts.googleapis.com).
+//	Any Google Fonts family can be typed; the list below only feeds the suggestions.
+//	Google serves every subset (latin, cyrillic, greek…) itself, so no subset checks are needed.
+//
 
 type CustomFontUpdate = {
     autocomplete?: true
@@ -26,8 +20,22 @@ type CustomFontUpdate = {
     size?: string
     family?: string
     weight?: string
-    color?: string
 }
+
+const GOOGLE_CSS = 'https://fonts.googleapis.com/css2'
+const ALL_WEIGHTS = ['100', '200', '300', '400', '500', '600', '700', '800', '900']
+
+const SUGGESTED_FONTS = [
+    'Inter', 'Roboto', 'Roboto Flex', 'Open Sans', 'Lato', 'Montserrat', 'Poppins', 'Nunito', 'Nunito Sans',
+    'Raleway', 'Work Sans', 'Rubik', 'Manrope', 'DM Sans', 'Outfit', 'Plus Jakarta Sans', 'Figtree', 'Lexend',
+    'Urbanist', 'Sora', 'Space Grotesk', 'Quicksand', 'Comfortaa', 'Mulish', 'Karla', 'Barlow', 'Cabin',
+    'Fira Sans', 'Source Sans 3', 'PT Sans', 'Noto Sans', 'Ubuntu', 'Josefin Sans', 'Kanit', 'Heebo', 'Archivo',
+    'IBM Plex Sans', 'Red Hat Display', 'Be Vietnam Pro', 'Onest', 'Geologica', 'Golos Text',
+    'Playfair Display', 'Merriweather', 'Lora', 'Libre Baskerville', 'EB Garamond', 'Cormorant Garamond',
+    'Fraunces', 'DM Serif Display', 'Bitter', 'Roboto Slab', 'Zilla Slab',
+    'Bebas Neue', 'Oswald', 'Anton', 'Righteous', 'Fredoka', 'Baloo 2', 'Pacifico', 'Lobster', 'Caveat',
+    'Dancing Script', 'Comic Neue', 'JetBrains Mono', 'Fira Code', 'Space Mono', 'Roboto Mono',
+]
 
 const familyForm = networkForm('f_customfont')
 
@@ -36,11 +44,8 @@ export const systemfont = (() => {
         fallback: { placeholder: 'Arial', weights: ['500', '600', '800'] },
         windows: { placeholder: 'Segoe UI', weights: ['300', '400', '600', '700', '800'] },
         android: { placeholder: 'Roboto', weights: ['100', '300', '400', '500', '700', '900'] },
-        linux: { placeholder: 'Fira Sans', weights: ['100', '200', '300', '400', '500', '600', '700', '800', '900'] },
-        apple: {
-            placeholder: 'SF Pro Display',
-            weights: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
-        },
+        linux: { placeholder: 'Fira Sans', weights: ALL_WEIGHTS },
+        apple: { placeholder: 'SF Pro Display', weights: ALL_WEIGHTS },
     }
 
     if (SYSTEM_OS === 'windows') {
@@ -49,10 +54,7 @@ export const systemfont = (() => {
     if (SYSTEM_OS === 'android') {
         return fonts.android
     }
-    if (SYSTEM_OS === 'mac') {
-        return fonts.apple
-    }
-    if (SYSTEM_OS === 'ios') {
+    if (SYSTEM_OS === 'mac' || SYSTEM_OS === 'ios') {
         return fonts.apple
     }
 
@@ -72,7 +74,7 @@ export function customFont(init?: Font, event?: CustomFontUpdate): void {
             displayInterface('fonts')
 
             onSettingsLoad(() => {
-                initFontSettings(font)
+                setWeightSettings(font.weightlist.length > 0 ? font.weightlist : systemfont.weights)
             })
         } catch (_) {
             // ...
@@ -84,9 +86,14 @@ export function customFont(init?: Font, event?: CustomFontUpdate): void {
 //	Updates
 //
 
-async function updateCustomFont({ family, weight, size, lang, autocomplete, color }: CustomFontUpdate): Promise<void> {
+async function updateCustomFont({ family, weight, size, lang, autocomplete }: CustomFontUpdate): Promise<void> {
     if (autocomplete) {
         setAutocompleteSettings()
+        return
+    }
+
+    // Google Fonts covers every language: nothing to change on language switch
+    if (lang) {
         return
     }
 
@@ -101,21 +108,9 @@ async function updateCustomFont({ family, weight, size, lang, autocomplete, colo
         displayFont(data.font)
     }
 
-    if (color) {
-        data.font.color = color
-        colorInput('font-color', color)
-
-        setFontColor(color)
-    }
-
     if (size) {
         data.font.size = size
         setFontSize(size)
-    }
-
-    if (lang) {
-        handleLangSwitch(data.font)
-        return
     }
 
     eventDebounce({ font: data.font })
@@ -123,7 +118,7 @@ async function updateCustomFont({ family, weight, size, lang, autocomplete, colo
 
 async function updateFontFamily(data: Sync, family: string): Promise<Font> {
     const iWeight = document.getElementById('i_weight') as HTMLInputElement
-    const familyType = family.length === 0 ? 'none' : systemFontChecker(family) ? 'system' : 'fontsource'
+    family = family.trim()
 
     let font: Font = {
         family: '',
@@ -131,174 +126,135 @@ async function updateFontFamily(data: Sync, family: string): Promise<Font> {
         size: data.font.size,
         weight: SYSTEM_OS === 'windows' ? '400' : '300',
         weightlist: systemfont.weights,
-        color: data.font.color,
     }
 
-    switch (familyType) {
-        case 'fontsource': {
-            familyForm.load()
+    if (family === '') {
+        displayFont(font)
+        familyForm.accept('i_customfont', systemfont.placeholder)
+    } //
+    else if (systemFontChecker(family)) {
+        font.family = family
+        displayFont(font)
+        familyForm.accept('i_customfont', family)
+    } //
+    else {
+        familyForm.load()
 
-            const newfont = await getNewFont(font, family)
+        const weightlist = navigator.onLine ? await googleFontWeights(family) : undefined
 
-            if (newfont && navigator.onLine) {
-                font = { ...font, ...newfont }
-                displayFont(font)
-                await waitForFontLoad(family)
-                familyForm.accept('i_customfont', family)
-                clock(undefined, {})
-            }
-
-            if (font.family === '') {
-                familyForm.warn(tradThis('Cannot load this font'))
-                return data.font
-            }
-            break
+        if (!weightlist) {
+            familyForm.warn(tradThis('Cannot load this font'))
+            return data.font
         }
 
-        case 'system': {
-            font.family = family
-            displayFont(font)
-            familyForm.accept('i_customfont', family)
-            break
+        font = {
+            ...font,
+            family,
+            system: false,
+            weightlist,
+            weight: weightlist.includes('400') ? '400' : weightlist[0],
         }
 
-        default: {
-            displayFont(font)
-            familyForm.accept('i_customfont', systemfont.placeholder)
-        }
+        displayFont(font)
+        await waitForFontLoad(family)
+        familyForm.accept('i_customfont', family)
     }
 
-    clock(undefined, {})
     setWeightSettings(font.weightlist)
     iWeight.value = font.weight
 
     return font
 }
 
-async function handleLangSwitch(font: Font): Promise<void> {
-    const noCustomOrSystemFont = !font.family || font?.system
+function displayFont({ family, size, weight, system }: Font): void {
+    let link = document.getElementById('google-font') as HTMLLinkElement | null
 
-    if (noCustomOrSystemFont) {
-        return
-    }
-
-    const newfont = await getNewFont(font, font.family)
-
-    // remove font if not available with subset
-    if (newfont === undefined) {
-        updateCustomFont({ family: '' })
-        return
-    }
-
-    font.family = newfont.family
-    font.weight = newfont.weight
-    font.weightlist = newfont.weightlist
-
-    displayFont(font)
-    setAutocompleteSettings(true)
-}
-
-async function getNewFont(font: Font, newfamily: string): Promise<Font | undefined> {
-    const fontlist = (await (await apiFetch('/fonts'))?.json()) ?? []
-    let newfont: Fontsource | undefined
-
-    for (const item of fontlist as Fontsource[]) {
-        const hasCorrectSubset = item.subsets.includes(getRequiredSubset())
-        const isFamily = item.family.toLowerCase() === newfamily.toLowerCase()
-
-        if (hasCorrectSubset && isFamily) {
-            newfont = item
-        }
-    }
-
-    if (newfont) {
-        font.weight = '400'
-        font.system = false
-        font.family = newfamily
-        font.weightlist = newfont.weights.map((w) => w.toString())
-        return font
-    }
-
-    // this undefined return is important
-    // we need to know when no font is found
-    return
-}
-
-function displayFont({ family, size, weight, system, color = '#ffffff' }: Font): void {
-    // Weight: default bonjourr lowers font weight on clock (because we like it)
-    const clockWeight = Number.parseInt(weight) > 100
-        ? systemfont.weights[systemfont.weights.indexOf(weight) - 1]
-        : weight
-    const subset = getRequiredSubset()
-    const id = family.toLocaleLowerCase().replaceAll(' ', '-')
-    const fontfacedom = document.getElementById('fontface')
-
-    if (!system) {
-        let fontface = `
-			@font-face {font-family: "${family}";
-				src: url(https://cdn.jsdelivr.net/fontsource/fonts/${id}@latest/latin-${weight}-normal.woff2) format('woff2');
-			}
-		`
-
-        if (subset !== 'latin') {
-            fontface += fontface.replace('latin', subset)
+    if (family && !system) {
+        if (!link) {
+            link = document.createElement('link')
+            link.id = 'google-font'
+            link.rel = 'stylesheet'
+            document.head.appendChild(link)
         }
 
-        if (fontfacedom) {
-            fontfacedom.textContent += fontface
-        }
+        link.href = googleCssUrl(`${family}:wght@${weight}`)
+    } else {
+        link?.remove()
     }
 
     document.documentElement.style.setProperty('--font-family', family ? `"${family}"` : null)
     document.documentElement.style.setProperty('--font-weight', weight)
-    document.documentElement.style.setProperty('--font-weight-clock', family ? weight : clockWeight)
     setFontSize(size)
-    setFontColor(color)
 }
 
 function setFontSize(size: string): void {
     document.documentElement.style.setProperty('--font-size', `${Number.parseInt(size) / 16}em`)
 }
 
-export function setFontColor(color: string): void {
-    const rgbColor = hexToRGB(color)
+//
+//	Google Fonts
+//
 
-    document.documentElement.style.setProperty('--font-color', `${rgbColor.r}, ${rgbColor.g}, ${rgbColor.b}`)
+function googleCssUrl(familyQuery: string): string {
+    const family = familyQuery.replaceAll(' ', '+')
+    return `${GOOGLE_CSS}?family=${family}&display=swap`
+}
+
+async function googleCssExists(familyQuery: string): Promise<boolean> {
+    try {
+        const response = await fetch(googleCssUrl(familyQuery))
+        return response.ok
+    } catch (_) {
+        return false
+    }
+}
+
+/** Weights available for a Google Fonts family, or undefined if the family doesn't exist */
+async function googleFontWeights(family: string): Promise<string[] | undefined> {
+    // Variable fonts answer a full range in one request
+    if (await googleCssExists(`${family}:wght@100..900`)) {
+        return ALL_WEIGHTS
+    }
+
+    const checks = await Promise.all(ALL_WEIGHTS.map((w) => googleCssExists(`${family}:wght@${w}`)))
+    const weights = ALL_WEIGHTS.filter((_, i) => checks[i])
+
+    if (weights.length > 0) {
+        return weights
+    }
+
+    // Some families only have a single, unnamed weight
+    return (await googleCssExists(family)) ? ['400'] : undefined
+}
+
+export async function fontIsAvailable(family?: string): Promise<boolean> {
+    if (!family) {
+        return false
+    }
+
+    return (await googleFontWeights(family)) !== undefined
 }
 
 //
 //	Settings options
 //
 
-function initFontSettings(font?: Font): void {
-    const hasCustomWeights = font && font.weightlist.length > 0
-    const weights = hasCustomWeights ? font.weightlist : systemfont.weights
-    setWeightSettings(weights)
-}
-
-async function setAutocompleteSettings(isLangSwitch?: boolean): Promise<void> {
+function setAutocompleteSettings(): void {
     const dlFontfamily = document.querySelector<HTMLDataListElement>('#dl_fontfamily')
 
-    if (isLangSwitch && dlFontfamily) {
-        dlFontfamily.replaceChildren()
+    if (!dlFontfamily || dlFontfamily.childElementCount > 0) {
+        return
     }
 
-    if (dlFontfamily?.childElementCount === 0) {
-        const fontlist = (await (await apiFetch('/fonts'))?.json()) ?? []
-        const fragment = new DocumentFragment()
-        const requiredSubset = getRequiredSubset()
+    const fragment = new DocumentFragment()
 
-        for (const item of fontlist as Fontsource[]) {
-            if (item.subsets.includes(requiredSubset)) {
-                const option = document.createElement('option')
-                option.textContent = item.family
-                option.value = item.family
-                fragment.appendChild(option)
-            }
-        }
-
-        dlFontfamily?.appendChild(fragment)
+    for (const family of SUGGESTED_FONTS) {
+        const option = document.createElement('option')
+        option.value = family
+        fragment.appendChild(option)
     }
+
+    dlFontfamily.appendChild(fragment)
 }
 
 function setWeightSettings(weights: string[]): void {
@@ -312,14 +268,6 @@ function setWeightSettings(weights: string[]): void {
 //
 //	Helpers
 //
-
-export async function fontIsAvailableInSubset(lang?: string, family?: string): Promise<boolean | undefined> {
-    const fontlist = (await (await apiFetch('/fonts'))?.json()) as Fontsource[]
-    const font = fontlist?.find((item) => item.family === family)
-    const subset = getRequiredSubset(lang)
-
-    return font?.subsets.includes(subset)
-}
 
 function systemFontChecker(family: string): boolean {
     // Needs a special method to detect system fonts.
@@ -357,16 +305,6 @@ function waitForFontLoad(family: string): Promise<boolean> {
             limitcounter++
         }, 100)
     })
-}
-
-function getRequiredSubset(lang: string = getLang()): string {
-    let subset = 'latin'
-
-    if (lang in subsets) {
-        subset = subsets[lang as keyof typeof subsets]
-    }
-
-    return subset
 }
 
 // 1.19 migration function

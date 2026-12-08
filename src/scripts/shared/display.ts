@@ -1,8 +1,9 @@
 import type { Sync } from '../../types/sync.ts'
 
-type InterfaceWidgetName = 'clock' | 'links' | 'fonts' | 'quotes' | 'pomodoro'
+type InterfaceWidgetName = 'links' | 'fonts'
 
-const features: InterfaceWidgetName[] = ['clock', 'links']
+// Fork: OneTab only shows links (clock and other widgets removed)
+const features: InterfaceWidgetName[] = ['links']
 let interfaceDisplayCallback = () => undefined
 let loadtime = performance.now()
 
@@ -16,12 +17,6 @@ export function displayInterface(ready?: InterfaceWidgetName, data?: Sync): void
     if (data) {
         if (data?.font?.family) {
             features.push('fonts')
-        }
-        if (data?.quotes?.on) {
-            features.push('quotes')
-        }
-        if (data?.pomodoro?.on) {
-            features.push('pomodoro')
         }
 
         return

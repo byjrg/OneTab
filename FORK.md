@@ -14,6 +14,10 @@ Based on Bonjourr 22.4.0. OneTab versions start at 1.0; the first public build i
   (Brave ignores `chrome_url_overrides` for new tabs there). Adds the `tabs` permission.
 - One UI look: fixed blue background for day and night, rounded surfaces, blue switches.
 - The browser toolbar colour follows the background (`meta theme-color`).
-- Removed: background images and all background settings, weather, store review popups, uninstall page.
+- Removed: background images and all background settings, weather, clock and date, greetings, notes, search bar,
+  quotes, pomodoro, layout editor, page layout, custom CSS, tab appearance, link groups, notifications,
+  store review popups, uninstall page. OneTab is only quick links.
+- Fonts load from Google Fonts instead of Fontsource.
 - Settings button at the bottom left, half size, opens with a double tap.
+- Background option (system, always light, always dark, at night) always visible.
 - New name and logo.

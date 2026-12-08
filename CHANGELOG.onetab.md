@@ -1,5 +1,14 @@
 # OneTab changelog
 
+## 1.6
+- OneTab is now only quick links. Removed: clock and date, greetings, notes, search bar, quotes, pomodoro,
+  layout editor and page layout settings, custom CSS, tab appearance, hide settings icon, link groups,
+  update and supporters notifications.
+- Fonts come from Google Fonts: any Google Fonts family can be typed, with suggestions; weights are checked
+  against Google. Font colour and shadow options removed (the theme sets them).
+- Fonts settings always visible. Export, import and sync of settings kept.
+- Smaller package (no pomodoro sounds).
+
 ## 1.5
 - Light mode: browser toolbar is white, like Brave's bottom bar, so the address bar no longer floats.
 - Widgets are vertically centred (equal space above and below).

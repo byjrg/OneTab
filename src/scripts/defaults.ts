@@ -11,7 +11,7 @@ const mobileUA = 'Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini'
 export const CURRENT_VERSION = '22.4.0'
 
 // Fork: OneTab's own version (manifest version), based on Bonjourr CURRENT_VERSION
-export const FORK_VERSION = '1.5'
+export const FORK_VERSION = '1.6'
 
 export const API_DOMAIN = 'https://services.bonjourr.fr'
 

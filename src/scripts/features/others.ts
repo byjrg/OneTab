@@ -1,40 +1,9 @@
-import { BROWSER, SYNC_DEFAULT } from '../defaults.ts'
 import { minutator, suntime } from '../shared/time.ts'
 import { stringMaxSize } from '../shared/generic.ts'
 import { eventDebounce } from '../utils/debounce.ts'
 import { tradThis } from '../utils/translations.ts'
 import { storage } from '../storage.ts'
 import { isTypingTarget } from './links/helpers.ts'
-
-export function favicon(val?: string, isEvent?: true): void {
-    function createFavicon(emoji?: string): void {
-        const svgtext = `<text y=".9em" font-size="85">${emoji}</text>`
-        const svgtag = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${svgtext}</svg>`
-        const svgdata = `data:image/svg+xml,${svgtag}`
-        const defaulticon = `/src/assets/favicons/favicon.ico`
-        const domfavicon = document.querySelector<HTMLLinkElement>('#favicon')
-
-        if (domfavicon) {
-            domfavicon.href = emoji ? svgdata : defaulticon
-        }
-    }
-
-    if (BROWSER === 'edge') {
-        return
-    }
-
-    if (isEvent) {
-        const isEmojiOrShape = val?.match(/[\p{Emoji}\u25A0-\u25FF]/gu) && !val?.match(/[0-9a-z]/g)
-        eventDebounce({ favicon: isEmojiOrShape ? val : '' })
-        document.getElementById('head-favicon')?.remove()
-    }
-
-    if (BROWSER === 'firefox') {
-        setTimeout(() => createFavicon(val), 0)
-    } else {
-        createFavicon(val)
-    }
-}
 
 export function tabTitle(val?: string, isEvent?: true): void {
     val ??= ''
@@ -47,26 +16,6 @@ export function tabTitle(val?: string, isEvent?: true): void {
 
     if (isEvent) {
         eventDebounce({ tabtitle: stringMaxSize(val, 80) })
-    }
-}
-
-export function pageControl(val: { width?: number; gap?: number }, isEvent?: true): void {
-    if (val.width) {
-        const property = `${val.width ?? SYNC_DEFAULT.pagewidth}px`
-        document.documentElement.style.setProperty('--page-width', property)
-
-        if (isEvent) {
-            eventDebounce({ pagewidth: val.width })
-        }
-    }
-
-    if (typeof val.gap === 'number') {
-        const property = `${val.gap ?? SYNC_DEFAULT.pagegap}em`
-        document.documentElement.style.setProperty('--page-gap', property)
-
-        if (isEvent) {
-            eventDebounce({ pagegap: val.gap })
-        }
     }
 }
 
@@ -127,15 +76,6 @@ export function darkmode(value: 'auto' | 'system' | 'enable' | 'disable', isEven
 function handleThemeChange(event: MediaQueryListEvent): void {
     if (currentThemeMode === 'system') {
         applyTheme(event.matches ? 'dark' : 'light')
-    }
-}
-
-export function textShadow(init?: number, event?: number): void {
-    const val = init ?? event
-    document.documentElement.style.setProperty('--text-shadow-alpha', (val ?? 0.2)?.toString())
-
-    if (typeof event === 'number') {
-        eventDebounce({ textShadow: val })
     }
 }
 

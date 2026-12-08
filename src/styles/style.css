@@ -9,7 +9,6 @@
 @import './interface/showsettings.css';
 @import './interface/error.css';
 @import './interface/opera.css';
-@import './interface/popup.css';
 
 /*
  * "Global" is the settings menu itself and its classes
@@ -33,19 +32,10 @@
 @import './components/networkform.css';
 
 /* Baked-in features and dialogs */
-@import './features/time.css';
-@import './features/main.css';
-@import './features/searchbar.css';
-@import './features/notes.css';
 @import './features/links.css';
-@import './features/quotes.css';
-@import './features/pomodoro.css';
-@import './features/grid.css';
 @import './features/editlink.css';
 @import './features/contextmenu.css';
 @import './features/bookmarks.css';
-@import './features/csseditor.css';
-@import './features/supporters.css';
 
 /* <!> Responsive must be imported last */
 @import './_responsive.css';

@@ -1,27 +1,16 @@
-import { darkmode, favicon, pageControl, tabTitle, textShadow } from './features/others.ts'
-import { initSupportersSettingsNotif, supportersNotifications } from './features/supporters.ts'
-import { customFont, fontIsAvailableInSubset, systemfont } from './features/fonts.ts'
+import { darkmode, tabTitle } from './features/others.ts'
+import { customFont, fontIsAvailable, systemfont } from './features/fonts.ts'
 import { changeGroupTitle, initGroups } from './features/links/groups.ts'
 import { synchronization } from './features/synchronization/index.ts'
-import { interfacePopup } from './features/popup.ts'
-import { moveElements } from './features/move/index.ts'
-import { hideElements } from './features/hide.ts'
 import { linksImport } from './features/links/bookmarks.ts'
 import { quickLinks } from './features/links/index.ts'
-import { searchbar } from './features/searchbar.ts'
-import { quotes } from './features/quotes.ts'
-import { notes } from './features/notes.ts'
-import { clock } from './features/clock/index.ts'
-import { pomodoro, setModeGlider } from './features/pomodoro.ts'
-import { togglePomodoroFocus } from './features/pomodoro.ts'
 import { openSettingsButtonEvent } from './features/contextmenu.ts'
 
-import { colorInput, fadeOut, inputThrottle, turnRefreshButton, webkitRangeTrackColor } from './shared/dom.ts'
+import { fadeOut, webkitRangeTrackColor } from './shared/dom.ts'
 import { BROWSER, FORK_VERSION, IS_MOBILE, PLATFORM, SYNC_DEFAULT } from './defaults.ts'
 import { toggleTraduction, tradThis, traduction, translateAriaLabels } from './utils/translations.ts'
 import { settingsNotifications } from './utils/notifications.ts'
 import { getPermissions } from './utils/permissions.ts'
-import { opacityFromHex } from './shared/generic.ts'
 import { loadCallbacks } from './utils/onsettingsload.ts'
 import { getLangForSite } from './utils/translations.ts'
 import { onclickdown } from 'clickdown/mod'
@@ -115,7 +104,6 @@ function settingsInitEvent(event: Event): void {
     traduction(settings, sync.lang)
     translatePlaceholders()
     localiseSiteLinks()
-    initSupportersSettingsNotif(sync)
     initOptionsValues(sync, local)
     initOptionsEvents()
     settingsFooter()
@@ -130,7 +118,6 @@ function settingsInitEvent(event: Event): void {
     // 3. Can be deferred
 
     setTimeout(() => {
-        initWorldClocksAndTimezone(sync)
         updateSettingsJson(sync)
         updateSettingsEvent()
         translateAriaLabels('settings')
@@ -176,98 +163,24 @@ function settingsToggle(event?: CustomEvent): void {
 
 function initOptionsValues(data: Sync, local: Local): void {
     const domsettings = document.getElementById('settings') as HTMLElement
-    const userQuotes = data.quotes?.userlist?.[0] ? data.quotes?.userlist : undefined
 
     setInput('i_row', data.linksrow || 8)
     setInput('i_icon_radius', data.linkiconradius || 1.1)
     setInput('i_linkstyle', data.linkstyle || 'default')
     setInput('i_dark', data.dark || 'system')
-    setInput('i_favicon', data.favicon ?? '')
-    setInput('i_tabtitle', data.tabtitle ?? '')
-    setInput('i_pagewidth', data.pagewidth || 1600)
-    setInput('i_pagegap', data.pagegap ?? 1)
-    setInput('i_dateformat', data.dateformat || 'eu')
-    setInput('i_customdate', data.customdate ?? '')
-    setInput('i_greeting', data.greeting ?? '')
-    setInput('i_greetmorning', data.greetingscustom?.morning ?? '')
-    setInput('i_greetafternoon', data.greetingscustom?.afternoon ?? '')
-    setInput('i_greetevening', data.greetingscustom?.evening ?? '')
-    setInput('i_greetlateevening', data.greetingscustom?.lateevening ?? '')
-    setInput('i_greetnight', data.greetingscustom?.night ?? '')
-    setInput('i_textshadow', data.textShadow ?? 0.2)
-    setInput('i_noteswidth', data.notes?.width || 50)
-    setInput('i_notes-opacity', opacityFromHex(data.notes?.background ?? '#fff2'))
-    setInput('i_notesalign', data.notes?.align || 'left')
-    setInput('i_sbengine', data.searchbar?.engine || 'google')
-    setInput('i_sbplaceholder', data.searchbar?.placeholder || '')
-    setInput('i_sb-opacity', opacityFromHex(data.searchbar?.background ?? '#fff2'))
-    setInput('i_sbwidth', data.searchbar?.width ?? 30)
-    setInput('i_sbrequest', data.searchbar?.request || '')
-    setInput('i_qtfreq', data.quotes?.frequency || 'day')
-    setInput('i_qttype', data.quotes?.type || 'classic')
-    setInput('i_qtlist', userQuotes ?? '')
-    setInput('i_qturl', data.quotes?.url ?? '')
-    setInput('i_clockface', data.analogstyle?.face || 'none')
-    setInput('i_clockhands', data.analogstyle?.hands || 'none')
-    setInput('i_clockshape', data.analogstyle?.shape || 'round')
-    setInput('i_analog-border-opacity', opacityFromHex(data.analogstyle?.border ?? '#ffff'))
-    setInput('i_analog-background-opacity', opacityFromHex(data.analogstyle?.background ?? '#fff2'))
-    setInput('i_ampm_position', data.clock.ampmposition || 'top-left')
-    setInput('i_clocksize', data.clock?.size ?? 5)
-    setInput('i_greetsize', data.greetingsize ?? 3)
-    setInput('i_greetmode', data.greetingsmode ?? 'auto')
-    setInput('i_timezone', data.clock?.timezone || 'auto')
     setInput('i_weight', data.font?.weight || '300')
-    setInput('i_font-color', data.font.color ?? '#ffffff')
     setInput('i_size', data.font?.size || (IS_MOBILE ? '11' : '14'))
 
     setInput('i_synctype', local.syncType ?? (PLATFORM === 'online' ? 'off' : 'browser'))
-    setInput('i_pmdr_volume', data.pomodoro?.volume ?? 0.7)
-    setInput('i_pmdr_alarms', data.pomodoro?.alarm ?? 'marimba')
-    setInput('i_pmdr_break', data.pomodoro?.timeFor.break / 60)
-    setInput('i_pmdr_break', data.pomodoro?.timeFor.break / 60)
-    setInput('i_pmdr_pomodoro', data.pomodoro?.timeFor.pomodoro / 60)
-    setInput('i_pmdr_longbreak', data.pomodoro?.timeFor.longbreak / 60)
 
     setFormInput('i_customfont', systemfont.placeholder, data.font?.family)
     setFormInput('i_gistsync', 'github_pat_XX000X00X', local?.gistToken)
     setFormInput('i_urlsync', 'https://pastebin.com/raw/y7XhhiDs', local?.distantUrl)
 
     setCheckbox('i_showall', data.showall)
-    setCheckbox('i_settingshide', data.hide?.settingsicon ?? false)
     setCheckbox('i_quicklinks', data.quicklinks)
-    setCheckbox('i_linkgroups', data?.linkgroups?.on)
     setCheckbox('i_linknewtab', data.linknewtab)
-    setCheckbox('i_time', data.time)
-    setCheckbox('i_analog', data.clock?.analog ?? false)
-    setCheckbox('i_seconds', data.clock?.seconds ?? false)
-    setCheckbox('i_worldclocks', data.clock?.worldclocks ?? false)
-    setCheckbox('i_main', data.main)
-    setCheckbox('i_greethide', !data.hide?.greetings)
-    setCheckbox('i_notes', data.notes?.on ?? false)
-    setCheckbox('i_sb', data.searchbar?.on ?? false)
-    setCheckbox('i_quotes', data.quotes?.on ?? false)
-    setCheckbox('i_pomodoro', data.pomodoro?.on ?? false)
-    setCheckbox('i_pmdr_sound', data.pomodoro?.sound ?? true)
-    setCheckbox('i_ampm', data.clock?.ampm ?? false)
-    setCheckbox('i_ampm-label', data.clock?.ampmlabel ?? false)
-    setCheckbox('i_sbsuggestions', data.searchbar?.suggestions ?? true)
-    setCheckbox('i_sbnewtab', data.searchbar?.newtab ?? false)
-    setCheckbox('i_qtauthor', data.quotes?.author ?? false)
 
-    // this one's weird because it was a select made into a checkbox
-    setCheckbox('i_announce', data.announcements === 'off' ? false : true)
-    setCheckbox('i_supporters_notif', data.supporters?.enabled ?? true)
-
-    colorInput('font-color', data.font.color)
-
-    paramId('i_notes-shade')?.classList.toggle('on', (data.notes?.background ?? '#fff').includes('#000'))
-    paramId('i_sb-shade')?.classList.toggle('on', (data.searchbar?.background ?? '#fff').includes('#000'))
-    paramId('i_analog-border-shade')?.classList.toggle('on', (data.analogstyle?.border ?? '#fff').includes('#000'))
-    paramId('i_analog-background-shade')?.classList.toggle(
-        'on',
-        (data.analogstyle?.background ?? '#fff').includes('#000'),
-    )
 
     // Change edit tips on mobile
     if (IS_MOBILE) {
@@ -293,54 +206,11 @@ function initOptionsValues(data: Sync, local: Local): void {
     setInput('i_lang', data.lang || 'en')
 
     // Activate feature options
-    toggleSettingsDropdown('analog_options', data.clock.analog && data.showall)
-    toggleSettingsDropdown('greetings_options', !data.hide?.greetings)
-    toggleSettingsDropdown('greetingscustom_options', data.greetingsmode === 'custom')
-    toggleSettingsDropdown('digital_options', !data.clock.analog)
-    toggleSettingsDropdown('ampm_label', data.clock.ampm)
-    toggleSettingsDropdown('ampm_position', data.clock.ampmlabel && data.clock.ampm)
-    toggleSettingsDropdown('worldclocks_options', data.clock.worldclocks)
-    toggleSettingsDropdown('custom_date', data.dateformat === 'custom')
-    toggleSettingsDropdown('searchbar_request', data.searchbar?.engine === 'custom')
-
-    // the events for these are in toggleWidgetInSettings()
     toggleSettingsDropdown('quicklinks_options', data.quicklinks)
-    toggleSettingsDropdown('time_options', data.time)
-    toggleSettingsDropdown('main_options', data.main)
-    toggleSettingsDropdown('pomodoro_options', data.pomodoro.on)
-    toggleSettingsDropdown('notes_options', data.notes?.on ?? false)
-    toggleSettingsDropdown('searchbar_options', data.searchbar?.on)
-    toggleSettingsDropdown('quotes_options', data.quotes?.on)
-
-    // Page layout
-    const gridLayoutButtons = domsettings.querySelectorAll<HTMLButtonElement>('#grid-layout button')
-    const selectedLayout = data.move?.selection || 'single'
-
-    for (const button of gridLayoutButtons) {
-        button?.classList.toggle('selected', button.dataset.layout === selectedLayout)
-    }
 
     // Link show title
     paramId('b_showtitles').classList.toggle('on', data?.linktitles ?? true)
     paramId('b_showbackgrounds').classList.toggle('on', data?.linkbackgrounds ?? true)
-
-    // Time & main hide elems
-    const dateOnly = data.hide?.clock
-    const clockOnly = data.hide?.date
-    let hideTime = 'all'
-
-    if (dateOnly) {
-        hideTime = 'date'
-    } else if (clockOnly) {
-        hideTime = 'clock'
-    }
-
-
-    setInput('i_timehide', hideTime)
-
-    // Quotes option display
-    paramId('quotes_userlist')?.classList.toggle('shown', data.quotes?.type === 'user')
-    paramId('quotes_url')?.classList.toggle('shown', data.quotes?.type === 'url')
 
     const settingsForms = document.querySelectorAll<HTMLFormElement>('#settings form')
 
@@ -371,7 +241,6 @@ function initOptionsValues(data: Sync, local: Local): void {
         }
     }
 
-    // supportersNotifications(data?.supporters);
 
     // required for the range input's track color separation to work in webkit browsers
     // yes, it blows.
@@ -406,34 +275,17 @@ function initOptionsEvents(): void {
         switchLangs(this.value as Langs)
     })
 
-    paramId('i_favicon').addEventListener('input', function (this: HTMLInputElement): void {
-        favicon(this.value, true)
-    })
-
-    paramId('i_favicon').addEventListener('change', function (): void {
-        this.blur()
-    })
-
-    paramId('i_tabtitle').addEventListener('input', function (): void {
-        tabTitle(this.value, true)
-    })
-
-    paramId('i_tabtitle').addEventListener('change', function (): void {
-        this.blur()
-    })
-
     paramId('i_dark').addEventListener('change', function (): void {
         darkmode(this.value as 'auto' | 'system' | 'enable' | 'disable', true)
-    })
-
-    onclickdown(paramId('i_settingshide'), (_, target) => {
-        hideElements({ settingsicon: target.checked }, { isEvent: true })
     })
 
     // Quick links
 
     onclickdown(paramId('i_quicklinks'), (_, target) => {
-        moveElements(undefined, { widget: ['quicklinks', target.checked] })
+        // Fork: no layout module, toggle the links block directly
+        document.getElementById('linkblocks')?.classList.toggle('hidden', !target.checked)
+        toggleSettingsDropdown('quicklinks_options', target.checked)
+        storage.sync.set({ quicklinks: target.checked })
     })
 
     paramId('f_addlink').addEventListener('submit', function (this, event: SubmitEvent): void {
@@ -451,10 +303,6 @@ function initOptionsEvents(): void {
         paramId('i_addlink-url').value = ''
         paramId('i_addlink-title').value = ''
         this.classList.remove('valid')
-    })
-
-    onclickdown(paramId('i_linkgroups'), (_, target) => {
-        quickLinks(undefined, { groups: target.checked })
     })
 
     onclickdown(paramId('i_linknewtab'), (_, target) => {
@@ -490,298 +338,6 @@ function initOptionsEvents(): void {
         linksImport()
     })
 
-    // Time and date
-
-    onclickdown(paramId('i_time'), (_, target) => {
-        moveElements(undefined, { widget: ['time', target.checked] })
-    })
-
-    onclickdown(paramId('i_analog'), (_, target) => {
-        clock(undefined, { analog: target.checked })
-    })
-
-    onclickdown(paramId('i_seconds'), (_, target) => {
-        clock(undefined, { seconds: target.checked })
-    })
-
-    onclickdown(paramId('i_worldclocks'), (_, target) => {
-        toggleSettingsDropdown('worldclocks_options', target.checked)
-        clock(undefined, { worldclocks: target.checked })
-    })
-
-    paramId('i_clockface').addEventListener('change', function (this: HTMLInputElement): void {
-        clock(undefined, { face: this.value })
-    })
-
-    paramId('i_clockhands').addEventListener('change', function (this: HTMLInputElement): void {
-        clock(undefined, { hands: this.value })
-    })
-
-    paramId('i_analog-border-opacity').addEventListener('input', function (this: HTMLInputElement): void {
-        clock(undefined, { border: 'opacity' })
-    })
-
-    paramId('i_analog-background-opacity').addEventListener('input', function (this: HTMLInputElement): void {
-        clock(undefined, { background: 'opacity' })
-    })
-
-    paramId('i_analog-border-shade').addEventListener('click', () => {
-        clock(undefined, { border: 'shade' })
-    })
-
-    paramId('i_analog-background-shade').addEventListener('click', () => {
-        clock(undefined, { background: 'shade' })
-    })
-
-    paramId('i_clockshape').addEventListener('change', function (this: HTMLInputElement): void {
-        clock(undefined, { shape: this.value })
-    })
-
-    paramId('i_clocksize').addEventListener('input', function (this: HTMLInputElement): void {
-        clock(undefined, { size: Number.parseFloat(this.value) })
-    })
-
-    onclickdown(paramId('i_ampm'), (_, target) => {
-        clock(undefined, { ampm: target.checked })
-
-        // shows/hides ampm_label option
-        toggleSettingsDropdown('ampm_label', target.checked)
-
-        // same for its position based on ampm_label AND 12h time toggle
-        const ampm_toggle = document.querySelector('#i_ampm-label') as HTMLInputElement
-        toggleSettingsDropdown('ampm_position', target.checked && ampm_toggle.checked)
-    })
-
-    onclickdown(paramId('i_ampm-label'), (_, target) => {
-        clock(undefined, { ampmlabel: target.checked })
-
-        // shows/hides ampm_position option
-        toggleSettingsDropdown('ampm_position', target.checked)
-    })
-
-    paramId('i_ampm_position').addEventListener('change', function (this: HTMLInputElement): void {
-        clock(undefined, { ampmposition: this.value })
-    })
-
-    paramId('i_timezone').addEventListener('change', function (this: HTMLInputElement): void {
-        clock(undefined, { timezone: this.value })
-    })
-
-    paramId('i_dateformat').addEventListener('change', function (this): void {
-        clock(undefined, { dateformat: this.value })
-    })
-
-    paramId('i_customdate').addEventListener('input', function (this: HTMLInputElement): void {
-        clock(undefined, { customdate: this.value })
-    })
-
-    paramId('i_timehide').addEventListener('change', function (this: HTMLInputElement): void {
-        hideElements({ clock: this.value === 'clock', date: this.value === 'date' }, { isEvent: true })
-    })
-
-    // Greetings
-
-    onclickdown(paramId('i_main'), (_, target) => {
-        moveElements(undefined, { widget: ['main', target.checked] })
-    })
-
-    onclickdown(paramId('i_greethide'), (_, target) => {
-        toggleSettingsDropdown('greetings_options', target.checked)
-        hideElements({ greetings: !target.checked }, { isEvent: true })
-    })
-
-    // Greetings
-
-    paramId('i_greeting').addEventListener('input', function (): void {
-        clock(undefined, { greeting: this.value })
-    })
-
-    paramId('i_greeting').addEventListener('change', () => {
-        paramId('i_greeting').blur()
-    })
-
-    paramId('i_greetsize').addEventListener('input', function (this: HTMLInputElement): void {
-        clock(undefined, { greetingsize: this.value })
-    })
-
-    paramId('i_greetmode').addEventListener('change', function (this: HTMLInputElement): void {
-        clock(undefined, { greetingsmode: this.value })
-    })
-
-    paramId(`i_greetmorning`).addEventListener('input', function (): void {
-        clock(undefined, { greetingscustom: { morning: this.value } })
-    })
-    paramId(`i_greetafternoon`).addEventListener('input', function (): void {
-        clock(undefined, { greetingscustom: { afternoon: this.value } })
-    })
-    paramId(`i_greetevening`).addEventListener('input', function (): void {
-        clock(undefined, { greetingscustom: { evening: this.value } })
-    })
-    paramId(`i_greetlateevening`).addEventListener('input', function (): void {
-        clock(undefined, { greetingscustom: { lateevening: this.value } })
-    })
-    paramId(`i_greetnight`).addEventListener('input', function (): void {
-        clock(undefined, { greetingscustom: { night: this.value } })
-    })
-
-    paramId(`i_greetmorning`).addEventListener('change', () => {
-        paramId(`i_greetmorning`).blur()
-    })
-    paramId(`i_greetafternoon`).addEventListener('change', () => {
-        paramId(`i_greetafternoon`).blur()
-    })
-    paramId(`i_greetevening`).addEventListener('change', () => {
-        paramId(`i_greetevening`).blur()
-    })
-    paramId(`i_greetlateevening`).addEventListener('change', () => {
-        paramId(`i_greetlateevening`).blur()
-    })
-    paramId(`i_greetnight`).addEventListener('change', () => {
-        paramId(`i_greetnight`).blur()
-    })
-
-    // Notes
-
-    onclickdown(paramId('i_notes'), (_, target) => {
-        moveElements(undefined, { widget: ['notes', target.checked] })
-    })
-
-    paramId('i_notesalign').addEventListener('change', function (this: HTMLInputElement): void {
-        notes(undefined, { align: this.value })
-    })
-
-    paramId('i_noteswidth').addEventListener('input', function (this: HTMLInputElement): void {
-        notes(undefined, { width: this.value })
-    })
-
-    paramId('i_notes-opacity').addEventListener('input', function (this: HTMLInputElement): void {
-        notes(undefined, { background: true })
-    })
-
-    onclickdown(paramId('i_notes-shade'), () => {
-        notes(undefined, { background: true })
-    })
-
-    // Searchbar
-
-    onclickdown(paramId('i_sb'), (_, target) => {
-        moveElements(undefined, { widget: ['searchbar', target.checked] })
-        getPermissions('search')
-    })
-
-    paramId('i_sbengine').addEventListener('change', function (this: HTMLInputElement): void {
-        searchbar(undefined, { engine: this.value })
-    })
-
-    paramId('i_sb-opacity').addEventListener('input', function (this: HTMLInputElement): void {
-        searchbar(undefined, { background: true })
-    })
-
-    paramId('i_sb-shade').addEventListener('click', () => {
-        searchbar(undefined, { background: true })
-    })
-
-    paramId('i_sbwidth').addEventListener('input', function (this: HTMLInputElement): void {
-        searchbar(undefined, { width: this.value })
-    })
-
-    paramId('f_sbrequest').addEventListener('submit', function (this, event: SubmitEvent): void {
-        searchbar(undefined, { request: true })
-        event.preventDefault()
-    })
-
-    onclickdown(paramId('i_sbnewtab'), (_, target) => {
-        searchbar(undefined, { newtab: target.checked })
-    })
-
-    onclickdown(paramId('i_sbsuggestions'), (_, target) => {
-        searchbar(undefined, { suggestions: target.checked })
-    })
-
-    paramId('i_sbplaceholder').addEventListener('keyup', function (): void {
-        searchbar(undefined, { placeholder: this.value })
-    })
-
-    paramId('i_sbplaceholder').addEventListener('change', () => {
-        paramId('i_sbplaceholder').blur()
-    })
-
-    // Quotes
-
-    onclickdown(paramId('i_quotes'), (_, target) => {
-        moveElements(undefined, { widget: ['quotes', target.checked] })
-    })
-
-    paramId('i_qtfreq').addEventListener('change', function (): void {
-        quotes(undefined, { frequency: this.value })
-    })
-
-    paramId('i_qttype').addEventListener('change', function (): void {
-        quotes(undefined, { type: this.value })
-    })
-
-    onclickdown(paramId('i_qtrefresh'), (event, target) => {
-        inputThrottle(target)
-        turnRefreshButton(event, true)
-        quotes(undefined, { refresh: true })
-    })
-
-    onclickdown(paramId('i_qtauthor'), (_, target) => {
-        quotes(undefined, { author: target.checked })
-    })
-
-    paramId('i_qtlist').addEventListener('change', function (): void {
-        quotes(undefined, { userlist: this.value })
-    })
-
-    paramId('f_qturl').addEventListener('submit', function (this, event: SubmitEvent): void {
-        event.preventDefault()
-
-        quotes(undefined, { url: paramId('i_qturl').value })
-    })
-
-    // Pomodoro
-
-    onclickdown(paramId('i_pomodoro'), (_, target) => {
-        moveElements(undefined, { widget: ['pomodoro', target.checked] })
-
-        const glider = document.querySelector('#pomodoro_container .glider') as HTMLDivElement
-        if (glider.style.width === '0px') {
-            // mode glider needs pomodoro to be rendered to know the button sizes, so delay is required
-            setTimeout(() => {
-                setModeGlider()
-            }, 333)
-        }
-    })
-
-    onclickdown(paramId('i_pmdr_sound'), (_, target) => {
-        pomodoro(undefined, { sound: target.checked })
-    })
-
-    onclickdown(paramId('i_pmdr_listen'), () => {
-        pomodoro(undefined, { listen: true })
-    })
-
-    paramId('i_pmdr_alarms').addEventListener('change', function (): void {
-        pomodoro(undefined, { alarm: this.value })
-    })
-
-    paramId('i_pmdr_volume').addEventListener('input', function (): void {
-        pomodoro(undefined, { volume: Number(this.value) })
-    })
-
-    paramId('i_pmdr_pomodoro').addEventListener('input', function (): void {
-        pomodoro(undefined, { timeFor: { pomodoro: Number(this.value) } })
-    })
-
-    paramId('i_pmdr_break').addEventListener('input', function (): void {
-        pomodoro(undefined, { timeFor: { break: Number(this.value) } })
-    })
-
-    paramId('i_pmdr_longbreak').addEventListener('input', function (): void {
-        pomodoro(undefined, { timeFor: { longbreak: Number(this.value) } })
-    })
-
     // Custom fonts
 
     paramId('i_customfont').addEventListener('pointerenter', () => {
@@ -797,59 +353,8 @@ function initOptionsEvents(): void {
         customFont(undefined, { weight: this.value })
     })
 
-    paramId('b_font-color').addEventListener('click', function (): void {
-        paramId('i_font-color').click()
-    })
-
-    paramId('i_font-color').addEventListener('input', function (): void {
-        customFont(undefined, { color: this.value })
-    })
-
     paramId('i_size').addEventListener('input', function (): void {
         customFont(undefined, { size: this.value })
-    })
-
-    paramId('i_textshadow').addEventListener('input', function (): void {
-        textShadow(undefined, Number.parseFloat(this.value))
-    })
-
-    // Page layout
-
-    onclickdown(paramId('b_editmove'), () => {
-        togglePomodoroFocus(false)
-
-        moveElements(undefined, {
-            toggle: !document.getElementById('interface')?.classList.contains('move-edit'),
-        })
-    })
-
-    paramId('i_pagecolumns').addEventListener('change', function (): void {
-        moveElements(undefined, { layout: this.value, toggle: true })
-    })
-
-    paramId('i_pagewidth').addEventListener('input', function (): void {
-        pageControl({ width: Number.parseInt(this.value) }, true)
-    })
-
-    paramId('i_pagegap').addEventListener('input', function (): void {
-        pageControl({ gap: Number.parseFloat(this.value) }, true)
-    })
-
-    paramId('i_pagewidth').addEventListener('touchstart', () => moveElements(undefined, { overlay: true }), {
-        passive: true,
-    })
-    paramId('i_pagewidth').addEventListener('mousedown', () => moveElements(undefined, { overlay: true }))
-    paramId('i_pagewidth').addEventListener('touchend', () => moveElements(undefined, { overlay: false }))
-    paramId('i_pagewidth').addEventListener('mouseup', () => moveElements(undefined, { overlay: false }))
-
-    // Updates
-
-    paramId('i_announce').addEventListener('change', function (this): void {
-        interfacePopup(undefined, { announcements: this.checked })
-    })
-
-    onclickdown(paramId('i_supporters_notif'), (_, target) => {
-        supportersNotifications(undefined, { enabled: target.checked })
     })
 
     // Sync
@@ -1001,52 +506,6 @@ function initOptionsEvents(): void {
     }
 }
 
-function initWorldClocksAndTimezone(data: Sync): void {
-    const template = document.getElementById('timezones-select-template') as HTMLTemplateElement
-    const citiesSelector = 'input[name="worldclock-city"]'
-    const timezonesSelector = '.worldclocks-item select'
-    const cities = document.querySelectorAll<HTMLSelectElement>(citiesSelector)
-    const timezone = document.querySelector<HTMLSelectElement>('#i_timezone')
-    const timezones = document.querySelectorAll<HTMLSelectElement>(timezonesSelector)
-    const zones = ['Europe/Paris', 'America/Sao_Paulo', 'America/Los_Angeles', 'Asia/Tokyo', 'Asia/Kolkata']
-
-    // 1. Add options to selects
-
-    for (const select of timezones) {
-        select.appendChild(template.content.cloneNode(true))
-    }
-
-    if (timezone) {
-        timezone.appendChild(template.content.cloneNode(true))
-    }
-
-    // 2. Add events & values
-
-    cities?.forEach((input, i) => {
-        input.addEventListener('input', () => {
-            clock(undefined, { world: { index: i, region: input.value } })
-        })
-
-        if (data.worldclocks[i]) {
-            input.value = data.worldclocks[i].region
-        }
-    })
-
-    timezones?.forEach((select, i) => {
-        select.addEventListener('change', (event: Event) => {
-            const select = event.target as HTMLSelectElement
-            const timezone = select.value
-            clock(undefined, { world: { index: i, timezone: timezone } })
-        })
-
-        select.value = data.worldclocks[i]?.timezone ?? zones[i]
-    })
-
-    if (timezone) {
-        timezone.value = data.clock.timezone
-    }
-}
-
 function translatePlaceholders(): void {
     const cases = [
         ['i_title', 'Name'],
@@ -1088,25 +547,17 @@ async function switchLangs(nextLang: Langs): Promise<void> {
     await toggleTraduction(nextLang)
 
     storage.sync.set({ lang: nextLang })
-    storage.local.remove('quotesCache')
-
     document.documentElement.setAttribute('lang', nextLang)
 
     const data = await storage.sync.get()
-    const local = await storage.local.get(['quotesCache', 'userQuoteSelection'])
 
     data.lang = nextLang
-    clock(data)
     changeGroupTitle({ old: '', new: '' }, data)
-    quotes({ sync: data, local })
-    tabTitle(data.tabtitle)
-    notes(data.notes)
+    tabTitle('')
     customFont(undefined, { lang: true })
     settingsFooter()
     translatePlaceholders()
     translateAriaLabels('all')
-    supportersNotifications(undefined, { translate: true })
-    setModeGlider()
 }
 
 function showall(val: boolean, event: boolean): void {
@@ -1345,19 +796,9 @@ async function importSettings(imported: Partial<Sync>): Promise<void> {
     try {
         let data = await storage.sync.get()
 
-        // #308 - verify font subset before importing
-        if (imported?.font?.system === false) {
-            const family = imported?.font?.family
-            const lang = imported?.lang
-            const correctSubset = await fontIsAvailableInSubset(lang, family)
-
-            if (correctSubset === false) {
-                imported.font.family = ''
-            }
-        }
-
-        if (imported?.searchbar?.on) {
-            getPermissions('search')
+        // Fork: imported fonts must exist on Google Fonts
+        if (imported?.font?.system === false && !(await fontIsAvailable(imported.font.family))) {
+            imported.font.family = ''
         }
 
         data = filterData('import', data, imported)

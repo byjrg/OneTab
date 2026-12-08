@@ -1,16 +1,7 @@
-import { altMode, darkmode, favicon, pageControl, tabTitle, textShadow } from './features/others.ts'
-import { supportersNotifications } from './features/supporters.ts'
+import { altMode, darkmode, tabTitle } from './features/others.ts'
 import { synchronization } from './features/synchronization/index.ts'
-import { moveElements } from './features/move/index.ts'
-import { hideElements } from './features/hide.ts'
 import { customFont } from './features/fonts.ts'
 import { quickLinks } from './features/links/index.ts'
-import { searchbar } from './features/searchbar.ts'
-import { customCss } from './features/css.ts'
-import { quotes } from './features/quotes.ts'
-import { pomodoro } from './features/pomodoro.ts'
-import { notes } from './features/notes.ts'
-import { clock } from './features/clock/index.ts'
 import './features/contextmenu.ts'
 
 import { displayInterface, onInterfaceDisplay } from './shared/display.ts'
@@ -41,7 +32,7 @@ async function startup(): Promise<void> {
     const oldVersion = sync?.about?.version
 
     if (!sync || !local) {
-        console.warn('Storage failed, loading Bonjourr with default settings')
+        console.warn('Storage failed, loading OneTab with default settings')
         sync = structuredClone(SYNC_DEFAULT)
         local = structuredClone(LOCAL_DEFAULT)
     }
@@ -71,22 +62,15 @@ async function startup(): Promise<void> {
     userDate(sync.clock.timezone)
     suntime(local.lastWeather?.sunrise, local.lastWeather?.sunset)
     customFont(sync.font)
-    textShadow(sync.textShadow)
-    favicon(sync.favicon)
-    tabTitle(sync.tabtitle)
-    clock(sync)
+    tabTitle('')
     darkmode(sync.dark)
-    searchbar(sync.searchbar)
-    quotes({ sync, local })
-    pomodoro(sync.pomodoro)
-    notes(sync.notes)
-    moveElements(sync.move)
-    customCss(sync.css)
-    hideElements(sync.hide)
+
+    // Fork: link groups are not part of OneTab
+    sync.linkgroups.on = false
+
     quickLinks({ sync, local })
     synchronization(local)
     settingsInit(sync, local)
-    pageControl({ width: sync.pagewidth, gap: sync.pagegap })
     operaExtensionExplainer(local.operaExplained)
     tabsTracking()
 
@@ -98,13 +82,9 @@ async function startup(): Promise<void> {
     document.documentElement.dataset.browser = BROWSER as string
     document.documentElement.dataset.platform = PLATFORM as string
 
-    document.getElementById('time')?.classList.toggle('hidden', !sync.time)
-    document.getElementById('main')?.classList.toggle('hidden', !sync.main)
-
     onInterfaceDisplay(() => {
         document.body.classList.remove('init')
 
-        supportersNotifications(sync)
         setPotatoComputerMode()
         userActions(sync.advanced)
     })

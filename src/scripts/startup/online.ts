@@ -1,18 +1,11 @@
 import { BROWSER, IS_MOBILE, PLATFORM, SYSTEM_OS } from '../defaults.ts'
 import { onSettingsLoad } from '../utils/onsettingsload.ts'
-import { storage } from '../storage.ts'
-import { clock } from '../features/clock/index.ts'
 
 export function onlineAndMobile(): void {
     const dominterface = document.getElementById('interface') as HTMLDivElement
     const onlineFirefoxMobile = PLATFORM === 'online' && BROWSER === 'firefox' && IS_MOBILE
     const onlineSafariIos = PLATFORM === 'online' && BROWSER === 'safari' && SYSTEM_OS === 'ios'
-    let visibilityHasChanged = false
     let firefoxRafTimeout: number
-
-    if (IS_MOBILE) {
-        document.addEventListener('visibilitychange', updateOnVisibilityChange)
-    }
 
     if (onlineFirefoxMobile) {
         // Firefox cannot -moz-fill-available with height
@@ -37,23 +30,6 @@ export function onlineAndMobile(): void {
                 input.addEventListener('blur', enableTouchAction)
             }
         })
-    }
-
-    async function updateOnVisibilityChange(): Promise<void> {
-        if (visibilityHasChanged === false) {
-            visibilityHasChanged = true
-            return
-        }
-
-        visibilityHasChanged = false
-
-        const sync = await storage.sync.get()
-
-        if (!sync.clock) {
-            return
-        }
-
-        clock(sync)
     }
 
     function triggerAnimationFrame(): void {

@@ -58,8 +58,6 @@
     --oui-radius-m: 22px;
     --accent-color: 56 123 255 !important;
     --border-radius: 26px;
-    --searchbar-radius: 999px;
-    --searchbar-background: var(--oui-surface) !important;
     --font-family: 'One UI Sans', 'SamsungOne', system-ui, -apple-system, Roboto, 'Segoe UI', sans-serif;
 }
 
@@ -92,25 +90,13 @@ body {
 
 #interface,
 #interface .link a,
-#interface .link-title,
-#interface #greetings,
-#interface #quotes_container,
-#interface #pomodoro_container {
+#interface .link-title {
     color: var(--oui-text) !important;
 }
 
 #interface *,
 #interface {
     text-shadow: none !important;
-}
-
-#time:before {
-    box-shadow: none !important;
-}
-
-#description,
-#author {
-    color: var(--oui-text-soft) !important;
 }
 
 /* ---------- Mobile layout ---------- */
@@ -124,70 +110,17 @@ body {
        (the bottom space also keeps clear of the settings button) */
     padding-top: calc(3em + env(safe-area-inset-top));
     padding-bottom: calc(3em + env(safe-area-inset-bottom));
+
+    /* Fork: only the links remain, centred on the page (no layout grid) */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
-#time .digital {
-    font-weight: 300;
-    letter-spacing: -0.02em;
-    font-size: min(calc(var(--clock-size) * 6), 26vw);
-}
-
-#greetings {
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    overflow-wrap: anywhere;
-}
-
-#sb_container,
-#notes_container,
-#quotes_container,
 #linkblocks,
 .link-list {
     max-width: 100%;
-}
-
-#sb_container {
-    min-width: 0;
-}
-
-/* ---------- Search bar ---------- */
-
-#sb_container {
-    box-shadow: var(--oui-shadow) !important;
-    border-radius: 999px !important;
-}
-
-#searchbar-wrapper {
-    background-color: var(--oui-surface) !important;
-    border: 1px solid var(--oui-border) !important;
-    border-radius: 999px !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-
-#searchbar {
-    color: var(--oui-text) !important;
-}
-
-#searchbar::placeholder {
-    color: var(--oui-text-soft) !important;
-}
-
-#sb_container hr {
-    border-color: var(--oui-border) !important;
-}
-
-#sb-suggestions {
-    background-color: var(--oui-surface-strong) !important;
-    color: var(--oui-text) !important;
-    border-radius: var(--oui-radius-m) !important;
-    box-shadow: var(--oui-shadow);
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-
-.default-search-icon {
-    filter: var(--oui-icon-filter);
 }
 
 /* ---------- Links (app-icon style) ---------- */
@@ -226,28 +159,6 @@ body {
     border-radius: var(--oui-radius-l) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-}
-
-/* ---------- Cards: notes, quotes ---------- */
-
-#pocket-editor,
-#quotes_container {
-    background-color: var(--oui-surface) !important;
-    color: var(--oui-text) !important;
-    border: 1px solid var(--oui-border);
-    border-radius: var(--oui-radius-l) !important;
-    box-shadow: var(--oui-shadow);
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-
-#quotes_container {
-    padding: 1em 1.4em;
-    box-sizing: border-box;
-}
-
-#quotes_container.hidden {
-    display: none;
 }
 
 /* ---------- Settings button: bottom-left, 50% size, double tap ---------- */

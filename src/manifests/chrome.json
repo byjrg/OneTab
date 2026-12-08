@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "OneTab",
     "short_name": "OneTab",
-    "version": "1.5",
+    "version": "1.6",
     "description": "One UI start page for new tabs on Brave Android. Unofficial fork of Bonjourr (GPL-3.0).",
     "author": "OneTab, fork of Bonjourr by Victor Azevedo and Tahoe Beetschen",
     "default_locale": "en",

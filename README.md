@@ -2,7 +2,8 @@
 
 <img src="src/assets/favicons/onetab.svg" width="96" alt="OneTab logo">
 
-Página de nueva pestaña con estilo One UI para Brave en Android.
+Página de nueva pestaña con estilo One UI para Brave en Android: tus enlaces rápidos sobre un fondo azul fijo,
+claro u oscuro, con fuentes de Google Fonts.
 
 **OneTab es un fork no oficial de [Bonjourr](https://github.com/victrme/Bonjourr)**, de Victor Azevedo y Tahoe Beetschen.
 Todo el mérito del proyecto original es suyo. Si te gusta, puedes apoyarlos en https://ko-fi.com/bonjourr.

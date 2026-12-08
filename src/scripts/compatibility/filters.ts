@@ -1,7 +1,6 @@
-import { addGridWidget, defaultLayouts, gridParse, gridStringify, removeGridWidget } from '../features/move/helpers.ts'
+import { addGridWidget, defaultLayouts, gridParse, gridStringify, removeGridWidget } from './layout-helpers.ts'
 import { countryCodeToLanguageCode } from '../utils/translations.ts'
 import { SEARCHBAR_ENGINES, SYNC_DEFAULT } from '../defaults.ts'
-import { oldJSONToCSV } from '../features/quotes.ts'
 import { randomString } from '../shared/generic.ts'
 import { bundleLinks } from '../utils/bundlelinks.ts'
 import { isElem, isNumber } from '../features/links/helpers.ts'
@@ -590,4 +589,9 @@ export function convertOldCssSelectors(data: Import): Import {
     }
 
     return data
+}
+
+// Fork: kept from the removed quotes module, only used to migrate old exports
+function oldJSONToCSV(input: [string, string][]): string {
+    return input.map((val) => val.join(',')).join('\n')
 }
