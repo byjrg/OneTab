@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "OneTab",
     "short_name": "OneTab",
-    "version": "1.8",
+    "version": "1.9",
     "description": "Página de nueva pestaña con estilo One UI para Brave en Android. Fork no oficial de Bonjourr (GPL-3.0).",
     "author": "OneTab, fork of Bonjourr by Victor Azevedo and Tahoe Beetschen",
     "default_locale": "es",
@@ -22,11 +22,6 @@
     "permissions": [
         "storage",
         "tabs"
-    ],
-    "optional_permissions": [
-        "bookmarks",
-        "topSites",
-        "search"
     ],
     "update_url": "https://raw.githubusercontent.com/byjrg/OneTab/main/updates.xml",
     "homepage_url": "https://github.com/byjrg/OneTab"

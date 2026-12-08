@@ -1,5 +1,10 @@
 # OneTab changelog
 
+## 1.9
+- Removed "Import bookmarks" and bookmark-synced links: OneTab no longer asks for permission
+  to read bookmarks or most visited sites (no optional permissions left).
+- Removed the leftover supporters notice and permissions notice from the settings menu.
+
 ## 1.8
 - Spanish only: all texts are written in Spanish in the HTML and code. Removed the other 45 languages,
   the language selector and the translation system (nothing is translated or downloaded at runtime).

@@ -21,7 +21,6 @@
 @import './settings/other.css';
 @import './settings/dropdowns.css';
 @import './settings/dragzone.css';
-@import './settings/notifications.css';
 @import './settings/management.css';
 @import './settings/footer.css';
 @import './settings/inputs.css';
@@ -35,7 +34,6 @@
 @import './features/links.css';
 @import './features/editlink.css';
 @import './features/contextmenu.css';
-@import './features/bookmarks.css';
 
 /* <!> Responsive must be imported last */
 @import './_responsive.css';

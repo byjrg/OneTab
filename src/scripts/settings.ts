@@ -1,17 +1,13 @@
 import { darkmode } from './features/others.ts'
 import { customFont, fontIsAvailable, systemfont } from './features/fonts.ts'
 import { hideElements } from './features/hide.ts'
-import { initGroups } from './features/links/groups.ts'
 import { synchronization } from './features/synchronization/index.ts'
-import { linksImport } from './features/links/bookmarks.ts'
 import { quickLinks } from './features/links/index.ts'
 import { openSettingsButtonEvent } from './features/contextmenu.ts'
 
 import { fadeOut, webkitRangeTrackColor } from './shared/dom.ts'
 import { BROWSER, FORK_VERSION, IS_MOBILE, PLATFORM, SYNC_DEFAULT } from './defaults.ts'
 import { translateAriaLabels } from './utils/translations.ts'
-import { settingsNotifications } from './utils/notifications.ts'
-import { getPermissions } from './utils/permissions.ts'
 import { loadCallbacks } from './utils/onsettingsload.ts'
 import { onclickdown } from 'clickdown/mod'
 import { filterData } from './compatibility/apply.ts'
@@ -238,17 +234,6 @@ function initOptionsValues(data: Sync, local: Local): void {
 }
 
 function initOptionsEvents(): void {
-    onclickdown(paramId('b_accept-permissions'), async () => {
-        await getPermissions('topSites', 'bookmarks')
-
-        const sync = await storage.sync.get()
-        const local = await storage.local.get()
-        quickLinks({ sync, local })
-        setTimeout(() => initGroups(sync), 10)
-
-        settingsNotifications({ 'accept-permissions': false })
-    })
-
     // General
 
     onclickdown(paramId('i_showall'), (_, target) => {
@@ -315,11 +300,6 @@ function initOptionsEvents(): void {
 
     paramId('i_icon_radius').addEventListener('input', function (this): void {
         quickLinks(undefined, { iconradius: this.value })
-    })
-
-    onclickdown(paramId('b_importbookmarks'), async () => {
-        await getPermissions('topSites', 'bookmarks')
-        linksImport()
     })
 
     // Custom fonts

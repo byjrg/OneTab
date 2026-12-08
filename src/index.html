@@ -186,58 +186,6 @@
         </aside>
 
         <div id="templates">
-            <template id="bookmarks-dialog-template">
-                <dialog id="bookmarks">
-                    <div id="bookmarks-header">
-                        <div id="bookmarks-intro">
-                            <!-- deno-fmt-ignore -->
-                            <span>
-                                Los grupos sincronizados se actualizan solos para coincidir con los marcadores del navegador. Más información en
-                            </span>
-
-                            <a
-                                class="site-link"
-                                target="_blank"
-                                href="https://bonjourr.fr/docs/widgets/quick-links/#link-groups"
-                            >nuestra documentación</a>.
-                        </div>
-
-                        <div id="bookmarks-buttons">
-                            <button id="bmk_close" class="btn-red">Cerrar</button>
-                            <button id="bmk_apply" disabled>Importar selección</button>
-                        </div>
-                    </div>
-
-                    <div id="bookmarks-container"></div>
-                </dialog>
-            </template>
-
-            <template id="bookmarks-folder-template">
-                <div class="bookmarks-folder">
-                    <div class="bookmarks-folder-title">
-                        <h2>
-                            <span class="bookmarks-folder-title-content"></span>
-                            <span class="bookmarks-folder-title-synced">(sincronizado)</span>
-                        </h2>
-                        <div>
-                            <button class="b_bookmarks-folder-select">Seleccionar grupo</button>
-                            <button class="b_bookmarks-folder-sync" disabled>Sincronizar con el navegador</button>
-                        </div>
-                    </div>
-                    <ol></ol>
-                </div>
-            </template>
-
-            <template id="bookmarks-item-template">
-                <li>
-                    <button>
-                        <img draggable="false" loading="lazy" alt="" />
-                        <p class="bookmark-title"></p>
-                        <p class="bookmark-url"></p>
-                    </button>
-                </li>
-            </template>
-
             <template id="link-group-template">
                 <div class="link-group">
                     <ul class="link-list"></ul>

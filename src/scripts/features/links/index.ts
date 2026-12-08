@@ -1,5 +1,4 @@
 import { addGroup, changeGroupTitle, deleteGroup, initGroups, moveGroups, toggleGroups } from './groups.ts'
-import { initBookmarkSync, syncBookmarks } from './bookmarks.ts'
 import { openContextMenu } from '../contextmenu.ts'
 import { storeIconFile } from './fileicons.ts'
 import { folderClick } from './folders.ts'
@@ -107,7 +106,7 @@ const domlinkblocks = document.getElementById('linkblocks') as HTMLDivElement
 let initIconList: [HTMLImageElement, string][] = []
 let selectallTimer: ReturnType<typeof setTimeout>
 
-export async function quickLinks(init?: LinksInit, event?: LinksUpdate): Promise<void> {
+export function quickLinks(init?: LinksInit, event?: LinksUpdate): void {
     if (event) {
         linksUpdate(event)
         return
@@ -129,10 +128,6 @@ export async function quickLinks(init?: LinksInit, event?: LinksUpdate): Promise
         openLinksWithKeyboard(init.sync.advanced, event)
     })
     document.addEventListener('keyup', removeLinkClicking)
-
-    if (sync.linkgroups.synced.length > 0) {
-        await initBookmarkSync(sync)
-    }
 
     initGroups(sync, !!init)
     initRows(sync.linksrow, sync.linkstyle)
@@ -192,8 +187,9 @@ export function initblocks(sync: Sync, local?: Local): true {
             throw new Error('Template not found')
         }
 
+        // Fork: bookmark-synced groups are not supported (no bookmarks permission)
         if (group.synced) {
-            group.links = syncBookmarks(group.title)
+            group.links = []
         }
 
         for (const link of group.links) {
