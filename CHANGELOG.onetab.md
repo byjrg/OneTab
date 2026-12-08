@@ -1,5 +1,12 @@
 # OneTab changelog
 
+## 1.7
+- "Hide settings icon" is back (General). The hidden button still opens settings with a double tap,
+  and shows up while waiting for the second tap.
+- New gear icon for the settings button, in the theme's text colour.
+- The link edit menu always stays inside the screen: it opens below the finger when there is no room above,
+  and scrolls if it is taller than the screen.
+
 ## 1.6
 - OneTab is now only quick links. Removed: clock and date, greetings, notes, search bar, quotes, pomodoro,
   layout editor and page layout settings, custom CSS, tab appearance, hide settings icon, link groups,

@@ -1,6 +1,7 @@
 import { altMode, darkmode, tabTitle } from './features/others.ts'
 import { synchronization } from './features/synchronization/index.ts'
 import { customFont } from './features/fonts.ts'
+import { hideElements } from './features/hide.ts'
 import { quickLinks } from './features/links/index.ts'
 import './features/contextmenu.ts'
 
@@ -64,6 +65,7 @@ async function startup(): Promise<void> {
     customFont(sync.font)
     tabTitle('')
     darkmode(sync.dark)
+    hideElements({ settingsicon: sync.hide?.settingsicon ?? false })
 
     // Fork: link groups are not part of OneTab
     sync.linkgroups.on = false

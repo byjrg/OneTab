@@ -184,8 +184,20 @@ body {
     transition: transform 0.15s var(--out-cubic), box-shadow 0.15s var(--out-cubic);
 }
 
-#show-settings svg {
-    filter: var(--oui-icon-filter);
+/* new gear icon (currentColor), follows the theme text colour */
+#show-settings button {
+    color: var(--oui-text);
+}
+
+#show-settings svg.settings-gear {
+    width: 2.4em;
+    height: 2.4em;
+    filter: none;
+}
+
+/* hidden icon: becomes visible while waiting for the second tap */
+#show-settings.he_hidden.armed {
+    opacity: 1;
 }
 
 /* first tap: armed, waiting for the second one */
@@ -244,6 +256,13 @@ body {
 dialog {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+}
+
+/* a menu taller than the screen scrolls inside instead of spilling out */
+dialog#contextmenu {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    border-radius: var(--oui-radius-m);
 }
 
 /* ---------- Switches: One UI blue instead of green ---------- */

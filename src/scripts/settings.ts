@@ -1,5 +1,6 @@
 import { darkmode, tabTitle } from './features/others.ts'
 import { customFont, fontIsAvailable, systemfont } from './features/fonts.ts'
+import { hideElements } from './features/hide.ts'
 import { changeGroupTitle, initGroups } from './features/links/groups.ts'
 import { synchronization } from './features/synchronization/index.ts'
 import { linksImport } from './features/links/bookmarks.ts'
@@ -178,6 +179,7 @@ function initOptionsValues(data: Sync, local: Local): void {
     setFormInput('i_urlsync', 'https://pastebin.com/raw/y7XhhiDs', local?.distantUrl)
 
     setCheckbox('i_showall', data.showall)
+    setCheckbox('i_settingshide', data.hide?.settingsicon ?? false)
     setCheckbox('i_quicklinks', data.quicklinks)
     setCheckbox('i_linknewtab', data.linknewtab)
 
@@ -277,6 +279,10 @@ function initOptionsEvents(): void {
 
     paramId('i_dark').addEventListener('change', function (): void {
         darkmode(this.value as 'auto' | 'system' | 'enable' | 'disable', true)
+    })
+
+    onclickdown(paramId('i_settingshide'), (_, target) => {
+        hideElements({ settingsicon: target.checked }, { isEvent: true })
     })
 
     // Quick links

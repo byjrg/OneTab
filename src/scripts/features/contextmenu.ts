@@ -118,6 +118,9 @@ function populateDialogWithAction(actionType: string, attribute?: string): void 
     showTheseElements(selector)
 }
 
+// Fork: minimum distance between the context menu and the screen edges
+const SCREEN_MARGIN = 12
+
 export function positionContextMenu(event: Event): void {
     const editRects = domdialog.getBoundingClientRect()
     const withPointer = event.type === 'contextmenu' || event.type === 'click' || event.type === 'touchstart'
@@ -131,10 +134,17 @@ export function positionContextMenu(event: Event): void {
     let y = 0
 
     if (withPointer && isMobileSized) {
+        const touchY = event.type === 'touchstart'
+            ? (event as TouchEvent).touches[0].clientY
+            : (event as PointerEvent).y
+
         x = (innerWidth - editRects.width) / 2
-        y = (event.type === 'touchstart' ? (event as TouchEvent).touches[0].clientY : (event as PointerEvent).y) -
-            60 -
-            editRects.height
+        y = touchY - 60 - editRects.height
+
+        // Fork: not enough room above the finger, open below it
+        if (y < SCREEN_MARGIN) {
+            y = touchY + 60
+        }
     } //
     else if (withPointer) {
         // gets coordinates differently from touchstart or contextmenu
@@ -163,6 +173,10 @@ export function positionContextMenu(event: Event): void {
     if (rightToLeft) {
         x = x - innerWidth + w
     }
+
+    // Fork: always keep the whole menu inside the screen
+    x = Math.min(Math.max(x, SCREEN_MARGIN), Math.max(SCREEN_MARGIN, innerWidth - w - SCREEN_MARGIN))
+    y = Math.min(Math.max(y, SCREEN_MARGIN), Math.max(SCREEN_MARGIN, innerHeight - h - SCREEN_MARGIN))
 
     domdialog.style.transform = `translate(${Math.floor(x)}px, ${Math.floor(y)}px)`
 }
