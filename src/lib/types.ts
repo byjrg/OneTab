@@ -56,6 +56,7 @@ export interface Settings {
     groups: boolean
     showNames: boolean
     newTab: boolean
+    hideBar: boolean
     hideButtons: boolean
     replaceWith: 'weather' | 'search'
     weather: { label?: string; lat?: number; lon?: number }

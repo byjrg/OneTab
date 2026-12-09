@@ -23,6 +23,7 @@ export function defaultSettings(): Settings {
         groups: false,
         showNames: true,
         newTab: false,
+        hideBar: false,
         hideButtons: false,
         replaceWith: 'weather',
         weather: {},

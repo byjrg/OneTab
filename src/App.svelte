@@ -14,7 +14,7 @@
     import { cssFamily, downloadGoogleFont, loadBundled, loadCustom } from './lib/fonts'
     import { autosave, db, load, ui } from './lib/store.svelte'
 
-    // Mismo color que la barra de Brave en cada modo (como en la 1.x).
+    // Mismo color que la barra del navegador en cada modo (como en la 1.x).
     const THEME_COLORS = { light: '#ffffff', dark: '#07111f' }
 
     let systemDark = $state(matchMedia('(prefers-color-scheme: dark)').matches)

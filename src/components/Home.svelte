@@ -1,7 +1,8 @@
 <script lang="ts">
     import { topLevel } from '../lib/data'
     import { chunk, iconSize, rowHeight } from '../lib/layout'
-    import { db } from '../lib/store.svelte'
+    import { db, ui } from '../lib/store.svelte'
+    import Icon from './Icon.svelte'
     import BottomBar from './BottomBar.svelte'
     import Tile from './Tile.svelte'
 
@@ -25,8 +26,12 @@
     }
 </script>
 
-<main class="home" style:--cols={s.perRow}>
+<main class="home" class:bare={s.hideBar} style:--cols={s.perRow}>
     <h1 class="sr-only">Enlaces rápidos</h1>
+
+    {#if s.hideBar}
+        <button type="button" class="dots" aria-label="Opciones" onclick={() => (ui.screen = 'settings')}><Icon name="dots" size={22} /></button>
+    {/if}
 
     {#if grouped}
         <div class="groups" bind:clientWidth={gridWidth}>
@@ -60,17 +65,43 @@
         </section>
     {/if}
 
-    <BottomBar />
+    {#if !s.hideBar}<BottomBar />{/if}
 </main>
 
 <style>
     .home {
+        position: relative;
         height: 100%;
         max-width: 640px;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
         padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+    }
+    /* Sin barra inferior: los tres puntos de Opciones van arriba a la derecha. */
+    .dots {
+        position: absolute;
+        top: calc(8px + env(safe-area-inset-top));
+        right: 12px;
+        z-index: 2;
+        width: 44px;
+        height: 44px;
+        border: none;
+        border-radius: 22px;
+        background: transparent;
+        color: var(--soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .bare .main {
+        margin-top: calc(56px + env(safe-area-inset-top));
+    }
+    .bare .groups {
+        padding-top: calc(56px + env(safe-area-inset-top));
+        padding-bottom: 24px;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 52px, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 52px, #000 calc(100% - 28px), transparent 100%);
     }
     .card {
         background: var(--surface);

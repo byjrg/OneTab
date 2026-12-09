@@ -44,6 +44,9 @@
 </script>
 
 <nav class="bar" aria-label="Acciones">
+    <button class="pill round gear" type="button" onclick={() => (ui.screen = 'settings')} aria-label="Opciones">
+        <Icon name="gear" size={24} stroke={1.6} />
+    </button>
     {#if mode === 'search'}
         <form class="pill search" role="search" onsubmit={search}>
             <Icon name="search" size={20} stroke={2} />
@@ -70,9 +73,6 @@
             <Icon name="pencil" size={22} />
         </button>
     {/if}
-    <button class="pill round gear" type="button" onclick={() => (ui.screen = 'settings')} aria-label="Opciones">
-        <Icon name="gear" size={24} stroke={1.6} />
-    </button>
 </nav>
 
 <style>

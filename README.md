@@ -1,15 +1,15 @@
-# OneTab 2.4
+# OneTab 2.5
 
 <img src="src/assets/onetab.svg" width="96" alt="Logotipo de OneTab">
 
-Página de nueva pestaña con estilo One UI para Brave en Android: tus enlaces favoritos a un toque, sobre un fondo azul fijo, en claro o en oscuro.
+Página de nueva pestaña con estilo One UI para navegadores Chromium en Android que admiten extensiones, como Brave: tus enlaces favoritos a un toque, sobre un fondo azul fijo, en claro o en oscuro. También funciona en Chromium de escritorio.
 
 La 2.0 está hecha desde cero. Toma como referencia [Bonjourr](https://github.com/victrme/Bonjourr), de Victor Azevedo y Tahoe Beetschen, del que partía la 1.x. Se distribuye con la misma licencia, GNU GPL v3.0 (ver [LICENSE.md](LICENSE.md)).
 
 ## Instalar
 
 1. Descarga [`dist/OneTab.crx`](https://github.com/byjrg/OneTab/raw/onetab-2/dist/OneTab.crx).
-2. En Brave, abre `brave://extensions`, activa el **Modo de desarrollador** y arrastra o abre el archivo.
+2. En el navegador, abre la página de extensiones (`brave://extensions` en Brave, `chrome://extensions` en los demás), activa el **Modo de desarrollador** y abre el archivo.
 
 Si ya tenías la 1.x, se actualiza sola en cuanto la 2.0 pase a la rama principal. Tus enlaces, carpetas y grupos se traen automáticamente la primera vez.
 
@@ -33,6 +33,7 @@ Si ya tenías la 1.x, se actualiza sola en cuanto la 2.0 pase a la rama principa
   - varias páginas;
   - nombres visibles;
   - abrir en pestaña nueva.
+- **Barra inferior** con el botón de Opciones a la izquierda. Se puede ocultar entera: entonces Opciones se abre con los tres puntos de arriba a la derecha.
 - **Barra inferior sin botones** (opcional). Se cambia por la fecha, la hora y el tiempo, o por la búsqueda de Google. Añadir y Editar pasan entonces a la parte superior de Opciones.
 - **El tiempo.** Muestra mañana, tarde y noche de hoy y los cuatro días siguientes. Sin conexión enseña los últimos datos guardados.
 - **Fuentes.** La del sistema más nueve incluidas, que funcionan sin conexión, y cualquier otra de Google Fonts, que se descarga una sola vez.
@@ -41,7 +42,7 @@ Si ya tenías la 1.x, se actualiza sola en cuanto la 2.0 pase a la rama principa
 ## Privacidad
 
 - No hay cuentas, analítica ni servidores propios. Todo se guarda en el navegador (`chrome.storage.local`).
-- Permisos: `storage` y `tabs`. El segundo hace falta para abrir OneTab en las pestañas nuevas de Brave para Android.
+- Permisos: `storage` y `tabs`. El segundo hace falta para abrir OneTab en las pestañas nuevas de los navegadores Chromium para Android, que no permiten cambiar la página de nueva pestaña de otra forma.
 - Conexiones externas, solo cuando se usan:
   - favicons: servicio de Google (`google.com/s2/favicons`); si no lo tiene, el servicio de iconos de Bonjourr (el que usaba la 1.x) y, por último, la propia web. Cada icono se guarda dentro de la extensión cuando el servidor lo permite;
   - el tiempo: [Open-Meteo](https://open-meteo.com), sin clave;

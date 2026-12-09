@@ -9,6 +9,7 @@
     import { faviconSources, keepCopy, knownSource, rememberSource, storedIcon } from '../lib/favicons.svelte'
     import { db } from '../lib/store.svelte'
     import type { Item, LinkItem } from '../lib/types'
+    import LinkIcon from './LinkIcon.svelte'
 
     let { item, size = 58 }: { item: Item; size?: number } = $props()
 
@@ -92,9 +93,10 @@
 </script>
 
 {#if item.type === 'folder'}
-    <span class="{shape} folder" style:width="{size}px" style:height="{size}px" style:--mini="{Math.round(size * 0.31)}px" aria-hidden="true">
+    <!-- Carpeta al estilo One UI: miniaturas de los iconos reales sobre un fondo teñido del color de acento. -->
+    <span class="{shape} folder" style:width="{size}px" style:height="{size}px" style:--gap="{Math.max(3, Math.round(size * 0.07))}px" aria-hidden="true">
         {#each kids as kid (kid.id)}
-            <span class="mini" style:background={kid.icon.type === 'letters' && kid.icon.color ? kid.icon.color : colorFor(domainOf(kid.url))}></span>
+            <LinkIcon item={kid} size={Math.round(size * 0.33)} />
         {/each}
     </span>
 {:else if link?.icon.type === 'image' && link.icon.value && !failed}
@@ -162,17 +164,19 @@
         color: var(--accent-text);
     }
     .folder {
-        background: var(--tonal);
+        background: color-mix(in srgb, var(--accent) 16%, var(--card));
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
         display: grid;
-        grid-template-columns: repeat(2, var(--mini));
-        grid-auto-rows: var(--mini);
-        gap: calc(var(--mini) / 3);
+        grid-template-columns: repeat(2, auto);
+        gap: var(--gap);
         place-content: center;
     }
-    .mini {
-        width: var(--mini);
-        height: var(--mini);
-        border-radius: 30%;
+    :global([data-theme='dark']) .folder {
+        background: color-mix(in srgb, var(--accent) 30%, var(--card));
+    }
+    /* Las miniaturas llevan una sombra suave para separarse del fondo de la carpeta. */
+    .folder > :global(.shape) {
+        box-shadow: 0 1px 2px rgba(11, 23, 48, 0.12);
     }
     img {
         -webkit-user-drag: none;

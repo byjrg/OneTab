@@ -94,7 +94,7 @@
         <h1>Opciones</h1>
     </header>
 
-    {#if s.hideButtons}
+    {#if s.hideButtons || s.hideBar}
         <nav class="quick" aria-label="Enlaces">
             <button type="button" onclick={() => goHome(() => (ui.edit = 'new'))}><Icon name="plus" size={20} stroke={2} />Añadir</button>
             <button type="button" onclick={() => (ui.screen = 'arrange')}><Icon name="pencil" size={20} />Editar</button>
@@ -205,12 +205,21 @@
         <div class="card list">
             <div class="item">
                 <span class="two">
+                    <span class="label">Ocultar la barra</span>
+                    <span class="hint">Opciones se abre con los tres puntos de arriba</span>
+                </span>
+                <Switch bind:checked={s.hideBar} label="Ocultar la barra" />
+            </div>
+            {#if !s.hideBar}
+            <div class="item">
+                <span class="two">
                     <span class="label">Ocultar Añadir y Editar</span>
                     <span class="hint">Pasan a la parte superior de Opciones</span>
                 </span>
                 <Switch bind:checked={s.hideButtons} label="Ocultar Añadir y Editar" />
             </div>
-            {#if s.hideButtons}
+            {/if}
+            {#if s.hideButtons && !s.hideBar}
                 <div class="item col8 tall">
                     <span class="label">Sustituir por</span>
                     <div class="seg" role="group" aria-label="Sustituir por">
@@ -226,7 +235,7 @@
                             <button type="submit" class="btn btn-tonal" disabled={busy || !city.trim()}>Buscar</button>
                         </div>
                         <button type="button" class="btn btn-tonal" disabled={busy} onclick={useLocation}><Icon name="locate" size={18} />Usar mi ubicación</button>
-                        <p class="hint">{placeMsg || 'Brave te pedirá permiso la primera vez.'}</p>
+                        <p class="hint">{placeMsg || 'El navegador te pedirá permiso la primera vez.'}</p>
                     </form>
                 {/if}
             {/if}
@@ -245,7 +254,7 @@
     </section>
 
     <p class="foot">
-        OneTab 2.4 · inspirado en <a href="https://github.com/victrme/Bonjourr" target="_blank" rel="noreferrer">Bonjourr</a>
+        OneTab 2.5 · inspirado en <a href="https://github.com/victrme/Bonjourr" target="_blank" rel="noreferrer">Bonjourr</a>
     </p>
 </main>
 

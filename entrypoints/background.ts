@@ -1,4 +1,4 @@
-// Brave para Android no respeta chrome_url_overrides en las pestañas nuevas,
+// Los navegadores Chromium para Android (Brave y otros) no respetan chrome_url_overrides en las pestañas nuevas,
 // así que redirigimos su página nativa de nueva pestaña a OneTab.
 
 const NEWTAB_URLS = new Set(['chrome://newtab/', 'brave://newtab/', 'chrome-native://newtab/'])
@@ -6,7 +6,7 @@ const NEWTAB_URLS = new Set(['chrome://newtab/', 'brave://newtab/', 'chrome-nati
 export default defineBackground(() => {
     const page = () => browser.runtime.getURL('/newtab.html')
 
-    // Brave avisa varias veces de la misma pestaña nueva (al crearla y al actualizarla).
+    // El navegador avisa varias veces de la misma pestaña nueva (al crearla y al actualizarla).
     // Si redirigimos en cada aviso, OneTab se carga dos o tres veces seguidas y parpadea.
     const redirected = new Map<number, number>()
 

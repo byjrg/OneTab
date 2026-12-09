@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2.5
+
+- El botón de Opciones pasa a la izquierda de la barra inferior y la otra pastilla (Añadir y Editar, el tiempo o la búsqueda) a la derecha.
+- Nueva opción «Ocultar la barra»: quita las pastillas de abajo y deja unos tres puntos arriba a la derecha para abrir Opciones. Añadir y Editar aparecen entonces arriba de Opciones.
+- Nuevo icono de carpeta al estilo One UI: miniaturas de los iconos reales de los enlaces sobre un fondo teñido del color de acento, que se distingue del fondo.
+- OneTab se presenta como extensión para navegadores Chromium en Android, no solo Brave.
+
 ## 2.4
 
 - Favicons: si Google no tiene el icono, se usa el servicio de iconos de Bonjourr (el mismo que la 1.x), que guarda los iconos en caché y no hace esperar al refrescar. Después se prueba la propia web.
