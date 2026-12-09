@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2.1
+
+- Arreglado: en Brave para Android la pestaña nueva se redirigía varias veces y OneTab se cargaba dos o tres veces seguidas, con parpadeo.
+- Arreglado: los iconos mostraban un destello de colores (las letras de reserva) mientras cargaban los favicons. Ahora se ve el fondo blanco hasta que aparece el icono, y solo se pasa a letras si no carga.
+- Los favicons que ya han cargado se muestran al instante al volver a inicio.
+- Al abrir se usa directamente el último tema, sin destello claro en modo oscuro.
+
 ## 2.0
 
 OneTab rehecho desde cero con TypeScript, Svelte 5 y WXT, siguiendo el diseño Material 3 / One UI.

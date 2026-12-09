@@ -35,6 +35,13 @@
         root.dataset.theme = dark ? 'dark' : 'light'
         root.style.setProperty('--accent', db.settings.accent)
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? THEME_COLORS.dark : THEME_COLORS.light)
+        if (!ui.ready) return
+        try {
+            localStorage.setItem('onetab-theme', dark ? 'dark' : 'light')
+            localStorage.setItem('onetab-accent', db.settings.accent)
+        } catch {
+            // no pasa nada si no se puede guardar
+        }
     })
 
     // Fuente: solo se carga la elegida.
