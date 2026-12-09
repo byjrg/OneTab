@@ -19,7 +19,7 @@ export default defineConfig({
     hooks: {
         // Versiones con un solo decimal (2.0, 2.1...), como en la 1.x.
         'build:manifestGenerated': (_wxt, manifest) => {
-            manifest.version = '2.2'
+            manifest.version = '2.3'
             delete (manifest as { version_name?: string }).version_name
         },
     },

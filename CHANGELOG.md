@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 2.3
+
+- Los iconos se guardan dentro de la extensión la primera vez que cargan (cuando la web lo permite), así que en las pestañas siguientes salen al instante, sin esperar a internet y también sin conexión.
+- Los iconos guardados se renuevan una vez por semana y al editar el enlace.
+
 ## 2.2
 
 - Favicons: si Google no tiene el icono de una web (por ejemplo, Educastur), se prueba el icono de la propia web (apple-touch-icon y favicon.ico) y después DuckDuckGo. Solo se usan letras si ninguno funciona.

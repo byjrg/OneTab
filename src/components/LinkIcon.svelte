@@ -6,7 +6,7 @@
 <script lang="ts">
     import { untrack } from 'svelte'
     import { childrenOf, colorFor, domainOf, initials } from '../lib/data'
-    import { faviconSources, knownSource, rememberSource } from '../lib/favicons.svelte'
+    import { faviconSources, keepCopy, knownSource, rememberSource, storedIcon } from '../lib/favicons.svelte'
     import { db } from '../lib/store.svelte'
     import type { Item, LinkItem } from '../lib/types'
 
@@ -15,8 +15,9 @@
     // Se empieza por la fuente que ya funcionó otras veces con esta web.
     const first = untrack(() => item)
     const startKnown = first.type === 'link' && first.icon.type === 'web' ? knownSource(domainOf(first.url)) : undefined
-    let failed = $state(startKnown === -1)
-    let attempt = $state(startKnown !== undefined && startKnown >= 0 ? startKnown : 0)
+    const startCopy = first.type === 'link' && first.icon.type === 'web' && !!storedIcon(domainOf(first.url))
+    let failed = $state(!startCopy && startKnown === -1)
+    let attempt = $state(startCopy ? 0 : startKnown !== undefined && startKnown >= 0 ? startKnown : 0)
     let ready = $state(false)
     let lastUrl = first.type === 'link' ? first.url : ''
 
@@ -25,7 +26,14 @@
     const letters = $derived(link?.icon.type === 'letters' && link.icon.value ? link.icon.value : initials(item.title))
     const bg = $derived(link?.icon.color ?? colorFor(link ? domainOf(link.url) : item.title))
     const host = $derived(link ? domainOf(link.url) : '')
-    const sources = $derived(link?.icon.type === 'web' ? faviconSources(link.url) : [])
+    // Si hay una copia guardada del icono, se usa primero: sale al instante y sin conexión.
+    const sources = $derived.by(() => {
+        if (link?.icon.type !== 'web') return []
+        const copy = storedIcon(host)
+        const list = faviconSources(link.url)
+        return copy ? [{ src: copy, minSize: 1 }, ...list] : list
+    })
+    const hasCopy = $derived(link?.icon.type === 'web' && !!storedIcon(host))
     const current = $derived(sources[attempt])
     const kids = $derived(item.type === 'folder' ? childrenOf(db.items, item.id).slice(0, 4) : [])
 
@@ -36,8 +44,9 @@
         const h = host
         // untrack: al guardar la fuente que funcionó no hay que volver a empezar.
         const known = untrack(() => knownSource(h))
-        failed = known === -1
-        attempt = known !== undefined && known >= 0 ? known : 0
+        const copy = untrack(() => hasCopy)
+        failed = !copy && known === -1
+        attempt = copy ? 0 : known !== undefined && known >= 0 ? known : 0
         ready = false
     })
 
@@ -68,8 +77,10 @@
         // Google devuelve un globo de 16 px cuando no conoce la web: ese se descarta.
         if (img.naturalWidth < current.minSize) return next(src)
         loadedUrls.add(current.src)
-        rememberSource(host, attempt)
         ready = true
+        if (current.src.startsWith('data:')) return
+        rememberSource(host, hasCopy ? attempt - 1 : attempt)
+        keepCopy(host, current.src)
     }
 
     const fontSize = (text: string) => Math.round(size * (text.length > 2 ? 0.29 : text.length === 2 ? 0.34 : 0.4))
