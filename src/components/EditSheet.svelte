@@ -1,6 +1,7 @@
 <script lang="ts">
     import { fade, fly } from 'svelte/transition'
     import { childrenOf, colorFor, domainOf, initials, LETTER_COLORS, normalizeUrl, removeItem, takeOut, titleFromUrl, topLevel, uid } from '../lib/data'
+    import { forgetSource } from '../lib/favicons.svelte'
     import { db, itemById, showRemovedToast, ui } from '../lib/store.svelte'
     import type { IconType, LinkItem } from '../lib/types'
     import Icon from './Icon.svelte'
@@ -81,6 +82,8 @@
             error = 'Elige una imagen o cambia el tipo de icono.'
             return
         }
+        // Al guardar se vuelve a buscar el icono de la web, por si ha cambiado.
+        if (iconType === 'web') forgetSource(domainOf(normalized))
         const icon = {
             type: iconType,
             value: iconType === 'letters' ? letters.trim().slice(0, 3) || undefined : iconType === 'image' ? image : undefined,

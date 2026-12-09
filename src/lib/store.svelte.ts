@@ -1,4 +1,5 @@
 import { defaultSettings, emptyData } from './data'
+import { loadFavicons } from './favicons.svelte'
 import { fromBonjourr } from './importer'
 import type { Data, Item } from './types'
 
@@ -55,6 +56,7 @@ async function migrateFromV1(): Promise<Partial<Data> | null> {
 }
 
 export async function load(): Promise<void> {
+    await loadFavicons()
     const stored = (await browser.storage.local.get(KEY))[KEY] as (Partial<Data> & { writer?: string }) | undefined
     if (stored?.version === 2) {
         apply(stored)

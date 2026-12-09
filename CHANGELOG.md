@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 2.2
+
+- Favicons: si Google no tiene el icono de una web (por ejemplo, Educastur), se prueba el icono de la propia web (apple-touch-icon y favicon.ico) y después DuckDuckGo. Solo se usan letras si ninguno funciona.
+- Se recuerda qué fuente funciona en cada web, así que los iconos aparecen a la primera en las siguientes pestañas.
+- Las webs sin icono se vuelven a comprobar una vez por semana, y al editar un enlace se busca su icono de nuevo.
+
 ## 2.1
 
 - Arreglado: en Brave para Android la pestaña nueva se redirigía varias veces y OneTab se cargaba dos o tres veces seguidas, con parpadeo.

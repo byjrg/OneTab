@@ -1,4 +1,4 @@
-# OneTab 2.1
+# OneTab 2.2
 
 <img src="src/assets/onetab.svg" width="96" alt="Logotipo de OneTab">
 
@@ -43,7 +43,7 @@ Si ya tenías la 1.x, se actualiza sola en cuanto la 2.0 pase a la rama principa
 - No hay cuentas, analítica ni servidores propios. Todo se guarda en el navegador (`chrome.storage.local`).
 - Permisos: `storage` y `tabs`. El segundo hace falta para abrir OneTab en las pestañas nuevas de Brave para Android.
 - Conexiones externas, solo cuando se usan:
-  - favicons: servicio de Google (`google.com/s2/favicons`);
+  - favicons: servicio de Google (`google.com/s2/favicons`); si no lo tiene, la propia web y, por último, DuckDuckGo;
   - el tiempo: [Open-Meteo](https://open-meteo.com), sin clave;
   - fuentes que escribas a mano: Google Fonts.
 - Si eliges iconos de letras o de imagen y no activas el tiempo, OneTab no se conecta a nada.
