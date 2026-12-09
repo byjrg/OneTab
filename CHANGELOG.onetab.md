@@ -1,5 +1,10 @@
 # OneTab changelog
 
+## Sin publicar
+
+- Nuevo logotipo: pestañas centradas y el nombre OneTab dentro en lugar del 1. Entrará en el próximo CRX.
+- El README muestra la versión actual junto al nombre.
+
 ## 1.9
 - Removed "Import bookmarks" and bookmark-synced links: OneTab no longer asks for permission
   to read bookmarks or most visited sites (no optional permissions left).

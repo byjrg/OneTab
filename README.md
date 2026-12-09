@@ -1,4 +1,4 @@
-# OneTab
+# OneTab 1.9
 
 <img src="src/assets/favicons/onetab.svg" width="96" alt="OneTab logo">
 
