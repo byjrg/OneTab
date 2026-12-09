@@ -6,7 +6,7 @@
     const PATHS: Record<string, string> = {
         plus: '<path d="M12 5v14M5 12h14"/>',
         minus: '<path d="M6 12h12"/>',
-        dots: '<circle cx="12" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.9" fill="currentColor" stroke="none"/>',
+        dots: '<circle cx="5" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.9" fill="currentColor" stroke="none"/>',
         pencil: '<path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
         gear: `<path d="${GEAR}"/><circle cx="12" cy="12" r="3"/>`,
         back: '<path d="M15 5l-7 7 7 7"/>',

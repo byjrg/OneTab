@@ -1,4 +1,4 @@
-# OneTab 2.5
+# OneTab 2.6
 
 <img src="src/assets/onetab.svg" width="96" alt="Logotipo de OneTab">
 
@@ -33,7 +33,7 @@ Si ya tenías la 1.x, se actualiza sola en cuanto la 2.0 pase a la rama principa
   - varias páginas;
   - nombres visibles;
   - abrir en pestaña nueva.
-- **Barra inferior** con el botón de Opciones a la izquierda. Se puede ocultar entera: entonces Opciones se abre con los tres puntos de arriba a la derecha.
+- **Barra inferior** con el botón de Opciones a la izquierda. Se puede ocultar entera: entonces Opciones se abre con los tres puntos de la esquina del recuadro de enlaces.
 - **Barra inferior sin botones** (opcional). Se cambia por la fecha, la hora y el tiempo, o por la búsqueda de Google. Añadir y Editar pasan entonces a la parte superior de Opciones.
 - **El tiempo.** Muestra mañana, tarde y noche de hoy y los cuatro días siguientes. Sin conexión enseña los últimos datos guardados.
 - **Fuentes.** La del sistema más nueve incluidas, que funcionan sin conexión, y cualquier otra de Google Fonts, que se descarga una sola vez.

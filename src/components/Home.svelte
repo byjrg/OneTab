@@ -26,18 +26,22 @@
     }
 </script>
 
+{#snippet dots()}
+    <!-- Sin barra inferior, Opciones se abre desde aquí. -->
+    <button type="button" class="dots" aria-label="Opciones" onclick={() => (ui.screen = 'settings')}><Icon name="dots" size={22} /></button>
+{/snippet}
+
 <main class="home" class:bare={s.hideBar} style:--cols={s.perRow}>
     <h1 class="sr-only">Enlaces rápidos</h1>
 
-    {#if s.hideBar}
-        <button type="button" class="dots" aria-label="Opciones" onclick={() => (ui.screen = 'settings')}><Icon name="dots" size={22} /></button>
-    {/if}
-
     {#if grouped}
         <div class="groups" bind:clientWidth={gridWidth}>
-            {#each groups as group (group.id)}
+            {#each groups as group, gi (group.id)}
                 <section class="card group" aria-labelledby="g-{group.id}">
-                    <h2 id="g-{group.id}">{group.title}</h2>
+                    <div class="ghead">
+                        <h2 id="g-{group.id}">{group.title}</h2>
+                        {#if s.hideBar && gi === 0}{@render dots()}{/if}
+                    </div>
                     <div class="grid">
                         {#each group.items as item (item.id)}
                             <Tile {item} size={icon} />
@@ -47,7 +51,8 @@
             {/each}
         </div>
     {:else}
-        <section class="card main" aria-label="Enlaces">
+        <section class="card main" class:withdots={s.hideBar} aria-label="Enlaces">
+            {#if s.hideBar}{@render dots()}{/if}
             <div class="pager" class:paged={pages.length > 1} bind:this={pager} onscroll={onPagerScroll} bind:clientWidth={gridWidth} bind:clientHeight={gridHeight}>
                 {#each pages as list, i (i)}
                     <div class="grid page" class:fill={!s.pages}>
@@ -78,30 +83,50 @@
         flex-direction: column;
         padding: 0 16px calc(20px + env(safe-area-inset-bottom));
     }
-    /* Sin barra inferior: los tres puntos de Opciones van arriba a la derecha. */
+    /* Sin barra inferior: tres puntos de Opciones dentro del recuadro, arriba a la derecha. */
     .dots {
-        position: absolute;
-        top: calc(8px + env(safe-area-inset-top));
-        right: 12px;
-        z-index: 2;
+        flex: none;
         width: 44px;
-        height: 44px;
+        height: 32px;
         border: none;
-        border-radius: 22px;
+        border-radius: 16px;
         background: transparent;
         color: var(--soft);
         display: flex;
         align-items: center;
         justify-content: center;
     }
+    .main .dots {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        z-index: 1;
+    }
+    /* Sin barra, el recuadro queda simétrico: mismo margen arriba y abajo, y mismo relleno. */
+    .main.withdots {
+        position: relative;
+        padding: 40px 8px;
+    }
+    .bare {
+        padding-bottom: 0;
+    }
     .bare .main {
-        margin-top: calc(56px + env(safe-area-inset-top));
+        margin-bottom: calc(24px + env(safe-area-inset-bottom));
     }
     .bare .groups {
-        padding-top: calc(56px + env(safe-area-inset-top));
         padding-bottom: 24px;
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 52px, #000 calc(100% - 28px), transparent 100%);
-        mask-image: linear-gradient(to bottom, transparent 0, #000 52px, #000 calc(100% - 28px), transparent 100%);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 28px), transparent 100%);
+    }
+    .ghead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: -6px 0 8px;
+        min-height: 32px;
+    }
+    .ghead .dots {
+        margin-right: 2px;
     }
     .card {
         background: var(--surface);
@@ -186,7 +211,7 @@
         padding: 14px 8px 18px;
     }
     .group h2 {
-        margin: 0 12px 14px;
+        margin: 0 12px;
         font-size: 15px;
         font-weight: 600;
     }

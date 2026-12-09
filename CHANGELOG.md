@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 2.6
+
+- Con la barra oculta, los tres puntos de Opciones son horizontales y van dentro del recuadro de enlaces (en el primer grupo, si hay grupos), arriba a la derecha.
+- Con la barra oculta, el recuadro de enlaces queda simétrico: mismo margen arriba y abajo y mismo relleno interior.
+
 ## 2.5
 
 - El botón de Opciones pasa a la izquierda de la barra inferior y la otra pastilla (Añadir y Editar, el tiempo o la búsqueda) a la derecha.
