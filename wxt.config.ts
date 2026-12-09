@@ -1,0 +1,26 @@
+import { defineConfig } from 'wxt'
+
+// OneTab 2.0 — página de nueva pestaña estilo One UI para Brave en Android.
+export default defineConfig({
+    modules: ['@wxt-dev/module-svelte'],
+    srcDir: '.',
+    outDir: 'output',
+    manifestVersion: 3,
+    manifest: {
+        name: 'OneTab',
+        short_name: 'OneTab',
+        description: 'Tus enlaces favoritos en cada pestaña nueva, con estilo One UI. Pensado para Brave en Android.',
+        permissions: ['storage', 'tabs'],
+        offline_enabled: true,
+        action: { default_title: 'OneTab' },
+        update_url: 'https://raw.githubusercontent.com/byjrg/OneTab/main/updates.xml',
+        homepage_url: 'https://github.com/byjrg/OneTab',
+    },
+    hooks: {
+        // Versiones con un solo decimal (2.0, 2.1...), como en la 1.x.
+        'build:manifestGenerated': (_wxt, manifest) => {
+            manifest.version = '2.0'
+            delete (manifest as { version_name?: string }).version_name
+        },
+    },
+})

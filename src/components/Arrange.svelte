@@ -1,0 +1,505 @@
+<script lang="ts">
+    import { flip } from 'svelte/animate'
+    import { mergeInto, moveTo, removeItem, topLevel } from '../lib/data'
+    import { iconSize } from '../lib/layout'
+    import { db, showRemovedToast, ui } from '../lib/store.svelte'
+    import type { Item } from '../lib/types'
+    import Icon from './Icon.svelte'
+    import LinkIcon from './LinkIcon.svelte'
+
+    let width = $state(0)
+    let scroller: HTMLElement | undefined = $state()
+
+    const s = $derived(db.settings)
+    const grouped = $derived(s.groups)
+    const icon = $derived(iconSize(grouped ? width - 48 : width, s.perRow))
+    const flat = $derived(topLevel(db.items))
+    const groups = $derived(db.groups.map((g) => ({ ...g, items: topLevel(db.items, g.id) })))
+
+    // ---- Arrastrar enlaces ----
+    type Drag = { id: string; x: number; y: number; dx: number; dy: number; started: boolean; merge: string | null; pointer: number }
+    let drag = $state<Drag | null>(null)
+    let startX = 0
+    let startY = 0
+    let lastMove = ''
+    let raf = 0
+
+    const dragged = $derived(drag?.started ? db.items.find((i) => i.id === drag!.id) : undefined)
+
+    function onTileDown(e: PointerEvent, item: Item) {
+        if (e.button !== 0 || drag) return
+        const rect = (e.currentTarget as HTMLElement).querySelector('.icon')!.getBoundingClientRect()
+        startX = e.clientX
+        startY = e.clientY
+        drag = { id: item.id, x: e.clientX, y: e.clientY, dx: e.clientX - rect.left, dy: e.clientY - rect.top, started: false, merge: null, pointer: e.pointerId }
+        // Se escucha en la ventana: al reordenar, el elemento se mueve y podría perder el puntero.
+        const up = (ev: PointerEvent) => {
+            if (ev.pointerId !== e.pointerId) return
+            window.removeEventListener('pointermove', onTileMove)
+            window.removeEventListener('pointerup', up)
+            window.removeEventListener('pointercancel', cancel)
+            onTileUp(ev, item)
+        }
+        const cancel = (ev: PointerEvent) => {
+            if (ev.pointerId !== e.pointerId) return
+            window.removeEventListener('pointermove', onTileMove)
+            window.removeEventListener('pointerup', up)
+            window.removeEventListener('pointercancel', cancel)
+            onTileCancel()
+        }
+        window.addEventListener('pointermove', onTileMove)
+        window.addEventListener('pointerup', up)
+        window.addEventListener('pointercancel', cancel)
+    }
+
+    function onTileMove(e: PointerEvent) {
+        if (!drag || e.pointerId !== drag.pointer) return
+        drag.x = e.clientX
+        drag.y = e.clientY
+        if (!drag.started) {
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) < 8) return
+            drag.started = true
+            autoScroll()
+        }
+        hitTest(e.clientX, e.clientY)
+    }
+
+    function onTileUp(e: PointerEvent, item: Item) {
+        if (!drag || e.pointerId !== drag.pointer) return
+        const d = drag
+        drag = null
+        clearTimeout(pendingTimer)
+        pending = ''
+        cancelAnimationFrame(raf)
+        lastMove = ''
+        if (!d.started) {
+            ui.edit = item.id
+            return
+        }
+        if (d.merge) mergeInto(db.items, d.id, d.merge)
+    }
+
+    function onTileCancel() {
+        clearTimeout(pendingTimer)
+        pending = ''
+        drag = null
+        lastMove = ''
+        cancelAnimationFrame(raf)
+    }
+
+    // Se espera un momento antes de reordenar: así, al pasar por encima de un icono
+    // camino del centro de otro (para crear carpeta), no se mueve todo.
+    let pending = ''
+    let pendingTimer: ReturnType<typeof setTimeout> | undefined
+    function schedule(sig: string, run: () => void) {
+        if (sig === lastMove || sig === pending) return
+        pending = sig
+        clearTimeout(pendingTimer)
+        pendingTimer = setTimeout(() => {
+            if (!drag?.started || pending !== sig) return
+            lastMove = sig
+            pending = ''
+            run()
+        }, 160)
+    }
+
+    function hitTest(x: number, y: number) {
+        if (!drag) return
+        const el = document.elementFromPoint(x, y) as HTMLElement | null
+        const tile = el?.closest<HTMLElement>('[data-id]')
+        const draggedItem = db.items.find((i) => i.id === drag!.id)
+        if (!draggedItem) return
+
+        if (tile && tile.dataset.id !== drag.id) {
+            const target = db.items.find((i) => i.id === tile.dataset.id)
+            if (!target) return
+            const r = tile.querySelector('.icon')!.getBoundingClientRect()
+            const cx = r.left + r.width / 2
+            const cy = r.top + r.height / 2
+            const inCenter = Math.abs(x - cx) < r.width * 0.3 && Math.abs(y - cy) < r.height * 0.3
+            if (inCenter && draggedItem.type === 'link') {
+                drag.merge = target.id
+                pending = ''
+                clearTimeout(pendingTimer)
+                return
+            }
+            drag.merge = null
+            const group = grouped ? target.group : undefined
+            const list = topLevel(db.items, group).filter((i) => i.id !== drag!.id)
+            const index = list.findIndex((i) => i.id === target.id) + (x > cx ? 1 : 0)
+            schedule(`${group}|${index}`, () => moveTo(db.items, drag!.id, index, group))
+            return
+        }
+        drag.merge = null
+        if (grouped && !tile) {
+            const section = el?.closest<HTMLElement>('[data-group]')
+            const gid = section?.dataset.group
+            if (gid && gid !== draggedItem.group) {
+                schedule(`${gid}|end`, () => moveTo(db.items, drag!.id, Infinity, gid))
+            }
+        }
+    }
+
+    // Desplaza la lista al arrastrar cerca de los bordes.
+    function autoScroll() {
+        cancelAnimationFrame(raf)
+        const step = () => {
+            if (!drag?.started || !scroller) return
+            const r = scroller.getBoundingClientRect()
+            const edge = 70
+            let v = 0
+            if (drag.y < r.top + edge) v = -Math.ceil((r.top + edge - drag.y) / 6)
+            else if (drag.y > r.bottom - edge) v = Math.ceil((drag.y - (r.bottom - edge)) / 6)
+            if (v) {
+                scroller.scrollTop += v
+                hitTest(drag.x, drag.y)
+            }
+            raf = requestAnimationFrame(step)
+        }
+        raf = requestAnimationFrame(step)
+    }
+
+    function remove(item: Item) {
+        const snapshot = $state.snapshot(db.items)
+        removeItem(db.items, item.id)
+        showRemovedToast(item.title, snapshot)
+    }
+
+    // ---- Ordenar grupos con los puntos ----
+    let groupDrag = $state<{ id: string; pointer: number } | null>(null)
+
+    function onGripDown(e: PointerEvent, id: string) {
+        groupDrag = { id, pointer: e.pointerId }
+        const up = (ev: PointerEvent) => {
+            if (ev.pointerId !== e.pointerId) return
+            window.removeEventListener('pointermove', onGripMove)
+            window.removeEventListener('pointerup', up)
+            window.removeEventListener('pointercancel', up)
+            onGripUp()
+        }
+        window.addEventListener('pointermove', onGripMove)
+        window.addEventListener('pointerup', up)
+        window.addEventListener('pointercancel', up)
+    }
+
+    function onGripMove(e: PointerEvent) {
+        if (!groupDrag || e.pointerId !== groupDrag.pointer) return
+        const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null
+        const target = el?.closest<HTMLElement>('[data-group]')?.dataset.group
+        if (!target || target === groupDrag.id) return
+        const from = db.groups.findIndex((g) => g.id === groupDrag!.id)
+        const to = db.groups.findIndex((g) => g.id === target)
+        const [g] = db.groups.splice(from, 1)
+        if (g) db.groups.splice(to, 0, g)
+    }
+
+    function onGripUp() {
+        groupDrag = null
+    }
+</script>
+
+{#snippet tile(item: Item)}
+    <div
+        class="tile"
+        class:ghosted={drag?.started && drag.id === item.id}
+        class:target={drag?.merge === item.id}
+        data-id={item.id}
+        role="button"
+        tabindex="0"
+        aria-label="Editar {item.title}"
+        onpointerdown={(e) => onTileDown(e, item)}
+        onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), (ui.edit = item.id))}
+    >
+        <span class="icon"><LinkIcon {item} size={icon} /></span>
+        {#if s.showNames}<span class="name">{item.title}</span>{/if}
+        <button
+            type="button"
+            class="remove"
+            aria-label="Quitar {item.title}"
+            onpointerdown={(e) => e.stopPropagation()}
+            onclick={(e) => {
+                e.stopPropagation()
+                remove(item)
+            }}><Icon name="minus" size={12} stroke={3} /></button
+        >
+    </div>
+{/snippet}
+
+{#snippet addTile(group?: string)}
+    <button type="button" class="tile add" onclick={() => (ui.edit = group ? `new:${group}` : 'new')} aria-label="Añadir enlace">
+        <span class="icon dashed" style:width="{icon}px" style:height="{icon}px"><Icon name="plus" size={22} stroke={2} /></span>
+        <span class="name">Añadir</span>
+    </button>
+{/snippet}
+
+<main class="arrange" style:--cols={s.perRow} class:dragging={drag?.started}>
+    <h1 class="sr-only">Organizar enlaces</h1>
+
+    {#if grouped}
+        <div class="groups" bind:this={scroller} bind:clientWidth={width}>
+            {#each groups as group (group.id)}
+                <section class="card group" class:lifted={groupDrag?.id === group.id} data-group={group.id} aria-label={group.title} animate:flip={{ duration: 180 }}>
+                    <div class="ghead">
+                        <button
+                            type="button"
+                            class="grip"
+                            aria-label="Mover el grupo {group.title}"
+                            onpointerdown={(e) => onGripDown(e, group.id)}><Icon name="grip" size={18} /></button
+                        >
+                        <h2>{group.title}</h2>
+                        <button type="button" class="rename" aria-label="Renombrar {group.title}" onclick={() => (ui.groupDialog = group.id)}
+                            ><Icon name="pencil" size={18} /></button
+                        >
+                    </div>
+                    <div class="grid">
+                        {#each group.items as item (item.id)}
+                            <div class="cell" animate:flip={{ duration: 180 }}>{@render tile(item)}</div>
+                        {/each}
+                        <div class="cell">{@render addTile(group.id)}</div>
+                    </div>
+                </section>
+            {/each}
+            <button type="button" class="newgroup" onclick={() => (ui.groupDialog = 'new')}>
+                <Icon name="plus" size={18} stroke={2} />Nuevo grupo
+            </button>
+        </div>
+    {:else}
+        <section class="card main" aria-label="Enlaces">
+            <div class="grid scroll" bind:this={scroller} bind:clientWidth={width}>
+                {#each flat as item (item.id)}
+                    <div class="cell" animate:flip={{ duration: 180 }}>{@render tile(item)}</div>
+                {/each}
+                <div class="cell">{@render addTile()}</div>
+            </div>
+        </section>
+    {/if}
+
+    <nav class="bar" aria-label="Acciones">
+        <p>
+            {grouped
+                ? 'Arrastra un enlace a otro grupo para moverlo. Usa los puntos para ordenar los grupos.'
+                : 'Arrastra para mover. Suelta uno sobre otro para crear una carpeta.'}
+        </p>
+        <button type="button" class="btn btn-primary done" onclick={() => (ui.screen = 'home')}>Listo</button>
+    </nav>
+</main>
+
+{#if dragged && drag}
+    <div class="ghost" style:left="{drag.x - drag.dx}px" style:top="{drag.y - drag.dy}px" aria-hidden="true">
+        <LinkIcon item={dragged} size={icon} />
+    </div>
+{/if}
+
+<style>
+    .arrange {
+        height: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+    }
+    .dragging {
+        cursor: grabbing;
+    }
+    .card {
+        background: var(--surface);
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+    }
+    .main {
+        flex: 1;
+        min-height: 0;
+        margin: calc(24px + env(safe-area-inset-top)) 0 16px;
+        padding: 20px 8px;
+        display: flex;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+        row-gap: 14px;
+    }
+    .scroll {
+        flex: 1;
+        align-content: start;
+        overflow-y: auto;
+        scrollbar-width: none;
+        padding-top: 10px;
+    }
+    .cell {
+        display: flex;
+        justify-content: center;
+        min-width: 0;
+    }
+    .tile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        max-width: 100%;
+        padding: 0;
+        border: none;
+        background: none;
+        color: inherit;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        cursor: grab;
+    }
+    .tile.ghosted {
+        opacity: 0.25;
+    }
+    .tile.target .icon {
+        transform: scale(1.12);
+        filter: drop-shadow(0 0 0 var(--accent)) drop-shadow(0 6px 14px rgba(30, 70, 150, 0.35));
+    }
+    .icon {
+        display: flex;
+        transition: transform 0.15s;
+    }
+    .name {
+        font-size: 12px;
+        font-weight: var(--font-weight);
+        max-width: 100%;
+        padding: 0 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .remove {
+        position: absolute;
+        top: -8px;
+        right: -6px;
+        width: 24px;
+        height: 24px;
+        border-radius: 12px;
+        border: 2px solid var(--ring);
+        background: var(--badge);
+        color: #fff;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .remove::after {
+        content: '';
+        position: absolute;
+        inset: -10px;
+    }
+    .add {
+        cursor: pointer;
+        touch-action: manipulation;
+        color: var(--accent-text);
+    }
+    .dashed {
+        border: 2px dashed var(--dashed);
+        border-radius: 30%;
+        align-items: center;
+        justify-content: center;
+    }
+    .groups {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+        margin: 0 -16px;
+        padding: calc(24px + env(safe-area-inset-top)) 16px 76px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 84px), transparent calc(100% - 14px));
+        mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 84px), transparent calc(100% - 14px));
+    }
+    .groups::-webkit-scrollbar,
+    .scroll::-webkit-scrollbar {
+        display: none;
+    }
+    .group {
+        flex: none;
+        padding: 10px 8px 18px;
+    }
+    .group.lifted {
+        box-shadow:
+            0 0 0 2px var(--accent),
+            0 12px 30px rgba(30, 70, 150, 0.25);
+    }
+    .ghead {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0 4px 12px;
+    }
+    .ghead h2 {
+        flex: 1;
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+    }
+    .grip {
+        width: 32px;
+        height: 40px;
+        border: none;
+        background: transparent;
+        padding: 0;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: none;
+        cursor: grab;
+    }
+    .rename {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 20px;
+        background: transparent;
+        color: var(--soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .newgroup {
+        flex: none;
+        height: 64px;
+        border: 2px dashed var(--dashed);
+        border-radius: 28px;
+        background: transparent;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--accent-text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .bar {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .bar p {
+        flex: 1;
+        margin: 0 0 0 8px;
+        font-size: 13px;
+        line-height: 1.35;
+        color: var(--soft);
+    }
+    .done {
+        flex: none;
+        height: 56px;
+        border-radius: 28px;
+        padding: 0 28px;
+    }
+    .ghost {
+        position: fixed;
+        z-index: 40;
+        pointer-events: none;
+        transform: scale(1.08);
+        filter: drop-shadow(0 10px 20px rgba(7, 17, 31, 0.3));
+    }
+</style>

@@ -1,6 +1,5 @@
-# private signing key: never commit it
+node_modules
+.wxt/
+output/
 *.pem
-
 release/
-node_modules/
-.DS_Store

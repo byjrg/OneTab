@@ -1,0 +1,140 @@
+<script lang="ts">
+    import { fade, scale } from 'svelte/transition'
+    import { defaultSettings, renumber, topLevel } from '../lib/data'
+    import { parseSettingsFile, type ImportResult } from '../lib/importer'
+    import { db, ui } from '../lib/store.svelte'
+    import Icon from './Icon.svelte'
+
+    let result: ImportResult | null = null
+    let error = ''
+    try {
+        result = parseSettingsFile(ui.importText ?? '')
+    } catch (err) {
+        error = (err as Error).message
+    }
+
+    const close = () => (ui.importText = null)
+
+    function applySettings() {
+        if (!result?.settings) return
+        const { font, weather, ...rest } = result.settings
+        Object.assign(db.settings, rest)
+        if (font) db.settings.font = { ...db.settings.font, ...font }
+        if (weather) db.settings.weather = weather
+    }
+
+    function add() {
+        if (!result) return
+        // Los grupos con el mismo nombre se juntan.
+        const map = new Map<string, string>()
+        for (const g of result.groups) {
+            const same = db.groups.find((x) => x.title.toLowerCase() === g.title.toLowerCase())
+            if (same) map.set(g.id, same.id)
+            else {
+                db.groups.push(g)
+                map.set(g.id, g.id)
+            }
+        }
+        const offset = topLevel(db.items).length
+        for (const item of result.items) {
+            item.group = map.get(item.group) ?? db.groups[0]?.id ?? item.group
+            if (!item.parent) item.order += offset
+            db.items.push(item)
+        }
+        for (const g of db.groups) renumber(topLevel(db.items, g.id))
+        db.welcomed = true
+        close()
+    }
+
+    function replace() {
+        if (!result) return
+        db.groups = result.groups
+        db.items = result.items
+        db.settings = { ...defaultSettings(), ...db.settings }
+        applySettings()
+        db.welcomed = true
+        close()
+    }
+</script>
+
+<svelte:window onkeydown={(e) => e.key === 'Escape' && close()} />
+
+<div class="scrim" transition:fade={{ duration: 150 }} aria-hidden="true"></div>
+<div class="panel" role="dialog" aria-modal="true" aria-labelledby="imp-title" transition:scale={{ start: 0.92, duration: 180 }}>
+    <div class="top">
+        <span class="badge"><Icon name="import" size={24} /></span>
+        <h2 id="imp-title" class="panel-title">{error ? 'No se puede importar' : '¿Importar estos ajustes?'}</h2>
+    </div>
+
+    {#if error || !result}
+        <p class="msg">{error}</p>
+        <button type="button" class="btn btn-primary" onclick={close}>Entendido</button>
+    {:else}
+        <ul>
+            <li><span>Enlaces</span><strong>{result.counts.links}</strong></li>
+            <li><span>Carpetas</span><strong>{result.counts.folders}</strong></li>
+            <li><span>Grupos</span><strong>{result.counts.groups}</strong></li>
+            <li><span>Apariencia y fuente</span><strong>{result.counts.appearance ? 'Sí' : 'No'}</strong></li>
+        </ul>
+        <div class="actions">
+            <button type="button" class="btn btn-primary" onclick={add}>Añadir a mis enlaces</button>
+            <button type="button" class="btn btn-tonal" onclick={replace}>Reemplazar todo</button>
+            <button type="button" class="btn btn-text" onclick={close}>Cancelar</button>
+        </div>
+    {/if}
+</div>
+
+<style>
+    .panel {
+        padding: 24px 20px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .top {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+    .badge {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        background: var(--tonal);
+        color: var(--accent-text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .msg {
+        margin: 0;
+        text-align: center;
+        color: var(--soft);
+        font-size: 15px;
+        line-height: 1.45;
+    }
+    ul {
+        margin: 0;
+        padding: 4px 16px;
+        list-style: none;
+        background: var(--tonal);
+        border-radius: 20px;
+    }
+    li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 44px;
+        font-size: 15px;
+        border-bottom: 1px solid var(--divider);
+    }
+    li:last-child {
+        border-bottom: none;
+    }
+    .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+</style>

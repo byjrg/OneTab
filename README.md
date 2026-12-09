@@ -1,36 +1,72 @@
-# OneTab 1.9
+# OneTab 2.0
 
-<img src="src/assets/favicons/onetab.svg" width="96" alt="OneTab logo">
+<img src="src/assets/onetab.svg" width="96" alt="Logotipo de OneTab">
 
-Página de nueva pestaña con estilo One UI para Brave en Android: tus enlaces rápidos sobre un fondo azul fijo,
-claro u oscuro, con fuentes de Google Fonts.
+Página de nueva pestaña con estilo One UI para Brave en Android: tus enlaces favoritos a un toque, sobre un fondo azul fijo, en claro o en oscuro.
 
-**OneTab es un fork no oficial de [Bonjourr](https://github.com/victrme/Bonjourr)**, de Victor Azevedo y Tahoe Beetschen.
-Todo el mérito del proyecto original es suyo. Si te gusta, puedes apoyarlos en https://ko-fi.com/bonjourr.
-Se distribuye con la misma licencia, GNU GPL v3.0 (ver [LICENSE.md](LICENSE.md)). Los cambios respecto a Bonjourr
-están en [FORK.md](FORK.md) y el README original en [README.bonjourr.md](README.bonjourr.md).
+La 2.0 está hecha desde cero. Toma como referencia [Bonjourr](https://github.com/victrme/Bonjourr), de Victor Azevedo y Tahoe Beetschen, del que partía la 1.x. Se distribuye con la misma licencia, GNU GPL v3.0 (ver [LICENSE.md](LICENSE.md)).
 
 ## Instalar
 
-Descarga [`dist/OneTab.crx`](https://github.com/byjrg/OneTab/raw/main/dist/OneTab.crx) y ábrelo en Brave,
-o descomprime [`dist/OneTab.zip`](https://github.com/byjrg/OneTab/raw/main/dist/OneTab.zip) y cárgalo con
-"Load unpacked" en `brave://extensions` (modo desarrollador).
+1. Descarga [`dist/OneTab.crx`](https://github.com/byjrg/OneTab/raw/onetab-2/dist/OneTab.crx).
+2. En Brave, abre `brave://extensions`, activa el **Modo de desarrollador** y arrastra o abre el archivo.
 
-## Actualizaciones
+Si ya tenías la 1.x, se actualiza sola en cuanto la 2.0 pase a la rama principal. Tus enlaces, carpetas y grupos se traen automáticamente la primera vez.
 
-La extensión busca actualizaciones en `updates.xml`, en la rama `main` de este repositorio, y descarga
-`dist/OneTab.crx`. Solo funciona con la versión instalada desde el `.crx`: con
-"Load unpacked" no hay actualizaciones automáticas.
+## Qué hace
 
-## Publicar una versión nueva
+- **Enlaces y carpetas.** Al soltar un enlace sobre otro se crea una carpeta. Las carpetas se abren en el centro de la pantalla y se cierran al tocar fuera.
+- **Modo organizar** (botón del lápiz). Permite:
+  - arrastrar los enlaces para moverlos;
+  - tocar uno para editarlo;
+  - quitarlo con «−», con cinco segundos para deshacer.
+- **Grupos** opcionales para ordenar los enlaces por temas, con su propio modo organizar.
+- **Panel de edición** con nombre, dirección, grupo e icono. El icono puede ser:
+  - el de la web;
+  - unas letras con el color que elijas;
+  - una imagen tuya.
+- **Opciones:**
+  - fondo del sistema, claro u oscuro;
+  - cuatro colores de acento;
+  - forma de los iconos (One UI, iOS o Pixel);
+  - enlaces por fila;
+  - varias páginas;
+  - nombres visibles;
+  - abrir en pestaña nueva.
+- **Barra inferior sin botones** (opcional). Se cambia por la fecha, la hora y el tiempo, o por la búsqueda de Google. Añadir y Editar pasan entonces a la parte superior de Opciones.
+- **El tiempo.** Muestra mañana, tarde y noche de hoy y los cuatro días siguientes. Sin conexión enseña los últimos datos guardados.
+- **Fuentes.** La del sistema más nueve incluidas, que funcionan sin conexión, y cualquier otra de Google Fonts, que se descarga una sola vez.
+- **Copia de seguridad.** Exporta e importa un archivo JSON. Lee también los archivos de Bonjourr y de OneTab 1.x.
 
-1. Sube el número de versión en `src/manifests/chrome.json` (`"version"`) y en `src/scripts/defaults.ts` (`FORK_VERSION`).
-   Tiene que ser mayor que el anterior (1.4 → 1.5).
-2. Compila: `deno task build` o `deno run --allow-all tasks/build.ts chrome prod`. El resultado queda en `release/chrome`.
-3. Firma `release/chrome` como `OneTab.crx` **siempre con la misma clave privada** (`.pem`). Si cambia la clave,
-   cambia el ID de la extensión y deja de actualizarse.
-4. Sustituye `dist/OneTab.crx` y `dist/OneTab.zip` por los nuevos.
-5. Cambia `version='…'` en `updates.xml` al número nuevo y súbelo todo a `main` en el mismo commit.
-6. Opcional: crea una release en GitHub (por ejemplo `v1.5`) con los mismos archivos.
+## Privacidad
 
-La clave privada no debe subirse nunca al repositorio (`.gitignore` ya la excluye).
+- No hay cuentas, analítica ni servidores propios. Todo se guarda en el navegador (`chrome.storage.local`).
+- Permisos: `storage` y `tabs`. El segundo hace falta para abrir OneTab en las pestañas nuevas de Brave para Android.
+- Conexiones externas, solo cuando se usan:
+  - favicons: servicio de Google (`google.com/s2/favicons`);
+  - el tiempo: [Open-Meteo](https://open-meteo.com), sin clave;
+  - fuentes que escribas a mano: Google Fonts.
+- Si eliges iconos de letras o de imagen y no activas el tiempo, OneTab no se conecta a nada.
+
+## Desarrollo
+
+Hecho con TypeScript, [Svelte 5](https://svelte.dev) y [WXT](https://wxt.dev).
+
+```sh
+npm install
+npm run dev      # abre un navegador con la extensión y recarga al guardar
+npm run check    # tipos
+npm test         # pruebas
+npm run build    # extensión lista en output/chrome-mv3
+```
+
+Para publicar una versión:
+
+1. Cambia el número en `wxt.config.ts` y en `updates.xml`. Las versiones tienen un solo decimal: 2.0, 2.1…
+2. Firma la carpeta compilada con la clave de siempre para que el ID de la extensión no cambie:
+   ```sh
+   npx crx3 -p OneTab-key.pem -o dist/OneTab.crx output/chrome-mv3
+   ```
+3. Actualiza el título de este README con la versión nueva.
+
+La clave privada (`*.pem`) nunca se sube al repositorio.
