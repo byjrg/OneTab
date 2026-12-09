@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2.4
+
+- Favicons: si Google no tiene el icono, se usa el servicio de iconos de Bonjourr (el mismo que la 1.x), que guarda los iconos en caché y no hace esperar al refrescar. Después se prueba la propia web.
+- Quitado DuckDuckGo: cuando no tenía el icono devolvía una flecha gris genérica.
+- Nuevo icono de «sin icono» con el estilo de OneTab (interrogación sobre el color del tema) para las webs sin favicon.
+- Los iconos que ya funcionaron se pintan en cuanto empiezan a cargar, sin esperar.
+
 ## 2.3
 
 - Los iconos se guardan dentro de la extensión la primera vez que cargan (cuando la web lo permite), así que en las pestañas siguientes salen al instante, sin esperar a internet y también sin conexión.

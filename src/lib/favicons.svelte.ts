@@ -1,8 +1,9 @@
 // Busca el mejor icono de cada web probando varias fuentes por orden,
 // y recuerda cuál funcionó para no repetir la búsqueda en cada pestaña.
 
-const KEY = 'faviconSources'
-const DATA_KEY = 'faviconData'
+// v2: la lista de fuentes cambió en la 2.4, así que los números guardados antes ya no valen.
+const KEY = 'faviconSources2'
+const DATA_KEY = 'faviconData2'
 const MAX_BYTES = 60_000
 
 /** dominio → número de la fuente que funcionó, o -1 si ninguna (se usan letras). */
@@ -23,6 +24,7 @@ export async function loadFavicons() {
         if (sources) Object.assign(known, sources)
         const icons = data[DATA_KEY] as Record<string, string> | undefined
         if (icons) Object.assign(stored, icons)
+        browser.storage.local.remove(['faviconSources', 'faviconSourcesAt', 'faviconData'])
         // Una vez por semana se vuelve a probar en las webs que no tenían icono.
         const at = Number(data[`${KEY}At`] ?? 0)
         if (Date.now() - at > 7 * 24 * 3600 * 1000) {
@@ -44,11 +46,12 @@ function persist() {
 }
 
 /**
- * Fuentes por orden de calidad:
- * 1. Google, a 128 px (si no conoce la web devuelve un globo de 16 px, que se descarta).
- * 2. El icono para pantallas de inicio de la propia web (apple-touch-icon, 180 px).
- * 3. El favicon.ico de la propia web, aunque sea pequeño.
- * 4. DuckDuckGo.
+ * Fuentes por orden:
+ * 1. Google, a 128 px: rápido y con caché de una semana. Si no conoce la web devuelve
+ *    un globo de 16 px, que se descarta.
+ * 2. El servicio de iconos de Bonjourr (el que usaba la 1.x): busca el mejor icono de la web.
+ * 3. Los iconos de la propia web (apple-touch-icon y favicon.ico).
+ * Si ninguno funciona se muestra el icono de «sin icono» de OneTab.
  */
 export function faviconSources(url: string): { src: string; minSize: number }[] {
     let origin = ''
@@ -63,9 +66,9 @@ export function faviconSources(url: string): { src: string; minSize: number }[] 
     const bare = host.replace(/^www\./, '')
     return [
         { src: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(bare)}&sz=128`, minSize: 17 },
+        { src: `https://services.bonjourr.fr/favicon/blob/${url}`, minSize: 16 },
         { src: `${origin}/apple-touch-icon.png`, minSize: 32 },
         { src: `${origin}/favicon.ico`, minSize: 16 },
-        { src: `https://icons.duckduckgo.com/ip3/${encodeURIComponent(bare)}.ico`, minSize: 16 },
     ]
 }
 

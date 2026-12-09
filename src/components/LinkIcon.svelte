@@ -35,6 +35,11 @@
     })
     const hasCopy = $derived(link?.icon.type === 'web' && !!storedIcon(host))
     const current = $derived(sources[attempt])
+    // Una fuente que ya funcionó otras veces se muestra en cuanto empieza a pintar, sin esperar
+    // al aviso de carga: así, si está en la caché del navegador, aparece en el primer fotograma.
+    const trusted = $derived(
+        !!current && (current.src.startsWith('data:') || untrack(() => knownSource(host)) === (hasCopy ? attempt - 1 : attempt)),
+    )
     const kids = $derived(item.type === 'folder' ? childrenOf(db.items, item.id).slice(0, 4) : [])
 
     // Si cambia la dirección del enlace, se vuelve a buscar su icono.
@@ -97,7 +102,7 @@
         <img src={link.icon.value} alt="" draggable="false" onerror={() => (failed = true)} />
     </span>
 {:else if link?.icon.type === 'web' && !failed && current}
-    <span class="{shape} web" class:ready={ready || loadedUrls.has(current.src)} style:width="{size}px" style:height="{size}px" aria-hidden="true">
+    <span class="{shape} web" class:ready={ready || trusted || loadedUrls.has(current.src)} style:width="{size}px" style:height="{size}px" aria-hidden="true">
         {#key current.src}
             <img
                 src={current.src}
@@ -110,6 +115,15 @@
                 onerror={(e) => next((e.currentTarget as HTMLImageElement).getAttribute('src') ?? '')}
             />
         {/key}
+    </span>
+{:else if link?.icon.type === 'web'}
+    <!-- La web no tiene icono (o no se ha podido cargar): icono propio de OneTab. -->
+    <span class="{shape} noicon" style:width="{size}px" style:height="{size}px" aria-hidden="true">
+        <svg width={Math.round(size * 0.5)} height={Math.round(size * 0.5)} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" />
+            <path d="M12 17.6h.01" stroke-width="2.6" />
+        </svg>
     </span>
 {:else}
     <span class="{shape} letters" style:width="{size}px" style:height="{size}px" style:background={bg} style:font-size="{fontSize(letters)}px" aria-hidden="true"
@@ -142,6 +156,10 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+    }
+    .noicon {
+        background: var(--tonal);
+        color: var(--accent-text);
     }
     .folder {
         background: var(--tonal);
