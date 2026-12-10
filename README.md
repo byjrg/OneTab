@@ -1,4 +1,4 @@
-# OneTab 3.0
+# OneTab 3.1
 
 <img src="src/assets/onetab.svg" width="96" alt="Logotipo de OneTab">
 
@@ -24,7 +24,7 @@ Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpet
   - fuente;
   - enlaces por fila, varias páginas, grupos, nombres visibles y abrir en pestaña nueva;
   - copia de seguridad.
-- **Organizar:** mantén pulsado un enlace 2 segundos. Una vez dentro:
+- **Organizar:** mantén pulsado un enlace 1 segundo. Una vez dentro:
   - arrastra para mover;
   - suelta un enlace sobre otro para crear una carpeta;
   - toca uno para editarlo;

@@ -52,16 +52,16 @@ with sync_playwright() as p:
     print('fondo difuminado con la carpeta:', 'blur' in page.evaluate("() => getComputedStyle(document.querySelector('.stage')).filter"))
     page.keyboard.press('Escape'); page.wait_for_timeout(300)
 
-    # pulsación larga de 2 s sobre un enlace → modo organizar (y no se abre el enlace)
+    # pulsación larga de 1 s sobre un enlace → modo organizar (y no se abre el enlace)
     b = page.get_by_role('link', name='Marca').bounding_box()
-    page.mouse.move(b['x'] + b['width'] / 2, b['y'] + 20); page.mouse.down(); page.wait_for_timeout(900); shot('04-pressing')
-    page.wait_for_timeout(1300); page.mouse.up(); page.wait_for_timeout(500)
+    page.mouse.move(b['x'] + b['width'] / 2, b['y'] + 20); page.mouse.down(); page.wait_for_timeout(500); shot('04-pressing')
+    page.wait_for_timeout(700); page.mouse.up(); page.wait_for_timeout(500)
     print('pulsación larga abre organizar:', page.locator('main.arrange').count() == 1, '| sigue en OneTab:', page.url.startswith('chrome-extension'))
     shot('05-arrange')
     # una pulsación corta no debe entrar en organizar
     page.get_by_role('button', name='Listo').click(); page.wait_for_timeout(400)
     b = page.get_by_role('button', name='Carpeta Prensa').bounding_box()
-    page.mouse.move(b['x'] + b['width'] / 2, b['y'] + 20); page.mouse.down(); page.wait_for_timeout(600); page.mouse.up(); page.wait_for_timeout(400)
+    page.mouse.move(b['x'] + b['width'] / 2, b['y'] + 20); page.mouse.down(); page.wait_for_timeout(300); page.mouse.up(); page.wait_for_timeout(400)
     print('pulsación corta abre la carpeta:', page.locator('.panel').count() == 1 and page.locator('main.arrange').count() == 0)
     page.keyboard.press('Escape'); page.wait_for_timeout(300)
 

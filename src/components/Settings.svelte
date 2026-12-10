@@ -51,7 +51,7 @@
         <button type="button" onclick={() => openOneTab('arrange')}><Icon name="pencil" size={22} />Organizar</button>
         <button type="button" onclick={() => openOneTab()}><Icon name="open" size={22} />Abrir</button>
     </nav>
-    <p class="tip">También puedes organizar manteniendo pulsado un enlace 2 segundos.</p>
+    <p class="tip">También puedes organizar manteniendo pulsado un enlace 1 segundo.</p>
 
     <section>
         <h2>Apariencia</h2>
@@ -163,7 +163,7 @@
     </section>
 
     <p class="foot">
-        OneTab 3.0 · inspirado en <a href="https://github.com/victrme/Bonjourr" target="_blank" rel="noreferrer">Bonjourr</a>
+        OneTab 3.1 · inspirado en <a href="https://github.com/victrme/Bonjourr" target="_blank" rel="noreferrer">Bonjourr</a>
     </p>
 </main>
 

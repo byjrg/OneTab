@@ -5,8 +5,8 @@
 
     let { item, size }: { item: Item; size: number } = $props()
 
-    // Mantener pulsado un icono 2 segundos abre el modo organizar.
-    const HOLD_MS = 2000
+    // Mantener pulsado un icono 1 segundo abre el modo organizar.
+    const HOLD_MS = 1000
     let pressing = $state(false)
     let timer: ReturnType<typeof setTimeout> | undefined
     let startX = 0
@@ -163,8 +163,8 @@
         transform: scale(0.84);
         filter: brightness(0.92);
         transition:
-            transform 2s cubic-bezier(0.3, 0, 0.2, 1),
-            filter 2s linear;
+            transform 1s cubic-bezier(0.3, 0, 0.2, 1),
+            filter 1s linear;
     }
     .name {
         font-size: 12px;

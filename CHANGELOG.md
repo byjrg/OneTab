@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 3.1
+
+- La pulsación larga para entrar en el modo organizar pasa de 2 segundos a 1 segundo.
+
 ## 3.0
 
 - La pantalla de OneTab solo muestra los enlaces: se quitan la barra inferior (Opciones, Editar, Añadir, el tiempo y la búsqueda) y los tres puntos.
