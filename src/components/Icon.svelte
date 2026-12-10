@@ -10,6 +10,7 @@
         pencil: '<path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
         gear: `<path d="${GEAR}"/><circle cx="12" cy="12" r="3"/>`,
         back: '<path d="M15 5l-7 7 7 7"/>',
+        open: '<path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>',
         chevron: '<path d="M9 5l7 7-7 7"/>',
         down: '<path d="m6 9 6 6 6-6"/>',
         search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',

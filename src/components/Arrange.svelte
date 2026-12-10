@@ -236,7 +236,7 @@
     </button>
 {/snippet}
 
-<main class="arrange" style:--cols={s.perRow} class:dragging={drag?.started}>
+<main class="arrange screen-in" style:--cols={s.perRow} class:dragging={drag?.started}>
     <h1 class="sr-only">Organizar enlaces</h1>
 
     {#if grouped}
@@ -391,7 +391,9 @@
         overflow: hidden;
         text-overflow: ellipsis;
     }
+    /* Los «−» aparecen con un pequeño salto al entrar en el modo organizar. */
     .remove {
+        animation: ot-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) 0.12s both;
         position: absolute;
         top: -8px;
         right: -6px;

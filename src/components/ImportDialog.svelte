@@ -16,10 +16,11 @@
 
     function applySettings() {
         if (!result?.settings) return
-        const { font, weather, ...rest } = result.settings
-        Object.assign(db.settings, rest)
+        // Solo se aplican los ajustes que existen en esta versión (los de la barra inferior ya no).
+        const { font, ...rest } = result.settings
+        const known = Object.keys(db.settings) as (keyof typeof db.settings)[]
+        for (const key of known) if (key !== 'font' && key in rest) (db.settings as unknown as Record<string, unknown>)[key] = (rest as Record<string, unknown>)[key]
         if (font) db.settings.font = { ...db.settings.font, ...font }
-        if (weather) db.settings.weather = weather
     }
 
     function add() {

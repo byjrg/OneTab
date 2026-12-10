@@ -22,9 +22,7 @@ export default defineBackground(() => {
     browser.tabs.onUpdated.addListener((tabId, info) => redirect(tabId, info.url))
     browser.tabs.onRemoved.addListener((tabId) => redirected.delete(tabId))
 
-    browser.action.onClicked.addListener(() => {
-        browser.tabs.create({ url: page() })
-    })
+    // El botón de la extensión abre el menú de opciones (entrypoints/popup).
 
     browser.runtime.onInstalled.addListener(({ reason }) => {
         if (reason === 'install') browser.tabs.create({ url: page() })

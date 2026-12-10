@@ -3,17 +3,14 @@
     import { fontLabel } from '../lib/fonts'
     import { exportData } from '../lib/importer'
     import { db, ui } from '../lib/store.svelte'
+    import { openOneTab } from '../lib/open'
     import type { IconShape, Theme } from '../lib/types'
-    import { currentPosition, geocode } from '../lib/weather'
-    import { refreshWeather } from '../lib/weatherState.svelte'
+    import logo from '../assets/onetab.svg?raw'
     import Icon from './Icon.svelte'
     import Switch from './Switch.svelte'
 
     const s = $derived(db.settings)
-    let city = $state(db.settings.weather.label ?? '')
-    let placeMsg = $state('')
-    let busy = $state(false)
-    let fileInput: HTMLInputElement | undefined = $state()
+    let exported = $state(false)
 
     const SQ36 =
         'M36 18 L35.9 21.8 L35.8 24.1 L35.5 25.9 L35.1 27.5 L34.6 28.9 L33.9 30.2 L33.2 31.3 L32.3 32.3 L31.3 33.2 L30.2 33.9 L28.9 34.6 L27.5 35.1 L25.9 35.5 L24.1 35.8 L21.8 35.9 L18 36 L14.2 35.9 L11.9 35.8 L10.1 35.5 L8.5 35.1 L7.1 34.6 L5.8 33.9 L4.7 33.2 L3.7 32.3 L2.8 31.3 L2.1 30.2 L1.4 28.9 L0.9 27.5 L0.5 25.9 L0.2 24.1 L0.1 21.8 L0 18 L0.1 14.2 L0.2 11.9 L0.5 10.1 L0.9 8.5 L1.4 7.1 L2.1 5.8 L2.8 4.7 L3.7 3.7 L4.7 2.8 L5.8 2.1 L7.1 1.4 L8.5 0.9 L10.1 0.5 L11.9 0.2 L14.2 0.1 L18 0 L21.8 0.1 L24.1 0.2 L25.9 0.5 L27.5 0.9 L28.9 1.4 L30.2 2.1 L31.3 2.8 L32.3 3.7 L33.2 4.7 L33.9 5.8 L34.6 7.1 L35.1 8.5 L35.5 10.1 L35.8 11.9 L35.9 14.2 Z'
@@ -29,42 +26,6 @@
         ['pixel', 'Pixel'],
     ]
 
-    function back() {
-        ui.screen = 'home'
-    }
-
-    async function setCity(e: SubmitEvent) {
-        e.preventDefault()
-        if (!city.trim()) return
-        busy = true
-        placeMsg = ''
-        try {
-            const place = await geocode(city)
-            s.weather = place
-            city = place.label
-            placeMsg = `Usando el tiempo de ${place.label}.`
-            refreshWeather(true)
-        } catch (err) {
-            placeMsg = (err as Error).message
-        }
-        busy = false
-    }
-
-    async function useLocation() {
-        busy = true
-        placeMsg = ''
-        try {
-            const { lat, lon } = await currentPosition()
-            s.weather = { label: 'Tu ubicación', lat, lon }
-            city = ''
-            placeMsg = 'Usando tu ubicación actual.'
-            refreshWeather(true)
-        } catch (err) {
-            placeMsg = (err as Error).message
-        }
-        busy = false
-    }
-
     function exportFile() {
         const blob = new Blob([exportData($state.snapshot(db))], { type: 'application/json' })
         const url = URL.createObjectURL(blob)
@@ -73,33 +34,24 @@
         a.download = 'ajustes-onetab.json'
         a.click()
         setTimeout(() => URL.revokeObjectURL(url), 5000)
+        exported = true
+        setTimeout(() => (exported = false), 2500)
     }
 
-    async function importFile(e: Event) {
-        const input = e.currentTarget as HTMLInputElement
-        const file = input.files?.[0]
-        input.value = ''
-        if (file) ui.importText = await file.text()
-    }
-
-    function goHome(then: () => void) {
-        ui.screen = 'home'
-        then()
-    }
 </script>
 
 <main class="settings">
     <header>
-        <button type="button" class="back" aria-label="Volver" onclick={back}><Icon name="back" size={22} stroke={2} /></button>
-        <h1>Opciones</h1>
+        <span class="logo" aria-hidden="true">{@html logo}</span>
+        <h1>OneTab</h1>
     </header>
 
-    {#if s.hideButtons || s.hideBar}
-        <nav class="quick" aria-label="Enlaces">
-            <button type="button" onclick={() => goHome(() => (ui.edit = 'new'))}><Icon name="plus" size={20} stroke={2} />Añadir</button>
-            <button type="button" onclick={() => (ui.screen = 'arrange')}><Icon name="pencil" size={20} />Editar</button>
-        </nav>
-    {/if}
+    <nav class="quick" aria-label="Enlaces">
+        <button type="button" onclick={() => openOneTab('add')}><Icon name="plus" size={22} stroke={2} />Añadir</button>
+        <button type="button" onclick={() => openOneTab('arrange')}><Icon name="pencil" size={22} />Organizar</button>
+        <button type="button" onclick={() => openOneTab()}><Icon name="open" size={22} />Abrir</button>
+    </nav>
+    <p class="tip">También puedes organizar manteniendo pulsado un enlace 2 segundos.</p>
 
     <section>
         <h2>Apariencia</h2>
@@ -190,7 +142,7 @@
     {#if s.groups}
         <section>
             <h2>Grupos</h2>
-            <button type="button" class="card list nav" onclick={() => (ui.screen = 'arrange')}>
+            <button type="button" class="card list nav" onclick={() => openOneTab('arrange')}>
                 <span class="two">
                     <span class="label">Gestionar grupos</span>
                     <span class="hint">Crear, renombrar y ordenar</span>
@@ -201,67 +153,23 @@
     {/if}
 
     <section>
-        <h2>Barra inferior</h2>
-        <div class="card list">
-            <div class="item">
-                <span class="two">
-                    <span class="label">Ocultar la barra</span>
-                    <span class="hint">Opciones se abre con los tres puntos de arriba</span>
-                </span>
-                <Switch bind:checked={s.hideBar} label="Ocultar la barra" />
-            </div>
-            {#if !s.hideBar}
-            <div class="item">
-                <span class="two">
-                    <span class="label">Ocultar Añadir y Editar</span>
-                    <span class="hint">Pasan a la parte superior de Opciones</span>
-                </span>
-                <Switch bind:checked={s.hideButtons} label="Ocultar Añadir y Editar" />
-            </div>
-            {/if}
-            {#if s.hideButtons && !s.hideBar}
-                <div class="item col8 tall">
-                    <span class="label">Sustituir por</span>
-                    <div class="seg" role="group" aria-label="Sustituir por">
-                        <button type="button" aria-pressed={s.replaceWith === 'weather'} onclick={() => (s.replaceWith = 'weather')}>Fecha y tiempo</button>
-                        <button type="button" aria-pressed={s.replaceWith === 'search'} onclick={() => (s.replaceWith = 'search')}>Búsqueda de Google</button>
-                    </div>
-                </div>
-                {#if s.replaceWith === 'weather'}
-                    <form class="item col8 tall last" onsubmit={setCity}>
-                        <label class="col8 label" for="city">Lugar del tiempo</label>
-                        <div class="cityrow">
-                            <input id="city" class="input" bind:value={city} placeholder="Escribe una ciudad" autocomplete="off" enterkeyhint="search" />
-                            <button type="submit" class="btn btn-tonal" disabled={busy || !city.trim()}>Buscar</button>
-                        </div>
-                        <button type="button" class="btn btn-tonal" disabled={busy} onclick={useLocation}><Icon name="locate" size={18} />Usar mi ubicación</button>
-                        <p class="hint">{placeMsg || 'El navegador te pedirá permiso la primera vez.'}</p>
-                    </form>
-                {/if}
-            {/if}
-        </div>
-    </section>
-
-    <section>
         <h2>Copia de seguridad</h2>
         <div class="card pad">
             <div class="two-btn">
-                <button type="button" class="btn btn-tonal" onclick={exportFile}>Exportar</button>
-                <button type="button" class="btn btn-tonal" onclick={() => fileInput?.click()}>Importar</button>
+                <button type="button" class="btn btn-tonal" onclick={exportFile}>{exported ? 'Exportado ✓' : 'Exportar'}</button>
+                <button type="button" class="btn btn-tonal" onclick={() => openOneTab('import')}>Importar</button>
             </div>
-            <input bind:this={fileInput} type="file" accept="application/json,.json" hidden onchange={importFile} />
         </div>
     </section>
 
     <p class="foot">
-        OneTab 2.7 · inspirado en <a href="https://github.com/victrme/Bonjourr" target="_blank" rel="noreferrer">Bonjourr</a>
+        OneTab 3.0 · inspirado en <a href="https://github.com/victrme/Bonjourr" target="_blank" rel="noreferrer">Bonjourr</a>
     </p>
 </main>
 
 <style>
     .settings {
-        height: 100%;
-        overflow-y: auto;
+        min-height: 100%;
         max-width: 640px;
         margin: 0 auto;
         padding: 0 16px calc(24px + env(safe-area-inset-bottom));
@@ -276,27 +184,30 @@
     }
     header {
         flex: none;
-        height: 128px;
         display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: calc(14px + env(safe-area-inset-top)) 4px 4px;
+        align-items: center;
+        gap: 12px;
+        padding: calc(20px + env(safe-area-inset-top)) 6px 4px;
+    }
+    .logo {
+        display: block;
+        width: 40px;
+        height: 40px;
+    }
+    .logo :global(svg) {
+        width: 100%;
+        height: 100%;
     }
     h1 {
-        margin: 0 0 0 8px;
-        font-size: 32px;
+        margin: 0;
+        font-size: 26px;
         font-weight: 600;
         letter-spacing: -0.02em;
     }
-    .back {
-        width: 44px;
-        height: 44px;
-        border-radius: 22px;
-        border: none;
-        background: transparent;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+    .tip {
+        margin: -4px 12px 0;
+        font-size: 13px;
+        color: var(--soft);
     }
     .quick {
         display: flex;
@@ -304,16 +215,28 @@
     }
     .quick button {
         flex: 1;
-        height: 56px;
+        height: 76px;
         border: none;
-        border-radius: 28px;
+        border-radius: 24px;
         background: var(--card);
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 600;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 10px;
+        gap: 6px;
+        color: var(--text);
+        transition:
+            transform 0.15s ease,
+            background 0.15s ease;
+    }
+    .quick button :global(svg) {
+        color: var(--accent-text);
+    }
+    .quick button:active {
+        transform: scale(0.95);
+        background: var(--opt-sel);
     }
     section {
         display: flex;
@@ -436,10 +359,6 @@
     .item:last-child {
         border-bottom: none;
     }
-    .item.tall {
-        align-items: stretch;
-        padding: 14px 0;
-    }
     .stepper {
         display: flex;
         align-items: center;
@@ -471,20 +390,6 @@
         border: none;
         color: var(--soft);
         width: 100%;
-    }
-    .cityrow {
-        display: flex;
-        gap: 8px;
-    }
-    .cityrow .input {
-        flex: 1;
-        min-width: 0;
-        background: var(--input-bg);
-    }
-    .cityrow .btn {
-        flex: none;
-        height: 52px;
-        border-radius: 26px;
     }
     .two-btn {
         display: flex;

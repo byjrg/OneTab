@@ -56,10 +56,6 @@ export interface Settings {
     groups: boolean
     showNames: boolean
     newTab: boolean
-    hideBar: boolean
-    hideButtons: boolean
-    replaceWith: 'weather' | 'search'
-    weather: { label?: string; lat?: number; lon?: number }
 }
 
 export interface Data {
@@ -68,26 +64,4 @@ export interface Data {
     settings: Settings
     groups: Group[]
     items: Item[]
-}
-
-export interface WeatherPart {
-    label: string
-    temp: number
-    prob: number
-    code: number
-}
-
-export interface WeatherDay {
-    date: string
-    max: number
-    min: number
-    code: number
-}
-
-export interface WeatherCache {
-    at: number
-    key: string
-    now: { temp: number; code: number; max: number; min: number; isDay: boolean }
-    parts: WeatherPart[]
-    days: WeatherDay[]
 }

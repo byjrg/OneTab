@@ -91,8 +91,7 @@
 
 <style>
     .fonts {
-        height: 100%;
-        overflow-y: auto;
+        min-height: 100%;
         max-width: 640px;
         margin: 0 auto;
         padding: 0 16px calc(24px + env(safe-area-inset-bottom));

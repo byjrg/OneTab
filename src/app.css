@@ -25,6 +25,53 @@ body {
     height: 100dvh;
 }
 
+/* Menú de la extensión: en el ordenador es una ventanita; en el móvil ocupa la pantalla. */
+body.popup {
+    min-width: 360px;
+    overflow: auto;
+    background: var(--page);
+}
+body.popup #app {
+    height: auto;
+    min-height: 100dvh;
+}
+
+/* ---- Animaciones suaves ---- */
+@keyframes ot-screen-in {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+}
+@keyframes ot-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+}
+@keyframes ot-tile-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.9);
+    }
+}
+@keyframes ot-pop {
+    0% {
+        transform: scale(0.4);
+        opacity: 0;
+    }
+    70% {
+        transform: scale(1.12);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+.screen-in {
+    animation: ot-screen-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 button,
 input,
 select {

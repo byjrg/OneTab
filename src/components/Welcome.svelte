@@ -13,7 +13,7 @@
     }
 </script>
 
-<main class="welcome">
+<main class="welcome screen-in">
     <div class="hero">
         <span class="logo" role="img" aria-label="Logotipo de OneTab">{@html logo}</span>
         <h1>Bienvenido a OneTab</h1>
@@ -27,7 +27,7 @@
             <Icon name="import" size={20} />Importar ajustes desde un archivo
         </button>
         <input bind:this={fileInput} type="file" accept="application/json,.json" hidden onchange={importFile} />
-        <p class="note">Podrás cambiarlo todo después en Opciones.</p>
+        <p class="note">Las opciones están en el botón de la extensión. Para organizar, mantén pulsado un enlace.</p>
     </div>
 </main>
 

@@ -24,8 +24,8 @@
     <div class="panel" role="dialog" aria-modal="true" aria-labelledby="folder-title">
         <h2 id="folder-title" class="panel-title">{folder.title}</h2>
         <div class="grid">
-            {#each kids as item (item.id)}
-                <Tile {item} size={58} />
+            {#each kids as item, i (item.id)}
+                <div class="cell" style:--d="{60 + i * 30}ms"><Tile {item} size={58} /></div>
             {/each}
         </div>
     </div>
@@ -34,6 +34,14 @@
 <style>
     .panel {
         padding: 22px 8px 24px;
+    }
+    .cell {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        min-width: 0;
+        animation: ot-tile-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation-delay: var(--d);
     }
     .panel-title {
         margin-bottom: 20px;

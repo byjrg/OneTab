@@ -3,87 +3,82 @@
     import Arrange from './components/Arrange.svelte'
     import EditSheet from './components/EditSheet.svelte'
     import FolderPanel from './components/FolderPanel.svelte'
-    import Fonts from './components/Fonts.svelte'
     import GroupDialog from './components/GroupDialog.svelte'
     import Home from './components/Home.svelte'
     import ImportDialog from './components/ImportDialog.svelte'
-    import Settings from './components/Settings.svelte'
+    import ImportPicker from './components/ImportPicker.svelte'
     import Toast from './components/Toast.svelte'
-    import WeatherPanel from './components/WeatherPanel.svelte'
     import Welcome from './components/Welcome.svelte'
-    import { cssFamily, downloadGoogleFont, loadBundled, loadCustom } from './lib/fonts'
+    import { useAppearance } from './lib/appearance.svelte'
     import { autosave, db, load, ui } from './lib/store.svelte'
 
-    // Mismo color que la barra del navegador en cada modo (como en la 1.x).
-    const THEME_COLORS = { light: '#ffffff', dark: '#07111f' }
-
-    let systemDark = $state(matchMedia('(prefers-color-scheme: dark)').matches)
-    const dark = $derived(db.settings.theme === 'dark' || (db.settings.theme === 'system' && systemDark))
-
-    onMount(() => {
-        const mq = matchMedia('(prefers-color-scheme: dark)')
-        const onChange = () => (systemDark = mq.matches)
-        mq.addEventListener('change', onChange)
-        load()
-        return () => mq.removeEventListener('change', onChange)
-    })
-
+    useAppearance()
     autosave()
 
-    $effect(() => {
-        const root = document.documentElement
-        root.dataset.theme = dark ? 'dark' : 'light'
-        root.style.setProperty('--accent', db.settings.accent)
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? THEME_COLORS.dark : THEME_COLORS.light)
-        if (!ui.ready) return
-        try {
-            localStorage.setItem('onetab-theme', dark ? 'dark' : 'light')
-            localStorage.setItem('onetab-accent', db.settings.accent)
-        } catch {
-            // no pasa nada si no se puede guardar
+    /** Órdenes que llegan desde el menú de la extensión: #add, #arrange o #import. */
+    function runHash() {
+        const action = location.hash.slice(1)
+        if (!action) return
+        history.replaceState(null, '', location.pathname)
+        ui.folder = null
+        if (action === 'add') {
+            ui.screen = 'home'
+            ui.edit = 'new'
+        } else if (action === 'arrange') {
+            ui.edit = null
+            ui.screen = 'arrange'
+        } else if (action === 'import') {
+            ui.edit = null
+            ui.importPick = true
         }
+    }
+
+    onMount(() => {
+        load().then(runHash)
+        window.addEventListener('hashchange', runHash)
+        return () => window.removeEventListener('hashchange', runHash)
     })
 
-    // Fuente: solo se carga la elegida.
+    // En la pestaña solo hay inicio y organizar.
     $effect(() => {
-        const { id, weight, custom } = db.settings.font
-        const root = document.documentElement
-        root.style.setProperty('--font', cssFamily(id, custom))
-        root.style.setProperty('--font-weight', String(weight))
-        if (custom && id.startsWith('google:')) loadCustom(custom, weight)
-        else loadBundled(id, weight)
-    })
-
-    // Fuente de Google traída de la 1.x sin descargar todavía: se descarga una vez.
-    $effect(() => {
-        const font = db.settings.font
-        if (ui.ready && font.id.startsWith('google:') && !font.custom && navigator.onLine) {
-            downloadGoogleFont(font.id.slice(7))
-                .then((custom) => (db.settings.font = { ...db.settings.font, custom }))
-                .catch(() => {})
-        }
+        if (ui.screen === 'settings' || ui.screen === 'fonts') ui.screen = 'home'
     })
 
     const showWelcome = $derived(ui.ready && !db.welcomed && db.items.length === 0)
+    // Con un panel abierto, la pantalla de detrás se difumina.
+    const covered = $derived(!!(ui.folder || ui.edit || ui.groupDialog || ui.importPick || ui.importText !== null))
 </script>
 
 {#if ui.ready}
-    {#if showWelcome && ui.screen === 'home'}
-        <Welcome />
-    {:else if ui.screen === 'settings'}
-        <Settings />
-    {:else if ui.screen === 'fonts'}
-        <Fonts />
-    {:else if ui.screen === 'arrange'}
-        <Arrange />
-    {:else}
-        <Home />
-    {/if}
+    <div class="stage" class:covered>
+        {#key showWelcome ? 'welcome' : ui.screen}
+            {#if showWelcome && ui.screen === 'home'}
+                <Welcome />
+            {:else if ui.screen === 'arrange'}
+                <Arrange />
+            {:else}
+                <Home />
+            {/if}
+        {/key}
+    </div>
 
     {#if ui.folder}<FolderPanel />{/if}
-    {#if ui.weather}<WeatherPanel />{/if}
     {#if ui.edit}<EditSheet />{/if}
     {#if ui.groupDialog}<GroupDialog />{/if}
+    {#if ui.importPick}<ImportPicker />{/if}
     {#if ui.importText !== null}<ImportDialog />{/if}
     {#if ui.toast}<Toast />{/if}
 {/if}
+
+<style>
+    .stage {
+        height: 100%;
+        transition:
+            filter 0.25s ease,
+            transform 0.25s ease;
+    }
+    .stage.covered {
+        filter: blur(6px);
+        transform: scale(0.985);
+    }
+</style>

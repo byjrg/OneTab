@@ -7,6 +7,7 @@ const KEY = 'onetab'
 
 export const db: Data = $state(emptyData())
 
+/** 'home' y 'arrange' son de la pestaña; 'settings' y 'fonts', del menú de la extensión. */
 export type Screen = 'home' | 'arrange' | 'settings' | 'fonts'
 
 export const ui = $state({
@@ -15,7 +16,8 @@ export const ui = $state({
     /** Panel de editar: id del elemento, 'new' para uno nuevo, o null. */
     edit: null as string | null,
     folder: null as string | null,
-    weather: false,
+    /** Panel para elegir un archivo de ajustes (se abre desde el menú de la extensión). */
+    importPick: false,
     groupDialog: null as string | null,
     toast: null as null | { text: string; undo: Item[]; id: number },
     importText: null as string | null,
@@ -30,7 +32,13 @@ function apply(data: Partial<Data>) {
     const base = emptyData()
     db.version = 2
     db.welcomed = data.welcomed ?? base.welcomed
-    db.settings = { ...defaultSettings(), ...(data.settings ?? {}) }
+    // Se quedan solo los ajustes que existen en esta versión (la 3.0 quitó los de la barra inferior).
+    const settings = defaultSettings()
+    for (const key of Object.keys(settings) as (keyof typeof settings)[]) {
+        const value = data.settings?.[key]
+        if (value !== undefined) (settings as unknown as Record<string, unknown>)[key] = value
+    }
+    db.settings = settings
     db.groups = data.groups?.length ? data.groups : base.groups
     db.items = data.items ?? []
 }

@@ -1,9 +1,7 @@
 <script lang="ts">
     import { topLevel } from '../lib/data'
     import { chunk, iconSize, rowHeight } from '../lib/layout'
-    import { db, ui } from '../lib/store.svelte'
-    import Icon from './Icon.svelte'
-    import BottomBar from './BottomBar.svelte'
+    import { db } from '../lib/store.svelte'
     import Tile from './Tile.svelte'
 
     let gridWidth = $state(0)
@@ -24,122 +22,72 @@
     function onPagerScroll() {
         if (pager) page = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth))
     }
+
+    // Retraso escalonado de la aparición de cada icono (solo la primera vez que se pinta la pantalla).
+    const delay = (i: number) => `${Math.min(i, 24) * 18}ms`
 </script>
 
-{#snippet dots()}
-    <!-- Sin barra inferior, Opciones se abre desde aquí. -->
-    <button type="button" class="dots" aria-label="Opciones" onclick={() => (ui.screen = 'settings')}><Icon name="dots" size={22} /></button>
-{/snippet}
-
-<main class="home" class:bare={s.hideBar} style:--cols={s.perRow}>
+<!-- La pantalla solo muestra los enlaces: las opciones están en el botón de la extensión
+     y el modo organizar se abre manteniendo pulsado un icono. -->
+<main class="home screen-in" style:--cols={s.perRow}>
     <h1 class="sr-only">Enlaces rápidos</h1>
 
     {#if grouped}
         <div class="groups" bind:clientWidth={gridWidth}>
             {#each groups as group, gi (group.id)}
-                <section class="card group" aria-labelledby="g-{group.id}">
-                    <div class="ghead">
-                        <h2 id="g-{group.id}">{group.title}</h2>
-                        {#if s.hideBar && gi === 0}{@render dots()}{/if}
-                    </div>
+                <section class="card group" aria-labelledby="g-{group.id}" style:--d={delay(gi * 2)}>
+                    <h2 id="g-{group.id}">{group.title}</h2>
                     <div class="grid">
-                        {#each group.items as item (item.id)}
-                            <Tile {item} size={icon} />
+                        {#each group.items as item, i (item.id)}
+                            <div class="cell" style:--d={delay(gi * 2 + i)}><Tile {item} size={icon} /></div>
                         {/each}
                     </div>
                 </section>
             {/each}
         </div>
     {:else}
-        <section class="card main" class:withdots={s.hideBar} aria-label="Enlaces">
-            {#if s.hideBar}{@render dots()}{/if}
+        <section class="card main" aria-label="Enlaces">
             <div class="pager" class:paged={pages.length > 1} bind:this={pager} onscroll={onPagerScroll} bind:clientWidth={gridWidth} bind:clientHeight={gridHeight}>
-                {#each pages as list, i (i)}
+                {#each pages as list, p (p)}
                     <div class="grid page" class:fill={!s.pages}>
-                        {#each list as item (item.id)}
-                            <Tile {item} size={icon} />
+                        {#each list as item, i (item.id)}
+                            <div class="cell" style:--d={delay(p === 0 ? i : 0)}><Tile {item} size={icon} /></div>
                         {/each}
                     </div>
                 {/each}
             </div>
             {#if pages.length > 1}
-                <div class="dots" aria-hidden="true">
+                <div class="pagedots" aria-hidden="true">
                     {#each pages as _, i (i)}<span class:on={i === page}></span>{/each}
                 </div>
             {/if}
         </section>
     {/if}
-
-    {#if !s.hideBar}<BottomBar />{/if}
 </main>
 
 <style>
     .home {
-        position: relative;
         height: 100%;
         max-width: 640px;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
-        padding: 0 16px calc(20px + env(safe-area-inset-bottom));
-    }
-    /* Sin barra inferior: tres puntos de Opciones dentro del recuadro, arriba a la derecha. */
-    .dots {
-        flex: none;
-        width: 44px;
-        height: 32px;
-        border: none;
-        border-radius: 16px;
-        background: transparent;
-        color: var(--soft);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .main .dots {
-        position: absolute;
-        top: 8px;
-        right: 10px;
-        z-index: 1;
-    }
-    /* Sin barra, el recuadro queda simétrico: mismo margen arriba y abajo, y mismo relleno. */
-    .main.withdots {
-        position: relative;
-        padding: 40px 8px;
-    }
-    .bare {
-        padding-bottom: 0;
-    }
-    .bare .main {
-        margin-bottom: calc(24px + env(safe-area-inset-bottom));
-    }
-    .bare .groups {
-        padding-bottom: 24px;
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 28px), transparent 100%);
-        mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 28px), transparent 100%);
-    }
-    .ghead {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin: -6px 0 8px;
-        min-height: 32px;
-    }
-    .ghead .dots {
-        margin-right: 2px;
+        padding: 0 16px;
     }
     .card {
         background: var(--surface);
         border-radius: 28px;
         box-shadow: var(--shadow);
     }
+    /* Recuadro simétrico: el mismo margen arriba y abajo y el mismo relleno. */
     .main {
         flex: 1;
         min-height: 0;
-        margin: calc(24px + env(safe-area-inset-top)) 0 16px;
-        padding: 20px 8px;
+        margin: calc(24px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom));
+        padding: 28px 8px;
         display: flex;
         flex-direction: column;
+        animation: ot-card-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
     .pager {
         flex: 1;
@@ -152,12 +100,21 @@
         overflow-x: auto;
         overflow-y: hidden;
         scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
     }
     .grid {
         display: grid;
         grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
         row-gap: 14px;
         justify-items: center;
+    }
+    .cell {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        min-width: 0;
+        animation: ot-tile-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation-delay: var(--d, 0ms);
     }
     .page {
         flex: none;
@@ -170,21 +127,24 @@
         min-height: min-content;
         align-content: space-evenly;
     }
-    .dots {
+    .pagedots {
         display: flex;
         justify-content: center;
         gap: 6px;
         padding-top: 10px;
     }
-    .dots span {
+    .pagedots span {
         width: 6px;
         height: 6px;
         border-radius: 3px;
         background: var(--muted);
         opacity: 0.5;
-        transition: width 0.2s;
+        transition:
+            width 0.25s ease,
+            background 0.25s ease,
+            opacity 0.25s ease;
     }
-    .dots span.on {
+    .pagedots span.on {
         width: 16px;
         opacity: 1;
         background: var(--accent);
@@ -195,12 +155,12 @@
         overflow-y: auto;
         scrollbar-width: none;
         margin: 0 -16px;
-        padding: calc(24px + env(safe-area-inset-top)) 16px 76px;
+        padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
         gap: 14px;
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 84px), transparent calc(100% - 14px));
-        mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 84px), transparent calc(100% - 14px));
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 24px), transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 24px), transparent 100%);
     }
     .groups::-webkit-scrollbar,
     .pager::-webkit-scrollbar {
@@ -209,9 +169,11 @@
     .group {
         flex: none;
         padding: 14px 8px 18px;
+        animation: ot-card-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation-delay: var(--d, 0ms);
     }
     .group h2 {
-        margin: 0 12px;
+        margin: 0 12px 14px;
         font-size: 15px;
         font-weight: 600;
     }

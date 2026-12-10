@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## 3.0
+
+- La pantalla de OneTab solo muestra los enlaces: se quitan la barra inferior (Opciones, Editar, Añadir, el tiempo y la búsqueda) y los tres puntos.
+- Las opciones pasan al botón de la extensión: un menú con Añadir, Organizar y Abrir OneTab, y todos los ajustes. Los cambios se ven al momento en las pestañas abiertas.
+- Importar desde el menú abre OneTab con un panel para elegir el archivo (el menú se cerraría al abrir el selector).
+- El modo organizar se abre manteniendo pulsado un enlace o una carpeta 2 segundos; el icono se encoge poco a poco mientras tanto y el móvil vibra al entrar. El menú del navegador para enlaces ya no aparece a mitad de la pulsación.
+- Vuelve el fondo difuminado al abrir una carpeta (y los demás paneles): ahora se difumina la propia pantalla, que funciona también en el móvil.
+- Animaciones suaves: los iconos y los recuadros aparecen escalonados, las pantallas entran con un fundido, los «−» del modo organizar aparecen con un pequeño salto y el contenido de las carpetas se despliega.
+- Se quitan el tiempo y la búsqueda de Google, que vivían en la barra inferior.
+
 ## 2.7
 
 - Arreglado: en el modo organizar, al tocar un enlace en una pantalla táctil, el panel de editar no llegaba a abrirse. Los iconos no eran botones de verdad y el navegador desviaba el toque al «−» o al fondo del panel recién abierto. Ahora cada icono es un botón, el panel se abre con el toque completo y el fondo ignora el mismo toque que lo abrió.

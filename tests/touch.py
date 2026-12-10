@@ -12,9 +12,15 @@ with sync_playwright() as p:
     page = ctx.new_page(); page.bring_to_front(); page.goto(f'chrome-extension://{sw.url.split("/")[2]}/newtab.html'); page.wait_for_timeout(400)
     page.evaluate('(d) => chrome.storage.local.set(d)', {'onetab': seed()}); page.reload(); page.wait_for_timeout(900)
     top = lambda: page.evaluate("() => { const s = document.querySelector('.sheet'); return s ? s.getBoundingClientRect().top|0 : null }")
+    # pulsación larga con el dedo (2 s) → organizar, sin que salga el menú del navegador ni se abra el enlace
+    b = page.get_by_role('link', name='Marca').bounding_box()
+    cdp = ctx.new_cdp_session(page)
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': b['x'] + b['width'] / 2, 'y': b['y'] + 20}]})
+    page.wait_for_timeout(2300)
+    cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); page.wait_for_timeout(600)
+    print('pulsación larga con el dedo abre organizar:', page.locator('main.arrange').count() == 1, '| sigue en OneTab:', page.url.startswith('chrome-extension'))
     page.get_by_role('button', name='Añadir enlace').tap(); page.wait_for_timeout(600); print('añadir, arriba del panel:', top())
     page.touchscreen.tap(195, 40); page.wait_for_timeout(400); print('tocar fuera cierra:', top() is None)
-    page.get_by_role('button', name='Editar enlaces').tap(); page.wait_for_timeout(600)
     fails=0
     for name in ['Marca', 'Prensa', 'Educastur', 'AEMET', 'Forocoches']:
         b = page.get_by_role('button', name=f'Editar {name}', exact=True).bounding_box()
