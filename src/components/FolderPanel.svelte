@@ -1,5 +1,9 @@
 <script lang="ts">
-    import { fade, scale } from 'svelte/transition'
+    // El toque que abre el panel no debe cerrarlo al caer sobre el fondo recién aparecido.
+    const openedAt = Date.now()
+    const closeFromScrim = (close: () => void) => {
+        if (Date.now() - openedAt > 400) close()
+    }
     import { childrenOf } from '../lib/data'
     import { db, itemById, ui } from '../lib/store.svelte'
     import Tile from './Tile.svelte'
@@ -16,8 +20,8 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && close()} />
 
 {#if folder}
-    <button class="scrim" type="button" aria-label="Cerrar carpeta" onclick={close} transition:fade={{ duration: 150 }}></button>
-    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="folder-title" transition:scale={{ start: 0.92, duration: 180 }}>
+    <button class="scrim" type="button" aria-label="Cerrar carpeta" onclick={() => closeFromScrim(close)}></button>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="folder-title">
         <h2 id="folder-title" class="panel-title">{folder.title}</h2>
         <div class="grid">
             {#each kids as item (item.id)}

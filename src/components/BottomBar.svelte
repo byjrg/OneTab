@@ -65,12 +65,12 @@
             {/if}
         </button>
     {:else}
+        <button class="pill round" type="button" onclick={() => (ui.screen = 'arrange')} aria-label="Editar enlaces">
+            <Icon name="pencil" size={22} />
+        </button>
         <button class="pill add" type="button" onclick={() => (ui.edit = 'new')}>
             <Icon name="plus" size={20} stroke={2} />
             Añadir enlace
-        </button>
-        <button class="pill round" type="button" onclick={() => (ui.screen = 'arrange')} aria-label="Editar enlaces">
-            <Icon name="pencil" size={22} />
         </button>
     {/if}
 </nav>

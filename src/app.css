@@ -186,8 +186,33 @@ a {
     box-shadow: var(--seg-shadow);
 }
 
-/* Paneles flotantes y fondo difuminado */
+/* Paneles flotantes y fondo difuminado.
+   Las entradas se animan solo con CSS: las transiciones de Svelte podían quedarse congeladas
+   a medio camino en el móvil y dejar el panel de editar fuera de la pantalla. */
+@keyframes ot-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes ot-pop-in {
+    from {
+        opacity: 0;
+        transform: translateY(-50%) scale(0.92);
+    }
+}
+@keyframes ot-sheet-in {
+    from {
+        transform: translateY(100%);
+    }
+}
+@keyframes ot-toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+}
 .scrim {
+    animation: ot-fade-in 0.15s ease-out;
     position: fixed;
     inset: 0;
     background: rgba(7, 17, 31, 0.38);
@@ -212,6 +237,7 @@ a {
     border-radius: 28px;
     box-shadow: 0 20px 50px rgba(7, 17, 31, 0.3);
     z-index: 21;
+    animation: ot-pop-in 0.18s ease-out;
 }
 .panel-title {
     margin: 0;

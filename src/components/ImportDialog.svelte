@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { fade, scale } from 'svelte/transition'
     import { defaultSettings, renumber, topLevel } from '../lib/data'
     import { parseSettingsFile, type ImportResult } from '../lib/importer'
     import { db, ui } from '../lib/store.svelte'
@@ -59,8 +58,8 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && close()} />
 
-<div class="scrim" transition:fade={{ duration: 150 }} aria-hidden="true"></div>
-<div class="panel" role="dialog" aria-modal="true" aria-labelledby="imp-title" transition:scale={{ start: 0.92, duration: 180 }}>
+<div class="scrim" aria-hidden="true"></div>
+<div class="panel" role="dialog" aria-modal="true" aria-labelledby="imp-title">
     <div class="top">
         <span class="badge"><Icon name="import" size={24} /></span>
         <h2 id="imp-title" class="panel-title">{error ? 'No se puede importar' : '¿Importar estos ajustes?'}</h2>

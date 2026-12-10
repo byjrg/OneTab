@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 2.7
+
+- Arreglado: en el modo organizar, al tocar un enlace en una pantalla táctil, el panel de editar no llegaba a abrirse. Los iconos no eran botones de verdad y el navegador desviaba el toque al «−» o al fondo del panel recién abierto. Ahora cada icono es un botón, el panel se abre con el toque completo y el fondo ignora el mismo toque que lo abrió.
+- El botón de editar (lápiz) pasa a estar junto al de Opciones, a la izquierda; «Añadir enlace» queda a la derecha.
+- Las animaciones de entrada de los paneles son ahora solo CSS, más ligeras.
+
 ## 2.6
 
 - Con la barra oculta, los tres puntos de Opciones son horizontales y van dentro del recuadro de enlaces (en el primer grupo, si hay grupos), arriba a la derecha.

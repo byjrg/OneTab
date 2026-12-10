@@ -1,5 +1,9 @@
 <script lang="ts">
-    import { fade, scale } from 'svelte/transition'
+    // El toque que abre el panel no debe cerrarlo al caer sobre el fondo recién aparecido.
+    const openedAt = Date.now()
+    const closeFromScrim = (close: () => void) => {
+        if (Date.now() - openedAt > 400) close()
+    }
     import { renumber, topLevel, uid } from '../lib/data'
     import { db, ui } from '../lib/store.svelte'
 
@@ -36,8 +40,8 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && close()} />
 
-<button class="scrim" type="button" aria-label="Cerrar" onclick={close} transition:fade={{ duration: 150 }}></button>
-<div class="panel" role="dialog" aria-modal="true" aria-labelledby="gd-title" transition:scale={{ start: 0.92, duration: 180 }}>
+<button class="scrim" type="button" aria-label="Cerrar" onclick={() => closeFromScrim(close)}></button>
+<div class="panel" role="dialog" aria-modal="true" aria-labelledby="gd-title">
 <form class="inner" onsubmit={save}>
     <h2 id="gd-title" class="panel-title">{isNew ? 'Nuevo grupo' : 'Renombrar grupo'}</h2>
     <input bind:this={input} class="input" bind:value={title} placeholder="Nombre del grupo" aria-label="Nombre del grupo" autocomplete="off" />

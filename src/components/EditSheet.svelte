@@ -1,5 +1,9 @@
 <script lang="ts">
-    import { fade, fly } from 'svelte/transition'
+    // El toque que abre el panel no debe cerrarlo al caer sobre el fondo recién aparecido.
+    const openedAt = Date.now()
+    const closeFromScrim = (close: () => void) => {
+        if (Date.now() - openedAt > 400) close()
+    }
     import { childrenOf, colorFor, domainOf, initials, LETTER_COLORS, normalizeUrl, removeItem, takeOut, titleFromUrl, topLevel, uid } from '../lib/data'
     import { forgetSource } from '../lib/favicons.svelte'
     import { db, itemById, showRemovedToast, ui } from '../lib/store.svelte'
@@ -115,8 +119,8 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && close()} />
 
-<button class="scrim" type="button" aria-label="Cerrar" onclick={close} transition:fade={{ duration: 150 }}></button>
-<form class="sheet" aria-label={heading} onsubmit={saveItem} transition:fly={{ y: 400, duration: 220, opacity: 1 }}>
+<button class="scrim" type="button" aria-label="Cerrar" onclick={() => closeFromScrim(close)}></button>
+<form class="sheet" aria-label={heading} onsubmit={saveItem}>
     <div class="grab" aria-hidden="true"></div>
 
     <div class="head">
@@ -249,6 +253,7 @@
         display: flex;
         flex-direction: column;
         gap: 18px;
+        animation: ot-sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     .grab {
         width: 40px;

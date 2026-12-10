@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { fly } from 'svelte/transition'
     import { db, ui } from '../lib/store.svelte'
 
     const SECONDS = 5
@@ -30,7 +29,7 @@
 </script>
 
 {#if toast}
-    <div class="toast" role="status" transition:fly={{ y: 40, duration: 200 }}>
+    <div class="toast" role="status">
         <span class="text">{toast.text}</span>
         <button type="button" onclick={undo}>Deshacer</button>
         <span class="ring" aria-label="{secs} segundos">
@@ -71,6 +70,7 @@
         align-items: center;
         gap: 4px;
         padding: 0 8px 0 20px;
+        animation: ot-toast-in 0.2s ease-out;
     }
     .text {
         flex: 1;

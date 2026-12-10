@@ -24,6 +24,14 @@
     let lastMove = ''
     let raf = 0
 
+    /** Momento en que terminó el último arrastre: el click que lo sigue no debe abrir el panel. */
+    let draggedAt = 0
+
+    function onTileClick(item: Item) {
+        if (Date.now() - draggedAt < 400) return
+        ui.edit = item.id
+    }
+
     const dragged = $derived(drag?.started ? db.items.find((i) => i.id === drag!.id) : undefined)
 
     function onTileDown(e: PointerEvent, item: Item) {
@@ -72,10 +80,9 @@
         pending = ''
         cancelAnimationFrame(raf)
         lastMove = ''
-        if (!d.started) {
-            ui.edit = item.id
-            return
-        }
+        // Un toque sin arrastrar se abre en el evento click (más abajo), que llega después de levantar el dedo.
+        if (!d.started) return
+        draggedAt = Date.now()
         if (d.merge) mergeInto(db.items, d.id, d.merge)
     }
 
@@ -199,28 +206,25 @@
 </script>
 
 {#snippet tile(item: Item)}
-    <div
-        class="tile"
-        class:ghosted={drag?.started && drag.id === item.id}
-        class:target={drag?.merge === item.id}
-        data-id={item.id}
-        role="button"
-        tabindex="0"
-        aria-label="Editar {item.title}"
-        onpointerdown={(e) => onTileDown(e, item)}
-        onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), (ui.edit = item.id))}
-    >
-        <span class="icon"><LinkIcon {item} size={icon} /></span>
-        {#if s.showNames}<span class="name">{item.title}</span>{/if}
+    <!-- El icono es un botón de verdad: en pantallas táctiles el navegador acerca cada toque al botón
+         más próximo, y si el icono no lo era, el toque acababa en el «−» de quitar. -->
+    <div class="tile" class:ghosted={drag?.started && drag.id === item.id} class:target={drag?.merge === item.id} data-id={item.id}>
+        <button
+            type="button"
+            class="pick"
+            aria-label="Editar {item.title}"
+            onpointerdown={(e) => onTileDown(e, item)}
+            onclick={() => onTileClick(item)}
+        >
+            <span class="icon"><LinkIcon {item} size={icon} /></span>
+            {#if s.showNames}<span class="name">{item.title}</span>{/if}
+        </button>
         <button
             type="button"
             class="remove"
             aria-label="Quitar {item.title}"
             onpointerdown={(e) => e.stopPropagation()}
-            onclick={(e) => {
-                e.stopPropagation()
-                remove(item)
-            }}><Icon name="minus" size={12} stroke={3} /></button
+            onclick={() => remove(item)}><Icon name="minus" size={12} stroke={3} /></button
         >
     </div>
 {/snippet}
@@ -349,6 +353,24 @@
         -webkit-touch-callout: none;
         cursor: grab;
     }
+    .pick {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        max-width: 100%;
+        padding: 0;
+        border: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        cursor: grab;
+    }
     .tile.ghosted {
         opacity: 0.25;
     }
@@ -387,7 +409,7 @@
     .remove::after {
         content: '';
         position: absolute;
-        inset: -10px;
+        inset: -6px;
     }
     .add {
         cursor: pointer;
