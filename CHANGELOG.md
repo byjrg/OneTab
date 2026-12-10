@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 3.4
+
+- La pestaña muestra el logo de OneTab como icono, en varios tamaños (SVG y PNG de 16 a 192 px) para que Android elija el que necesita.
+
 ## 3.3
 
 - La pestaña se llama «OneTab» en lugar de «Nueva pestaña».
