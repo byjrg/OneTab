@@ -163,7 +163,7 @@
     </section>
 
     <p class="foot">
-        OneTab 3.2 · inspirado en <a href="https://github.com/victrme/Bonjourr" target="_blank" rel="noreferrer">Bonjourr</a>
+        OneTab 3.3 · inspirado en <a href="https://github.com/victrme/Bonjourr" target="_blank" rel="noreferrer">Bonjourr</a>
     </p>
 </main>
 

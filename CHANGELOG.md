@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 3.3
+
+- La pestaña se llama «OneTab» en lugar de «Nueva pestaña».
+
 ## 3.2
 
 - El menú de la extensión sigue el modo claro u oscuro. Con el fondo en «Sistema» usa el modo que detectó la pestaña de OneTab (en Brave para Android el menú no lo recibe bien por sí solo) y, si aún no hay ninguno, el oscuro.
