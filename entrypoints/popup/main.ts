@@ -3,5 +3,5 @@ import '../../src/app.css'
 import Popup from '../../src/Popup.svelte'
 import { earlyTheme } from '../../src/lib/appearance.svelte'
 
-earlyTheme()
+earlyTheme(true)
 mount(Popup, { target: document.getElementById('app')! })

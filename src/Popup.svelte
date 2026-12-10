@@ -8,7 +8,7 @@
     // Menú de la extensión: aquí están todas las opciones. Los cambios se guardan al momento
     // y las pestañas de OneTab abiertas se actualizan solas.
     ui.screen = 'settings'
-    useAppearance()
+    useAppearance(true)
     autosave()
     onMount(() => {
         load()
