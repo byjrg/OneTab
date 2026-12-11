@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 3.6
+
+- Iconos más nítidos: si el icono de una web es pequeño (menos de 96 px), OneTab busca una vez si otra fuente (el servicio de Bonjourr o la propia web) lo tiene más grande y se queda con el mejor.
+- Relleno inteligente: con «Rellenar», los iconos que siguen siendo pequeños ya no se estiran hasta verse borrosos. Detrás se pone el propio icono ampliado y difuminado, en tonos suaves, y delante el icono nítido a un tamaño que no se emborrona.
+- Arreglado: si la pestaña se cerraba a mitad de buscar un icono, la búsqueda se daba por hecha y no se repetía.
+
 ## 3.5
 
 - Nueva opción «Iconos de las webs» en Apariencia: «Centrados» (como hasta ahora) o «Rellenar», que amplía el favicon hasta cubrir todo el botón manteniendo su forma (One UI, iOS o Pixel).

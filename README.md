@@ -1,4 +1,4 @@
-# OneTab 3.5
+# OneTab 3.6
 
 <img src="src/assets/onetab.svg" width="96" alt="Logotipo de OneTab">
 
@@ -21,7 +21,7 @@ Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpet
   - fondo del sistema, claro u oscuro;
   - cuatro colores de acento;
   - forma de los iconos (One UI, iOS o Pixel);
-  - iconos de las webs centrados o rellenando todo el botón;
+  - iconos de las webs centrados o rellenando todo el botón (los pequeños se rellenan con sus propios colores difuminados para no verse borrosos);
   - fuente;
   - enlaces por fila, varias páginas, grupos, nombres visibles y abrir en pestaña nueva;
   - copia de seguridad.

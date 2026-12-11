@@ -6,7 +6,7 @@
 <script lang="ts">
     import { untrack } from 'svelte'
     import { childrenOf, colorFor, domainOf, initials } from '../lib/data'
-    import { faviconSources, keepCopy, knownSource, rememberSource, storedIcon } from '../lib/favicons.svelte'
+    import { faviconSources, findBigger, keepCopy, knownSource, rememberSource, SHARP_SIZE, storedIcon } from '../lib/favicons.svelte'
     import { db } from '../lib/store.svelte'
     import type { Item, LinkItem } from '../lib/types'
     import LinkIcon from './LinkIcon.svelte'
@@ -20,6 +20,10 @@
     let failed = $state(!startCopy && startKnown === -1)
     let attempt = $state(startCopy ? 0 : startKnown !== undefined && startKnown >= 0 ? startKnown : 0)
     let ready = $state(false)
+    /** Tamaño real del icono mostrado: si es pequeño, al rellenar se usa el relleno inteligente. */
+    let natural = $state(0)
+    /** Versión más grande encontrada después de mostrar el icono. */
+    let bigger = $state<string | null>(null)
     let lastUrl = first.type === 'link' ? first.url : ''
 
     const shape = $derived(`shape shape-${db.settings.iconShape}`)
@@ -54,6 +58,8 @@
         failed = !copy && known === -1
         attempt = copy ? 0 : known !== undefined && known >= 0 ? known : 0
         ready = false
+        natural = 0
+        bigger = null
     })
 
     // Si una fuente no responde (red lenta o sin conexión), se prueba la siguiente.
@@ -79,11 +85,22 @@
     function onLoad(e: Event) {
         const img = e.currentTarget as HTMLImageElement
         const src = img.getAttribute('src') ?? ''
+        if (bigger && src === bigger) {
+            natural = img.naturalWidth
+            return
+        }
         if (!current || src !== current.src) return
         // Google devuelve un globo de 16 px cuando no conoce la web: ese se descarta.
         if (img.naturalWidth < current.minSize) return next(src)
         loadedUrls.add(current.src)
         ready = true
+        natural = img.naturalWidth
+        // Icono pequeño: se busca (una sola vez por web) si otra fuente lo tiene más grande.
+        if (natural < SHARP_SIZE && link) {
+            findBigger(host, link.url, natural).then((src) => {
+                if (src) bigger = src
+            })
+        }
         if (current.src.startsWith('data:')) return
         rememberSource(host, hasCopy ? attempt - 1 : attempt)
         keepCopy(host, current.src)
@@ -104,24 +121,35 @@
         <img src={link.icon.value} alt="" draggable="false" onerror={() => (failed = true)} />
     </span>
 {:else if link?.icon.type === 'web' && !failed && current}
+    {@const src = bigger ?? current.src}
+    {@const fill = db.settings.iconFill === 'fill'}
+    <!-- «Rellenar» con un icono pequeño: detrás, el propio icono ampliado y difuminado; delante, nítido y a un tamaño que no se emborrona. -->
+    {@const smart = fill && natural > 0 && natural < SHARP_SIZE}
+    {@const front = smart ? Math.round(Math.min(size * 0.62, Math.max(size * 0.42, natural * 1.25))) : Math.round(size * 0.62)}
     <span
         class="{shape} web"
-        class:fill={db.settings.iconFill === 'fill'}
+        class:fill={fill && !smart}
+        class:smart
         class:ready={ready || trusted || loadedUrls.has(current.src)}
         style:width="{size}px"
         style:height="{size}px"
+        style:--blur="{Math.max(5, Math.round(size * 0.2))}px"
         aria-hidden="true"
     >
-        {#key current.src}
+        {#key src}
+            {#if smart}<img class="glow" {src} alt="" draggable="false" referrerpolicy="no-referrer" />{/if}
             <img
-                src={current.src}
+                {src}
                 alt=""
                 draggable="false"
                 referrerpolicy="no-referrer"
-                style:width={db.settings.iconFill === 'fill' ? '100%' : `${Math.round(size * 0.62)}px`}
-                style:height={db.settings.iconFill === 'fill' ? '100%' : `${Math.round(size * 0.62)}px`}
+                style:width={fill && !smart ? '100%' : `${front}px`}
+                style:height={fill && !smart ? '100%' : `${front}px`}
                 onload={onLoad}
-                onerror={(e) => next((e.currentTarget as HTMLImageElement).getAttribute('src') ?? '')}
+                onerror={(e) => {
+                    if (bigger) return (bigger = null)
+                    next((e.currentTarget as HTMLImageElement).getAttribute('src') ?? '')
+                }}
             />
         {/key}
     </span>
@@ -157,6 +185,25 @@
     /* «Rellenar»: el favicon ocupa todo el icono; la forma se mantiene porque la recorta el contenedor. */
     .web.fill img {
         object-fit: cover;
+    }
+    /* Relleno inteligente: fondo con los colores del propio icono, difuminados. */
+    .web.smart {
+        position: relative;
+    }
+    .web.smart .glow {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(var(--blur)) saturate(1.15);
+        transform: scale(1.8);
+        opacity: 0.42;
+    }
+    .web.smart img:not(.glow) {
+        position: relative;
+        border-radius: 22%;
+        filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.22));
     }
     .web img {
         object-fit: contain;
