@@ -206,10 +206,48 @@ a {
 
 /* Control segmentado */
 .seg {
+    --n: 2;
+    --i: 0;
+    position: relative;
     display: flex;
     background: var(--tonal);
     border-radius: 20px;
     padding: 3px;
+    isolation: isolate;
+}
+/* Número de opciones y cuál está elegida, para colocar la pastilla que se desliza. */
+.seg:has(> button:nth-of-type(3)) {
+    --n: 3;
+}
+.seg:has(> button:nth-of-type(4)) {
+    --n: 4;
+}
+.seg:has(> button:nth-of-type(2)[aria-pressed='true']) {
+    --i: 1;
+}
+.seg:has(> button:nth-of-type(3)[aria-pressed='true']) {
+    --i: 2;
+}
+.seg:has(> button:nth-of-type(4)[aria-pressed='true']) {
+    --i: 3;
+}
+/* La pastilla de la opción elegida se desliza de una a otra. */
+.seg::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / var(--n));
+    border-radius: 17px;
+    background: var(--seg-on);
+    box-shadow: var(--seg-shadow);
+    transform: translateX(calc(100% * var(--i)));
+    transition: transform 0.28s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+.seg:not(:has(> button[aria-pressed='true']))::before {
+    opacity: 0;
 }
 .seg button {
     flex: 1;
@@ -225,12 +263,14 @@ a {
     overflow: hidden;
     text-overflow: ellipsis;
     padding: 0 6px;
+    transition: color 0.2s ease;
 }
 .seg button[aria-pressed='true'] {
-    background: var(--seg-on);
     color: var(--text);
     font-weight: 600;
-    box-shadow: var(--seg-shadow);
+}
+.seg button:active {
+    transform: scale(0.97);
 }
 
 /* Paneles flotantes y fondo difuminado.

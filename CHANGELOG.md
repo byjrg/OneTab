@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 3.7
+
+- Los selectores de opciones (Sistema / Claro / Oscuro, Centrados / Rellenar, grosor de la fuente, tipo de icono) tienen animación: la pastilla de la opción elegida se desliza hasta la nueva.
+
 ## 3.6
 
 - Iconos más nítidos: si el icono de una web es pequeño (menos de 96 px), OneTab busca una vez si otra fuente (el servicio de Bonjourr o la propia web) lo tiene más grande y se queda con el mejor.
