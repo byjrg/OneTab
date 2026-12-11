@@ -104,15 +104,22 @@
         <img src={link.icon.value} alt="" draggable="false" onerror={() => (failed = true)} />
     </span>
 {:else if link?.icon.type === 'web' && !failed && current}
-    <span class="{shape} web" class:ready={ready || trusted || loadedUrls.has(current.src)} style:width="{size}px" style:height="{size}px" aria-hidden="true">
+    <span
+        class="{shape} web"
+        class:fill={db.settings.iconFill === 'fill'}
+        class:ready={ready || trusted || loadedUrls.has(current.src)}
+        style:width="{size}px"
+        style:height="{size}px"
+        aria-hidden="true"
+    >
         {#key current.src}
             <img
                 src={current.src}
                 alt=""
                 draggable="false"
                 referrerpolicy="no-referrer"
-                style:width="{Math.round(size * 0.62)}px"
-                style:height="{Math.round(size * 0.62)}px"
+                style:width={db.settings.iconFill === 'fill' ? '100%' : `${Math.round(size * 0.62)}px`}
+                style:height={db.settings.iconFill === 'fill' ? '100%' : `${Math.round(size * 0.62)}px`}
                 onload={onLoad}
                 onerror={(e) => next((e.currentTarget as HTMLImageElement).getAttribute('src') ?? '')}
             />
@@ -147,6 +154,10 @@
     .web {
         background: #fff;
     }
+    /* «Rellenar»: el favicon ocupa todo el icono; la forma se mantiene porque la recorta el contenedor. */
+    .web.fill img {
+        object-fit: cover;
+    }
     .web img {
         object-fit: contain;
         visibility: hidden;
@@ -164,8 +175,8 @@
         color: var(--accent-text);
     }
     .folder {
-        background: color-mix(in srgb, var(--accent) 16%, var(--card));
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+        /* Sin borde: con la forma One UI se recortaba de forma desigual. El tinte ya la separa del fondo. */
+        background: color-mix(in srgb, var(--accent) 20%, var(--card));
         display: grid;
         grid-template-columns: repeat(2, auto);
         gap: var(--gap);

@@ -96,6 +96,13 @@
                     {/each}
                 </div>
             </div>
+            <div class="col8">
+                <span class="label">Iconos de las webs</span>
+                <div class="seg" role="group" aria-label="Iconos de las webs">
+                    <button type="button" aria-pressed={s.iconFill === 'center'} onclick={() => (s.iconFill = 'center')}>Centrados</button>
+                    <button type="button" aria-pressed={s.iconFill === 'fill'} onclick={() => (s.iconFill = 'fill')}>Rellenar</button>
+                </div>
+            </div>
             <button type="button" class="row link" onclick={() => (ui.screen = 'fonts')}>
                 <span class="label">Fuente</span>
                 <span class="value">{fontLabel(s.font.id, s.font.custom)} ›</span>
@@ -163,7 +170,7 @@
     </section>
 
     <p class="foot">
-        OneTab 3.4 · inspirado en <a href="https://github.com/victrme/Bonjourr" target="_blank" rel="noreferrer">Bonjourr</a>
+        OneTab 3.5 · inspirado en <a href="https://github.com/victrme/Bonjourr" target="_blank" rel="noreferrer">Bonjourr</a>
     </p>
 </main>
 

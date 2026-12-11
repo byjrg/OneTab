@@ -17,6 +17,7 @@ export function defaultSettings(): Settings {
         theme: 'system',
         accent: '#2F6BEA',
         iconShape: 'oneui',
+        iconFill: 'center',
         font: { id: 'system', weight: 400 },
         perRow: 4,
         pages: false,

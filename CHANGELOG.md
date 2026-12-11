@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 3.5
+
+- Nueva opción «Iconos de las webs» en Apariencia: «Centrados» (como hasta ahora) o «Rellenar», que amplía el favicon hasta cubrir todo el botón manteniendo su forma (One UI, iOS o Pixel).
+- Carpetas sin borde: con la forma One UI el borde se recortaba de forma desigual. El fondo teñido es algo más intenso para que se siga distinguiendo.
+
 ## 3.4
 
 - La pestaña muestra el logo de OneTab como icono, en varios tamaños (SVG y PNG de 16 a 192 px) para que Android elija el que necesita.

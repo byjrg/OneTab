@@ -50,6 +50,8 @@ export interface Settings {
     theme: Theme
     accent: string
     iconShape: IconShape
+    /** Favicon centrado sobre fondo blanco, o ampliado hasta cubrir todo el icono. */
+    iconFill: 'center' | 'fill'
     font: { id: string; weight: FontWeight; custom?: CustomFont }
     perRow: number
     pages: boolean
