@@ -206,3 +206,61 @@ export async function keepCopy(host: string, src: string) {
         fetching.delete(host)
     }
 }
+
+const plates = new Map<string, string | null>()
+
+/**
+ * Color de fondo para el relleno inteligente, sacado del color medio del propio icono:
+ * un tono pastel algo más intenso, para que los iconos claros no se fundan con el recuadro.
+ * Solo se puede leer un icono guardado dentro de la extensión; si no, devuelve null.
+ */
+export function plateFor(img: HTMLImageElement): string | null {
+    const src = img.getAttribute('src') ?? ''
+    if (plates.has(src)) return plates.get(src) ?? null
+    let plate: string | null = null
+    try {
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = 16
+        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+        if (ctx) {
+            ctx.drawImage(img, 0, 0, 16, 16)
+            const data = ctx.getImageData(0, 0, 16, 16).data
+            let r = 0
+            let g = 0
+            let b = 0
+            let weight = 0
+            for (let i = 0; i < data.length; i += 4) {
+                const a = (data[i + 3] ?? 0) / 255
+                if (a < 0.2) continue
+                // Los píxeles casi blancos cuentan poco: el color del icono está en el resto.
+                const light = Math.min(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0) > 235 ? 0.15 : 1
+                r += (data[i] ?? 0) * a * light
+                g += (data[i + 1] ?? 0) * a * light
+                b += (data[i + 2] ?? 0) * a * light
+                weight += a * light
+            }
+            if (weight > 0) {
+                const [h, s] = toHsl(r / weight, g / weight, b / weight)
+                plate = s < 0.12 ? 'hsl(220 14% 86%)' : `hsl(${Math.round(h)} ${Math.round(Math.min(75, Math.max(40, s * 100)))}% 84%)`
+            }
+        }
+    } catch {
+        plate = null // el icono viene de otra web y no deja leer sus colores
+    }
+    plates.set(src, plate)
+    return plate
+}
+
+function toHsl(r: number, g: number, b: number): [number, number, number] {
+    r /= 255
+    g /= 255
+    b /= 255
+    const max = Math.max(r, g, b)
+    const min = Math.min(r, g, b)
+    const l = (max + min) / 2
+    if (max === min) return [0, 0, l]
+    const d = max - min
+    const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+    const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+    return [h * 60, s, l]
+}

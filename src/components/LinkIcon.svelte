@@ -6,7 +6,7 @@
 <script lang="ts">
     import { untrack } from 'svelte'
     import { childrenOf, colorFor, domainOf, initials } from '../lib/data'
-    import { faviconSources, findBigger, keepCopy, knownSource, rememberSource, SHARP_SIZE, storedIcon } from '../lib/favicons.svelte'
+    import { faviconSources, findBigger, keepCopy, knownSource, plateFor, rememberSource, SHARP_SIZE, storedIcon } from '../lib/favicons.svelte'
     import { db } from '../lib/store.svelte'
     import type { Item, LinkItem } from '../lib/types'
     import LinkIcon from './LinkIcon.svelte'
@@ -24,6 +24,8 @@
     let natural = $state(0)
     /** Versión más grande encontrada después de mostrar el icono. */
     let bigger = $state<string | null>(null)
+    /** Fondo del relleno inteligente, sacado de los colores del icono (si se pueden leer). */
+    let plate = $state<string | null>(null)
     let lastUrl = first.type === 'link' ? first.url : ''
 
     const shape = $derived(`shape shape-${db.settings.iconShape}`)
@@ -87,6 +89,7 @@
         const src = img.getAttribute('src') ?? ''
         if (bigger && src === bigger) {
             natural = img.naturalWidth
+            plate = plateFor(img)
             return
         }
         if (!current || src !== current.src) return
@@ -95,6 +98,7 @@
         loadedUrls.add(current.src)
         ready = true
         natural = img.naturalWidth
+        if (natural < SHARP_SIZE) plate = plateFor(img)
         // Icono pequeño: se busca (una sola vez por web) si otra fuente lo tiene más grande.
         if (natural < SHARP_SIZE && link) {
             findBigger(host, link.url, natural).then((src) => {
@@ -130,9 +134,11 @@
         class="{shape} web"
         class:fill={fill && !smart}
         class:smart
+        class:plated={smart && !!plate}
         class:ready={ready || trusted || loadedUrls.has(current.src)}
         style:width="{size}px"
         style:height="{size}px"
+        style:--plate={plate}
         style:--blur="{Math.max(5, Math.round(size * 0.2))}px"
         aria-hidden="true"
     >
@@ -187,8 +193,11 @@
         object-fit: cover;
     }
     /* Relleno inteligente: fondo con los colores del propio icono, difuminados. */
+    /* Base algo más oscura que el recuadro (o del tono del icono, si se ha podido medir):
+       así los iconos claros no se funden con el fondo. */
     .web.smart {
         position: relative;
+        background: var(--plate, var(--tonal));
     }
     .web.smart .glow {
         position: absolute;
@@ -199,6 +208,9 @@
         filter: blur(var(--blur)) saturate(1.15);
         transform: scale(1.8);
         opacity: 0.42;
+    }
+    .web.smart.plated .glow {
+        opacity: 0.25;
     }
     .web.smart img:not(.glow) {
         position: relative;

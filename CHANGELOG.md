@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 3.8
+
+- Relleno inteligente: la base de los iconos pequeños es ahora un tono pastel sacado del color medio del propio icono, algo más intenso que el fondo, para que los iconos claros (como el de Educastur) no se fundan con el recuadro. Si no se pueden leer los colores del icono, se usa una base algo más oscura que el recuadro en lugar de blanca.
+
 ## 3.7
 
 - Los selectores de opciones (Sistema / Claro / Oscuro, Centrados / Rellenar, grosor de la fuente, tipo de icono) tienen animación: la pastilla de la opción elegida se desliza hasta la nueva.
