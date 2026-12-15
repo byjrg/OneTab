@@ -1,5 +1,5 @@
 import time
-# Prueba de las funciones de la 4.0: añadir esta web, pegar enlace, emoji, versiones y aviso de copia.
+# Prueba de las funciones de la 4.x: añadir esta web, pegar enlace, emoji y aviso de copia.
 # python3 tests/v4.py, tras npm run build.
 import pathlib
 exec((pathlib.Path(__file__).resolve().parent / 'e2e.py').read_text().split("with sync_playwright() as p:")[0])
@@ -26,8 +26,12 @@ with sync_playwright() as p:
     page.goto(f'chrome-extension://{ext}/newtab.html'); page.wait_for_timeout(400)
     page.evaluate('(d) => chrome.storage.local.set(d)', {'onetab': seed(groups=True)}); page.reload(); page.wait_for_timeout(900)
     v = store(page, 'onetabVersions')
-    page.wait_for_timeout(300); v = store(page, 'onetabVersions')
-    print('primera versión al empezar:', len(v or []) == 1)
+    page.wait_for_timeout(300)
+    print('sin versiones guardadas:', store(page, 'onetabVersions') is None)
+    # Si venías de la 4.0, las versiones guardadas se borran
+    page.evaluate("() => chrome.storage.local.set({ onetabVersions: [{ at: 1, data: {} }], onetabBackup: { changes: 2, lastVersionAt: 1 } })")
+    page.reload(); page.wait_for_timeout(900)
+    print('versiones de la 4.0 borradas:', store(page, 'onetabVersions') is None, store(page, 'onetabBackup'))
 
     # Menú de la extensión mientras se ve una web
     pop = ctx.new_page(); pop.set_viewport_size({'width': 380, 'height': 760}); pop.on('pageerror', lambda e: errors.append(str(e)))
@@ -65,40 +69,8 @@ with sync_playwright() as p:
     print('icono emoji guardado:', shop[0]['icon'] if shop else None)
     print('se ve el emoji:', page.locator('.emoji', has_text='🛒').count() >= 1)
 
-    # Borrar varias cosas y forzar una versión antigua para ver la lista
-    page.evaluate("""async () => {
-        const r = await chrome.storage.local.get(['onetabVersions', 'onetabBackup']); const list = r.onetabVersions
-        list[0].at = Date.now() - 26 * 3600 * 1000
-        await chrome.storage.local.set({ onetabVersions: list, onetabBackup: { ...r.onetabBackup, lastVersionAt: list[0].at } })
-    }""")
-    page.evaluate("""async () => {
-        const r = await chrome.storage.local.get('onetab'); const d = r.onetab
-        d.items = d.items.filter(i => !['Marca', 'As', 'GitHub'].includes(i.title)); d.writer = 'test'
-        await chrome.storage.local.set({ onetab: d })
-    }"""); page.wait_for_timeout(500)
-    # un cambio desde la pestaña (pasan > 10 min desde la versión «de ayer»): se guarda la versión anterior
-    page.goto(f'chrome-extension://{ext}/newtab.html#add'); page.wait_for_timeout(600)
-    page.locator('#edit-url').fill('ejemplo-uno.com'); page.get_by_role('button', name='Guardar').click(); page.wait_for_timeout(700)
-    print('versiones guardadas:', len(store(page, 'onetabVersions')))
-
-    pop.reload(); pop.wait_for_timeout(800)
-    pop.bring_to_front(); pop.get_by_role('button', name='Versiones anteriores').click(); pop.wait_for_timeout(900)
-    pop.screenshot(path=str(OUT / 'v4-versions.png'))
-    items = pop.locator('li .when').all_inner_texts(); print('lista:', items)
-    print('diferencias:', pop.locator('li .diff').all_inner_texts())
-    last = pop.locator('li').last
-    last.get_by_role('button', name='Restaurar').click(); pop.wait_for_timeout(200)
-    print('pide confirmar:', last.get_by_role('button', name='¿Seguro?').count() == 1)
-    last.get_by_role('button', name='¿Seguro?').click(); pop.wait_for_timeout(900)
-    pop.screenshot(path=str(OUT / 'v4-restored.png'))
-    d = store(pop, 'onetab')
-    print('restaurada (vuelve Marca, sin recetas):', any(i['title'] == 'Marca' for i in d['items']), not any('recetas' in i.get('url', '') for i in d['items']))
-    print('lo de antes queda como versión:', len(store(pop, 'onetabVersions')))
-    page.bring_to_front(); page.goto(f'chrome-extension://{ext}/newtab.html'); page.wait_for_timeout(700)
-    print('la pestaña muestra Marca otra vez:', page.get_by_role('link', name='Marca').count() == 1)
-
     # Exportar quita el aviso
-    pop.bring_to_front(); pop.get_by_role('button', name='Volver').click(); pop.wait_for_timeout(500)
+    pop.bring_to_front(); pop.reload(); pop.wait_for_timeout(800)
     with pop.expect_download() as dl: pop.get_by_role('button', name='Exportar').click()
     pop.wait_for_timeout(500)
     print('aviso tras exportar:', pop.locator('.remind').count(), '| exportado:', store(pop, 'onetabBackup'))
@@ -108,6 +80,5 @@ with sync_playwright() as p:
     # Tema oscuro del menú
     pop.evaluate("() => chrome.storage.local.get('onetab').then(r => { r.onetab.settings.theme = 'dark'; r.onetab.writer = 'x'; return chrome.storage.local.set({ onetab: r.onetab }) })")
     pop.reload(); pop.wait_for_timeout(900); pop.screenshot(path=str(OUT / 'v4-popup-dark.png'))
-    pop.get_by_role('button', name='Versiones anteriores').click(); pop.wait_for_timeout(900); pop.screenshot(path=str(OUT / 'v4-versions-dark.png'))
     print('errors', errors)
     ctx.close()

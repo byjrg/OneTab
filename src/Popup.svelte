@@ -2,7 +2,6 @@
     import { onMount } from 'svelte'
     import Fonts from './components/Fonts.svelte'
     import Settings from './components/Settings.svelte'
-    import Versions from './components/Versions.svelte'
     import { useAppearance } from './lib/appearance.svelte'
     import { autosave, load, ui } from './lib/store.svelte'
 
@@ -21,8 +20,6 @@
         <div class="screen-in" style="height: 100%">
             {#if ui.screen === 'fonts'}
                 <Fonts />
-            {:else if ui.screen === 'versions'}
-                <Versions />
             {:else}
                 <Settings />
             {/if}

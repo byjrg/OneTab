@@ -4,29 +4,20 @@ import { fromLegacy } from './importer'
 import type { Data, Item } from './types'
 
 const KEY = 'onetab'
-/** Versiones anteriores de los enlaces (copia automática). */
-const VERSIONS_KEY = 'onetabVersions'
+/** Versiones anteriores que guardaba la 4.0: se borran al cargar. */
+const OLD_VERSIONS_KEY = 'onetabVersions'
 /** Cuándo se exportó la última copia a un archivo y cuántos cambios ha habido desde entonces. */
 const BACKUP_KEY = 'onetabBackup'
-const MAX_VERSIONS = 3
-/** Como mucho una versión cada 10 minutos: así una tarde ordenando no llena la lista. */
-const VERSION_EVERY = 10 * 60 * 1000
 
-export interface Version {
-    at: number
-    data: Pick<Data, 'groups' | 'items' | 'settings'>
-}
 export interface BackupInfo {
     exportedAt?: number
-    /** Cuándo se guardó la última versión: evita leer la lista de versiones en cada cambio. */
-    lastVersionAt?: number
     changes: number
 }
 
 export const db: Data = $state(emptyData())
 
-/** 'home' y 'arrange' son de la pestaña; 'settings', 'fonts' y 'versions', del menú de la extensión. */
-export type Screen = 'home' | 'arrange' | 'settings' | 'fonts' | 'versions'
+/** 'home' y 'arrange' son de la pestaña; 'settings' y 'fonts', del menú de la extensión. */
+export type Screen = 'home' | 'arrange' | 'settings' | 'fonts'
 
 export const ui = $state({
     ready: false,
@@ -87,11 +78,14 @@ async function migrateFromV1(): Promise<Partial<Data> | null> {
 
 export async function load(): Promise<void> {
     await loadFavicons()
-    // Una sola lectura: los enlaces y el pequeño registro de copias (las versiones no se leen al cargar).
+    // Una sola lectura: los enlaces y el pequeño registro de copias.
     const got = await browser.storage.local.get([KEY, BACKUP_KEY])
     const stored = got[KEY] as (Partial<Data> & { writer?: string }) | undefined
-    const info = got[BACKUP_KEY] as BackupInfo | undefined
-    if (info) Object.assign(backup, info)
+    const info = got[BACKUP_KEY] as (BackupInfo & { lastVersionAt?: number }) | undefined
+    if (info) {
+        backup.exportedAt = info.exportedAt
+        backup.changes = info.changes ?? 0
+    }
     if (stored?.version === 2) {
         apply(stored)
         lastJson = JSON.stringify(db)
@@ -104,9 +98,11 @@ export async function load(): Promise<void> {
         }
     }
     ui.ready = true
-    // Ya con los enlaces en pantalla: la primera vez con la copia automática se guarda lo que había
-    // como primera versión. Las versiones solo se leen aquí (una vez) y al cambiar algo, nunca al cargar.
-    if (saved?.items.length && !backup.lastVersionAt) void keepVersion(saved, true)
+    // La 4.0 guardaba versiones anteriores; si quedan, se borran (ya con los enlaces en pantalla).
+    if (info?.lastVersionAt !== undefined) {
+        void browser.storage.local.remove(OLD_VERSIONS_KEY)
+        void browser.storage.local.set({ [BACKUP_KEY]: $state.snapshot(backup) })
+    }
 
     // Otras pestañas abiertas se actualizan solas cuando cambias algo.
     browser.storage.onChanged.addListener((changes, area) => {
@@ -120,54 +116,14 @@ export async function load(): Promise<void> {
     })
     browser.storage.onChanged.addListener((changes, area) => {
         const info = changes[BACKUP_KEY]?.newValue as BackupInfo | undefined
-        if (area === 'local' && info) Object.assign(backup, { exportedAt: undefined, ...info })
+        if (area === 'local' && info) {
+            backup.exportedAt = info.exportedAt
+            backup.changes = info.changes ?? 0
+        }
     })
 }
 
 const linksOf = (d: Pick<Data, 'groups' | 'items'>) => JSON.stringify([d.groups, d.items])
-
-async function readVersions(): Promise<Version[]> {
-    const list = (await browser.storage.local.get(VERSIONS_KEY))[VERSIONS_KEY]
-    return Array.isArray(list) ? (list as Version[]) : []
-}
-
-/** Lista de versiones anteriores, de la más reciente a la más antigua. */
-export async function listVersions(): Promise<Version[]> {
-    return (await readVersions()).slice().reverse()
-}
-
-/**
- * Guarda `data` como versión anterior. Sin `force`, solo si los enlaces o los grupos son
- * distintos de la última versión y han pasado 10 minutos desde ella.
- */
-async function keepVersion(data: Data, force = false) {
-    if (!force && backup.lastVersionAt && Date.now() - backup.lastVersionAt < VERSION_EVERY) return
-    const list = await readVersions()
-    const last = list.at(-1)
-    if (last && linksOf(last.data) === linksOf(data)) return
-    if (!force && last && Date.now() - last.at < VERSION_EVERY) return
-    const settings = structuredClone(data.settings)
-    // Las fuentes descargadas ocupan mucho y no hacen falta para recuperar los enlaces.
-    delete settings.font.custom
-    list.push({ at: Date.now(), data: { groups: structuredClone(data.groups), items: structuredClone(data.items), settings } })
-    backup.lastVersionAt = Date.now()
-    await browser.storage.local.set({ [VERSIONS_KEY]: list.slice(-MAX_VERSIONS), [BACKUP_KEY]: $state.snapshot(backup) })
-}
-
-/** Vuelve a una versión anterior. Lo que había antes queda guardado como otra versión. */
-export async function restoreVersion(version: Version) {
-    const current = $state.snapshot(db) as Data
-    await keepVersion(current, true)
-    const custom = current.settings.font.custom
-    const settings = { ...version.data.settings, font: { ...version.data.settings.font } }
-    if (custom && settings.font.id === current.settings.font.id) settings.font.custom = custom
-    apply({ welcomed: true, groups: version.data.groups, items: version.data.items, settings })
-}
-
-/** Antes de importar un archivo se guarda lo que había. */
-export async function keepBeforeImport() {
-    await keepVersion($state.snapshot(db) as Data, true)
-}
 
 /** Apunta que se ha exportado una copia a un archivo. */
 export function markExported() {
@@ -192,7 +148,6 @@ async function saveNow() {
     saved = snapshot
     await browser.storage.local.set({ [KEY]: snapshot })
     if (before && linksOf(before) !== linksOf(snapshot)) {
-        if (before.items.length) await keepVersion(before)
         backup.changes++
         await browser.storage.local.set({ [BACKUP_KEY]: $state.snapshot(backup) })
     }

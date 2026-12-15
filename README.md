@@ -1,4 +1,4 @@
-# OneTab 4.0
+# OneTab 4.1
 
 <img src="src/assets/onetab.svg" width="96" alt="Logotipo de OneTab">
 
@@ -39,7 +39,6 @@ Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpet
   - un emoji, con fondo suave o de color;
   - una imagen tuya, por ejemplo de la galería.
 - **Fuentes:** la del sistema, nueve incluidas que funcionan sin conexión, y cualquier otra de Google Fonts, que se descarga una sola vez.
-- **Copia automática:** OneTab guarda tus enlaces antes de cada cambio (como mucho una vez cada 10 minutos) y conserva las 3 últimas versiones. En el menú, «Versiones anteriores» enseña qué tenía cada una y la restaura con dos toques. También se guarda una versión antes de importar un archivo.
 - **Copia en archivo:** exporta e importa un archivo JSON. El menú solo te lo recuerda cuando hace falta: si nunca has exportado o si has hecho bastantes cambios desde la última copia.
 - **Animaciones** suaves al abrir, al cambiar de pantalla y en cada acción. Se desactivan si el sistema pide reducir el movimiento.
 

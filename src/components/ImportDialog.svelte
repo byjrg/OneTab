@@ -1,7 +1,7 @@
 <script lang="ts">
     import { defaultSettings, renumber, topLevel } from '../lib/data'
     import { parseSettingsFile, type ImportResult } from '../lib/importer'
-    import { db, keepBeforeImport, ui } from '../lib/store.svelte'
+    import { db, ui } from '../lib/store.svelte'
     import Icon from './Icon.svelte'
 
     let result: ImportResult | null = null
@@ -23,9 +23,8 @@
         if (font) db.settings.font = { ...db.settings.font, ...font }
     }
 
-    async function add() {
+    function add() {
         if (!result) return
-        await keepBeforeImport()
         // Los grupos con el mismo nombre se juntan.
         const map = new Map<string, string>()
         for (const g of result.groups) {
@@ -47,9 +46,8 @@
         close()
     }
 
-    async function replace() {
+    function replace() {
         if (!result) return
-        await keepBeforeImport()
         db.groups = result.groups
         db.items = result.items
         db.settings = { ...defaultSettings(), ...db.settings }

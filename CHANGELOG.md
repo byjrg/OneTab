@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 4.1
+
+- Se quita la copia automática y la pantalla «Versiones anteriores». Las versiones que hubiera guardado la 4.0 se borran. Se mantiene el aviso para exportar una copia.
+
 ## 4.0
 
 - **Añadir esta web:** al tocar el botón de la extensión mientras ves una web, el menú muestra arriba una tarjeta para añadirla con un toque, con el nombre y el icono ya puestos. Puedes cambiar el nombre y elegir el grupo. Si ya la tienes, lo indica.

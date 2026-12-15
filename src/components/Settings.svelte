@@ -175,18 +175,10 @@
                 <button type="button" class="btn btn-tonal" onclick={() => openOneTab('import')}>Importar</button>
             </div>
         </div>
-        <button type="button" class="card list nav versions" onclick={() => (ui.screen = 'versions')}>
-            <Icon name="history" size={22} />
-            <span class="two">
-                <span class="label">Versiones anteriores</span>
-                <span class="hint">Recupera tus enlaces si borras algo por error</span>
-            </span>
-            <Icon name="chevron" size={20} stroke={2} />
-        </button>
     </section>
 
     <p class="foot">
-        OneTab 4.0
+        OneTab 4.1
     </p>
 </main>
 
@@ -436,17 +428,6 @@
         margin-top: 6px;
         border-radius: 4px;
         background: var(--accent);
-    }
-    .versions {
-        margin-top: 10px;
-        gap: 14px;
-    }
-    .versions .two {
-        flex: 1;
-    }
-    .versions > :global(svg:first-child) {
-        color: var(--accent-text);
-        flex: none;
     }
     .foot {
         margin: 2px 0 0;
