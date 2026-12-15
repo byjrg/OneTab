@@ -1,4 +1,4 @@
-# OneTab 4.1
+# OneTab 4.2
 
 <img src="src/assets/onetab.svg" width="96" alt="Logotipo de OneTab">
 
@@ -39,7 +39,7 @@ Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpet
   - un emoji, con fondo suave o de color;
   - una imagen tuya, por ejemplo de la galería.
 - **Fuentes:** la del sistema, nueve incluidas que funcionan sin conexión, y cualquier otra de Google Fonts, que se descarga una sola vez.
-- **Copia en archivo:** exporta e importa un archivo JSON. El menú solo te lo recuerda cuando hace falta: si nunca has exportado o si has hecho bastantes cambios desde la última copia.
+- **Copia de seguridad:** exporta e importa un archivo JSON.
 - **Animaciones** suaves al abrir, al cambiar de pantalla y en cada acción. Se desactivan si el sistema pide reducir el movimiento.
 
 ## Privacidad

@@ -2,7 +2,7 @@
     import { ACCENTS } from '../lib/data'
     import { fontLabel } from '../lib/fonts'
     import { exportData } from '../lib/importer'
-    import { backupReminder, db, markExported, ui } from '../lib/store.svelte'
+    import { db, ui } from '../lib/store.svelte'
     import { openOneTab } from '../lib/open'
     import type { IconShape, Theme } from '../lib/types'
     import logo from '../assets/onetab.svg?raw'
@@ -11,7 +11,6 @@
     import Switch from './Switch.svelte'
 
     const s = $derived(db.settings)
-    const reminder = $derived(backupReminder())
     let exported = $state(false)
 
     const SQ36 =
@@ -37,7 +36,6 @@
         a.click()
         setTimeout(() => URL.revokeObjectURL(url), 5000)
         exported = true
-        markExported()
         setTimeout(() => (exported = false), 2500)
     }
 
@@ -166,10 +164,7 @@
 
     <section>
         <h2>Copia de seguridad</h2>
-        <div class="card pad col">
-            {#if reminder}
-                <p class="remind"><span class="bullet" aria-hidden="true"></span>{reminder} Exporta una por si borras los datos del navegador.</p>
-            {/if}
+        <div class="card pad">
             <div class="two-btn">
                 <button type="button" class="btn btn-tonal" onclick={exportFile}>{exported ? 'Exportado ✓' : 'Exportar'}</button>
                 <button type="button" class="btn btn-tonal" onclick={() => openOneTab('import')}>Importar</button>
@@ -178,7 +173,7 @@
     </section>
 
     <p class="foot">
-        OneTab 4.1
+        OneTab 4.2
     </p>
 </main>
 
@@ -412,22 +407,6 @@
     }
     .two-btn .btn {
         flex: 1;
-    }
-    .remind {
-        margin: 0;
-        display: flex;
-        gap: 10px;
-        font-size: 14px;
-        line-height: 1.4;
-        color: var(--text);
-    }
-    .bullet {
-        flex: none;
-        width: 8px;
-        height: 8px;
-        margin-top: 6px;
-        border-radius: 4px;
-        background: var(--accent);
     }
     .foot {
         margin: 2px 0 0;

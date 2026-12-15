@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 4.2
+
+- Se quita el aviso para exportar una copia. El registro que usaba se borra.
+
 ## 4.1
 
 - Se quita la copia automática y la pantalla «Versiones anteriores». Las versiones que hubiera guardado la 4.0 se borran. Se mantiene el aviso para exportar una copia.

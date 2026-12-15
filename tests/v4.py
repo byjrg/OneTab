@@ -1,5 +1,5 @@
 import time
-# Prueba de las funciones de la 4.x: añadir esta web, pegar enlace, emoji y aviso de copia.
+# Prueba de las funciones de la 4.x: añadir esta web, pegar enlace, emoji y exportar.
 # python3 tests/v4.py, tras npm run build.
 import pathlib
 exec((pathlib.Path(__file__).resolve().parent / 'e2e.py').read_text().split("with sync_playwright() as p:")[0])
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     # Si venías de la 4.0, las versiones guardadas se borran
     page.evaluate("() => chrome.storage.local.set({ onetabVersions: [{ at: 1, data: {} }], onetabBackup: { changes: 2, lastVersionAt: 1 } })")
     page.reload(); page.wait_for_timeout(900)
-    print('versiones de la 4.0 borradas:', store(page, 'onetabVersions') is None, store(page, 'onetabBackup'))
+    print('versiones y registro de la 4.0 borrados:', store(page, 'onetabVersions') is None and store(page, 'onetabBackup') is None)
 
     # Menú de la extensión mientras se ve una web
     pop = ctx.new_page(); pop.set_viewport_size({'width': 380, 'height': 760}); pop.on('pageerror', lambda e: errors.append(str(e)))
@@ -39,7 +39,6 @@ with sync_playwright() as p:
     pop.goto(f'chrome-extension://{ext}/popup.html'); pop.bring_to_front(); pop.wait_for_timeout(900)
     print('tarjeta añadir esta web:', pop.get_by_role('button', name='Añadir esta web').count() == 1)
     print('nombre limpio:', pop.get_by_label('Nombre del enlace').input_value())
-    print('aviso de copia (nunca exportado):', pop.locator('.remind').count() == 1)
     pop.screenshot(path=str(OUT / 'v4-popup.png'))
     pop.get_by_label('Grupo', exact=True).select_option(label='Clase')
     pop.get_by_role('button', name='Añadir esta web').click(); pop.wait_for_timeout(600)
@@ -69,11 +68,10 @@ with sync_playwright() as p:
     print('icono emoji guardado:', shop[0]['icon'] if shop else None)
     print('se ve el emoji:', page.locator('.emoji', has_text='🛒').count() >= 1)
 
-    # Exportar quita el aviso
+    # Exportar
     pop.bring_to_front(); pop.reload(); pop.wait_for_timeout(800)
     with pop.expect_download() as dl: pop.get_by_role('button', name='Exportar').click()
     pop.wait_for_timeout(500)
-    print('aviso tras exportar:', pop.locator('.remind').count(), '| exportado:', store(pop, 'onetabBackup'))
     exported = open(dl.value.path()).read()
     print('exporta sin formato antiguo:', 'linkgroups' not in exported and '"onetab": 2' in exported)
 
