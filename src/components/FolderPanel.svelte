@@ -25,7 +25,7 @@
         <h2 id="folder-title" class="panel-title">{folder.title}</h2>
         <div class="grid">
             {#each kids as item, i (item.id)}
-                <div class="cell" style:--d="{60 + i * 30}ms"><Tile {item} size={58} /></div>
+                <div class="cell" style:--d="{40 + i * 18}ms"><Tile {item} size={58} /></div>
             {/each}
         </div>
     </div>
@@ -40,7 +40,7 @@
         justify-content: center;
         width: 100%;
         min-width: 0;
-        animation: ot-tile-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation: ot-tile-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
         animation-delay: var(--d);
     }
     .panel-title {

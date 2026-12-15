@@ -24,7 +24,7 @@
     }
 
     // Retraso escalonado de la aparición de cada icono (solo la primera vez que se pinta la pantalla).
-    const delay = (i: number) => `${Math.min(i, 24) * 18}ms`
+    const delay = (i: number) => `${Math.min(i, 20) * 11}ms`
 </script>
 
 <!-- La pantalla solo muestra los enlaces: las opciones están en el botón de la extensión
@@ -87,7 +87,7 @@
         padding: 28px 8px;
         display: flex;
         flex-direction: column;
-        animation: ot-card-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation: ot-card-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
     .pager {
         flex: 1;
@@ -113,7 +113,7 @@
         justify-content: center;
         width: 100%;
         min-width: 0;
-        animation: ot-tile-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation: ot-tile-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
         animation-delay: var(--d, 0ms);
     }
     .page {
@@ -169,7 +169,7 @@
     .group {
         flex: none;
         padding: 14px 8px 18px;
-        animation: ot-card-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation: ot-card-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
         animation-delay: var(--d, 0ms);
     }
     .group h2 {

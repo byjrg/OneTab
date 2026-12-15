@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 3.9
+
+- Animación de entrada de los iconos más rápida: cada icono tarda menos en aparecer y hay menos espera entre uno y otro (también en las carpetas).
+
 ## 3.8
 
 - Relleno inteligente: la base de los iconos pequeños es ahora un tono pastel sacado del color medio del propio icono, algo más intenso que el fondo, para que los iconos claros (como el de Educastur) no se fundan con el recuadro. Si no se pueden leer los colores del icono, se usa una base algo más oscura que el recuadro en lugar de blanca.
