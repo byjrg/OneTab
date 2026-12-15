@@ -60,7 +60,7 @@ function persist() {
  * Fuentes por orden:
  * 1. Google, a 128 px: rápido y con caché de una semana. Si no conoce la web devuelve
  *    un globo de 16 px, que se descarta.
- * 2. El servicio de iconos de Bonjourr (el que usaba la 1.x): busca el mejor icono de la web.
+ * 2. El servicio de iconos de Bonjourr: busca el mejor icono de la web.
  * 3. Los iconos de la propia web (apple-touch-icon y favicon.ico).
  * Si ninguno funciona se muestra el icono de «sin icono» de OneTab.
  */

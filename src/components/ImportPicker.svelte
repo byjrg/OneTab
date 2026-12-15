@@ -24,7 +24,7 @@
 <div class="panel" role="dialog" aria-modal="true" aria-labelledby="ip-title">
     <span class="badge"><Icon name="import" size={24} /></span>
     <h2 id="ip-title" class="panel-title">Importar ajustes</h2>
-    <p>Elige un archivo de OneTab o de Bonjourr. Antes de aplicar nada verás lo que contiene.</p>
+    <p>Elige un archivo de copia de OneTab. Antes de aplicar nada verás lo que contiene.</p>
     <button type="button" class="btn btn-primary" onclick={() => fileInput?.click()}>Elegir archivo</button>
     <button type="button" class="btn btn-text" onclick={close}>Cancelar</button>
     <input bind:this={fileInput} type="file" accept="application/json,.json" hidden onchange={pick} />

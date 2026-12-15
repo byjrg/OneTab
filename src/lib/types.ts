@@ -1,10 +1,10 @@
-export type IconType = 'web' | 'letters' | 'image'
+export type IconType = 'web' | 'letters' | 'emoji' | 'image'
 
 export interface LinkIcon {
     type: IconType
-    /** Letras para 'letters', data URL para 'image'. */
+    /** Letras para 'letters', el emoji para 'emoji', data URL para 'image'. */
     value?: string
-    /** Color de fondo para 'letters'. */
+    /** Color de fondo para 'letters' y 'emoji' (en 'emoji', sin color se usa el fondo suave del tema). */
     color?: string
 }
 

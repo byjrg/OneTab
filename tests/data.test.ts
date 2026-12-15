@@ -43,7 +43,7 @@ describe('ordenar y carpetas', () => {
 })
 
 describe('importar', () => {
-    it('lee un archivo de Bonjourr con grupos y carpetas', () => {
+    it('lee un archivo de la 1.x con grupos y carpetas', () => {
         const file = {
             linkgroups: { on: true, selected: 'default', groups: ['default', 'Deportes'], pinned: [], synced: [] },
             linksrow: 5,

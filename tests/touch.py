@@ -22,7 +22,7 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Añadir enlace').tap(); page.wait_for_timeout(600); print('añadir, arriba del panel:', top())
     page.touchscreen.tap(195, 40); page.wait_for_timeout(400); print('tocar fuera cierra:', top() is None)
     fails=0
-    for name in ['Marca', 'Prensa', 'Educastur', 'AEMET', 'Forocoches']:
+    for name in ['Marca', 'Prensa', 'Aula', 'AEMET', 'Foro']:
         b = page.get_by_role('button', name=f'Editar {name}', exact=True).bounding_box()
         for dx,dy in [(0.5,0.35),(0.8,0.5),(0.15,0.15),(0.5,0.92)]:
             page.touchscreen.tap(b['x']+b['width']*dx, b['y']+b['height']*dy); page.wait_for_timeout(500)

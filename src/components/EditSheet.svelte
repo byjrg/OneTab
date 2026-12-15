@@ -4,7 +4,7 @@
     const closeFromScrim = (close: () => void) => {
         if (Date.now() - openedAt > 400) close()
     }
-    import { childrenOf, colorFor, domainOf, initials, LETTER_COLORS, normalizeUrl, removeItem, takeOut, titleFromUrl, topLevel, uid } from '../lib/data'
+    import { childrenOf, colorFor, domainOf, EMOJI_COLORS, firstGrapheme, initials, LETTER_COLORS, normalizeUrl, removeItem, takeOut, titleFromUrl, topLevel, uid } from '../lib/data'
     import { forgetSource } from '../lib/favicons.svelte'
     import { db, itemById, showRemovedToast, ui } from '../lib/store.svelte'
     import type { IconType, LinkItem } from '../lib/types'
@@ -22,7 +22,10 @@
     let group = $state(existing?.group ?? presetGroup ?? db.groups[0]?.id ?? '')
     let iconType = $state<IconType>(existing?.type === 'link' ? existing.icon.type : 'web')
     let letters = $state(existing?.type === 'link' && existing.icon.type === 'letters' ? (existing.icon.value ?? '') : '')
-    let color = $state(existing?.type === 'link' ? existing.icon.color : undefined)
+    let color = $state(existing?.type === 'link' && existing.icon.type === 'letters' ? existing.icon.color : undefined)
+    let emoji = $state(existing?.type === 'link' && existing.icon.type === 'emoji' ? (existing.icon.value ?? '') : '')
+    let emojiColor = $state(existing?.type === 'link' && existing.icon.type === 'emoji' ? existing.icon.color : undefined)
+    let emojiInput: HTMLInputElement | undefined = $state()
     let image = $state(existing?.type === 'link' && existing.icon.type === 'image' ? existing.icon.value : undefined)
     let error = $state('')
     let fileInput: HTMLInputElement | undefined = $state()
@@ -34,13 +37,37 @@
         type: 'link',
         title: shownTitle || 'Enlace',
         url: normalized ?? 'https://ejemplo.com',
-        icon: { type: iconType, value: iconType === 'letters' ? letters.trim() || undefined : iconType === 'image' ? image : undefined, color },
+        icon: iconValue(),
         group,
         order: 0,
     })
     const kids = $derived(isFolder && existing ? childrenOf(db.items, existing.id) : [])
     const heading = $derived(isFolder ? 'Editar carpeta' : isNew ? 'Añadir enlace' : 'Editar enlace')
     const subtitle = $derived(isFolder ? `${kids.length} enlaces` : normalized ? domainOf(normalized) : 'Escribe la dirección')
+
+    /** El icono tal y como está elegido en el panel. */
+    function iconValue(): LinkItem['icon'] {
+        if (iconType === 'letters') return { type: 'letters', value: letters.trim().slice(0, 3) || undefined, color }
+        if (iconType === 'emoji') return { type: 'emoji', value: firstGrapheme(emoji) || '🙂', color: emojiColor }
+        if (iconType === 'image') return { type: 'image', value: image }
+        return { type: 'web' }
+    }
+
+    /** Pega la dirección que hayas copiado. */
+    async function paste() {
+        try {
+            const text = (await navigator.clipboard.readText()).trim()
+            const found = text.match(/https?:\/\/\S+/)?.[0] ?? text.split(/\s+/)[0] ?? ''
+            if (!normalizeUrl(found)) {
+                error = 'Lo que has copiado no es una dirección web.'
+                return
+            }
+            url = found
+            error = ''
+        } catch {
+            error = 'No se ha podido leer lo copiado. Mantén pulsado el campo y elige Pegar.'
+        }
+    }
 
     function close() {
         ui.edit = null
@@ -88,11 +115,7 @@
         }
         // Al guardar se vuelve a buscar el icono de la web, por si ha cambiado.
         if (iconType === 'web') forgetSource(domainOf(normalized))
-        const icon = {
-            type: iconType,
-            value: iconType === 'letters' ? letters.trim().slice(0, 3) || undefined : iconType === 'image' ? image : undefined,
-            color: iconType === 'letters' ? color : undefined,
-        }
+        const icon = iconValue()
         if (existing && existing.type === 'link') {
             existing.title = shownTitle
             existing.url = normalized
@@ -141,19 +164,25 @@
     </label>
 
     {#if !isFolder}
-        <label class="field">
-            Dirección
-            <input
-                class="input"
-                bind:value={url}
-                oninput={() => (error = '')}
-                placeholder="marca.com"
-                inputmode="url"
-                autocapitalize="off"
-                autocomplete="off"
-                spellcheck="false"
-            />
-        </label>
+        <div class="field">
+            <label for="edit-url">Dirección</label>
+            <div class="url-row">
+                <input
+                    id="edit-url"
+                    class="input"
+                    bind:value={url}
+                    oninput={() => (error = '')}
+                    placeholder="marca.com"
+                    inputmode="url"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    spellcheck="false"
+                />
+                {#if !url.trim()}
+                    <button type="button" class="btn btn-tonal paste" onclick={paste}><Icon name="paste" size={20} />Pegar</button>
+                {/if}
+            </div>
+        </div>
     {/if}
 
     {#if db.settings.groups && db.groups.length > 1 && !(existing?.type === 'link' && existing.parent)}
@@ -176,6 +205,14 @@
                 <button type="button" aria-pressed={iconType === 'letters'} onclick={() => (iconType = 'letters')}>Letras</button>
                 <button
                     type="button"
+                    aria-pressed={iconType === 'emoji'}
+                    onclick={() => {
+                        iconType = 'emoji'
+                        setTimeout(() => emojiInput?.focus(), 50)
+                    }}>Emoji</button
+                >
+                <button
+                    type="button"
                     aria-pressed={iconType === 'image'}
                     onclick={() => {
                         iconType = 'image'
@@ -195,6 +232,24 @@
                                 aria-label="Color {c}"
                                 aria-pressed={(color ?? colorFor(normalized ? domainOf(normalized) : '')) === c}
                                 onclick={() => (color = c)}
+                            ></button>
+                        {/each}
+                    </div>
+                </div>
+            {:else if iconType === 'emoji'}
+                <div class="letters">
+                    <input
+                        bind:this={emojiInput}
+                        class="input short emoji-in"
+                        value={emoji}
+                        oninput={(e) => (emoji = firstGrapheme((e.currentTarget as HTMLInputElement).value.slice(-8)))}
+                        placeholder="🙂"
+                        aria-label="Emoji del icono"
+                    />
+                    <div class="colors" role="group" aria-label="Fondo del emoji">
+                        <button type="button" class="dot tonal" aria-label="Fondo suave" aria-pressed={!emojiColor} onclick={() => (emojiColor = undefined)}></button>
+                        {#each EMOJI_COLORS as c (c)}
+                            <button type="button" class="dot" style:background={c} aria-label="Fondo {c}" aria-pressed={emojiColor === c} onclick={() => (emojiColor = c)}
                             ></button>
                         {/each}
                     </div>
@@ -286,6 +341,28 @@
         align-items: center;
         gap: 12px;
         margin-top: 4px;
+    }
+    .url-row {
+        display: flex;
+        gap: 8px;
+    }
+    .url-row .input {
+        flex: 1;
+        min-width: 0;
+        margin-top: 0;
+    }
+    .paste {
+        flex: none;
+        gap: 6px;
+        padding: 0 14px;
+    }
+    .emoji-in {
+        font-size: 26px;
+        padding: 0;
+    }
+    .dot.tonal {
+        background: var(--tonal);
+        box-shadow: inset 0 0 0 1.5px var(--divider);
     }
     .short {
         width: 84px;

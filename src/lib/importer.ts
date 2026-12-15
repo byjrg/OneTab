@@ -12,7 +12,7 @@ type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
-/** Lee un archivo de ajustes de OneTab 2 o de Bonjourr (y de OneTab 1.x, que usa el formato de Bonjourr). */
+/** Lee un archivo de copia de OneTab (el actual o el de la 1.x). */
 export function parseSettingsFile(text: string): ImportResult {
     let json: unknown
     try {
@@ -24,9 +24,9 @@ export function parseSettingsFile(text: string): ImportResult {
 
     if (json.onetab === 2 && isObj(json.data)) return fromOneTab(json.data)
     if (Object.keys(json).some((k) => k.startsWith('links') && isObj(json[k]) && '_id' in (json[k] as Obj))) {
-        return fromBonjourr(json)
+        return fromLegacy(json)
     }
-    throw new Error('No se han encontrado enlaces ni ajustes de OneTab o Bonjourr.')
+    throw new Error('No se han encontrado enlaces ni ajustes de OneTab.')
 }
 
 function count(groups: Group[], items: Item[], settings?: Partial<Settings>): ImportResult {
@@ -57,7 +57,7 @@ function fromOneTab(data: Obj): ImportResult {
     return count(groups, items, settings)
 }
 
-interface BonjourrLink {
+interface LegacyLink {
     _id: string
     parent?: string | number
     folder?: boolean
@@ -67,10 +67,10 @@ interface BonjourrLink {
     icon?: { type?: string; value?: string }
 }
 
-export function fromBonjourr(sync: Obj): ImportResult {
+export function fromLegacy(sync: Obj): ImportResult {
     const raw = Object.entries(sync)
         .filter(([k, v]) => k.startsWith('links') && isObj(v) && typeof (v as Obj)._id === 'string')
-        .map(([, v]) => v as unknown as BonjourrLink)
+        .map(([, v]) => v as unknown as LegacyLink)
 
     const lg = isObj(sync.linkgroups) ? sync.linkgroups : undefined
     const names = Array.isArray(lg?.groups) ? (lg.groups as unknown[]).map(str).filter(Boolean) : []
@@ -83,7 +83,7 @@ export function fromBonjourr(sync: Obj): ImportResult {
     const folderIds = new Set(raw.filter((l) => l.folder).map((l) => l._id))
     const idMap = new Map(raw.map((l) => [l._id, uid(l.folder ? 'f' : 'i')]))
 
-    const groupOf = (l: BonjourrLink): Group => {
+    const groupOf = (l: LegacyLink): Group => {
         const parent = String(l.parent ?? 'default')
         if (folderIds.has(parent)) {
             const folder = raw.find((r) => r._id === parent)
@@ -131,33 +131,9 @@ export function fromBonjourr(sync: Obj): ImportResult {
     return count(groups, items, settings)
 }
 
-/** Exporta en formato OneTab 2, con los enlaces también en formato Bonjourr para que Bonjourr pueda leerlos. */
+/** Exporta los enlaces y los ajustes en el formato de OneTab. */
 export function exportData(data: Data): string {
-    const out: Obj = { onetab: 2, exported: new Date().toISOString() }
     const clean = structuredClone(data)
     if (clean.settings.font.custom) delete clean.settings.font.custom
-    out.data = clean
-
-    const groupName = new Map(data.groups.map((g, i) => [g.id, i === 0 ? 'default' : g.title]))
-    for (const item of data.items) {
-        const key = `links${item.id.replace(/[^a-z0-9]/gi, '')}`
-        out[key] = {
-            _id: key,
-            title: item.title,
-            order: item.order,
-            parent: item.parent ? `links${item.parent.replace(/[^a-z0-9]/gi, '')}` : groupName.get(item.group) ?? 'default',
-            ...(item.type === 'folder' ? { folder: true } : { url: item.url }),
-        }
-    }
-    out.linkgroups = {
-        on: data.settings.groups,
-        selected: 'default',
-        groups: data.groups.map((g, i) => (i === 0 ? 'default' : g.title)),
-        pinned: [],
-        synced: [],
-    }
-    out.linksrow = data.settings.perRow
-    out.linknewtab = data.settings.newTab
-    out.linktitles = data.settings.showNames
-    return JSON.stringify(out, null, 2)
+    return JSON.stringify({ onetab: 2, exported: new Date().toISOString(), data: clean }, null, 2)
 }

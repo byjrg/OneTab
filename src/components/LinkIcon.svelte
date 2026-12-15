@@ -124,6 +124,15 @@
     <span class="{shape} image" style:width="{size}px" style:height="{size}px" aria-hidden="true">
         <img src={link.icon.value} alt="" draggable="false" onerror={() => (failed = true)} />
     </span>
+{:else if link?.icon.type === 'emoji' && link.icon.value}
+    <span
+        class="{shape} emoji"
+        style:width="{size}px"
+        style:height="{size}px"
+        style:background={link.icon.color ?? 'var(--tonal)'}
+        style:font-size="{Math.round(size * 0.52)}px"
+        aria-hidden="true">{link.icon.value}</span
+    >
 {:else if link?.icon.type === 'web' && !failed && current}
     {@const src = bigger ?? current.src}
     {@const fill = db.settings.iconFill === 'fill'}
@@ -183,6 +192,10 @@
         font-weight: 700;
         letter-spacing: -0.03em;
         line-height: 1;
+    }
+    .emoji {
+        line-height: 1;
+        font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
     }
     /* Mientras carga el favicon se ve el fondo blanco liso, sin colores ni letras. */
     .web {

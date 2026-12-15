@@ -10,6 +10,22 @@ export const ACCENTS = [
 /** Colores para los iconos de letras. */
 export const LETTER_COLORS = ['#2F6BEA', '#0B8A7A', '#C8001A', '#7A4FE0', '#E8590C', '#1F7A3A', '#334155', '#B5179E']
 
+/** Fondos suaves para los iconos de emoji. */
+export const EMOJI_COLORS = ['#DCE7FF', '#D3F1EB', '#FFDDE1', '#E7DEFF', '#FFE4CF', '#DAF2D9', '#E3E8EF', '#FAD9F1']
+
+/** Primer carácter visible de un texto (un emoji puede ocupar varios). */
+export function firstGrapheme(text: string): string {
+    const trimmed = text.trim()
+    if (!trimmed) return ''
+    try {
+        const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+        for (const { segment } of seg.segment(trimmed)) return segment
+    } catch {
+        /* sin Intl.Segmenter: se usa el primer punto de código */
+    }
+    return Array.from(trimmed)[0] ?? ''
+}
+
 export const DEFAULT_GROUP: Group = { id: 'g-default', title: 'Enlaces' }
 
 export function defaultSettings(): Settings {

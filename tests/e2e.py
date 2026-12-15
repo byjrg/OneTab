@@ -9,7 +9,7 @@ steps = sys.argv[1:] or ['all']
 
 def seed(groups=False, theme='light'):
     G = [{'id': 'g1', 'title': 'Deportes'}, {'id': 'g2', 'title': 'España'}, {'id': 'g3', 'title': 'Clase'}, {'id': 'g4', 'title': 'Herramientas'}]
-    names = [('Forocoches','forocoches.com','g4'),('Educastur','educastur.es','g3'),('E-vocación','evocacion.es','g3'),('Valores','valores.es','g3'),
+    names = [('Foro','foro-ejemplo.com','g4'),('Aula','aula-ejemplo.es','g3'),('Cursos','cursos-ejemplo.es','g3'),('Recursos','recursos-ejemplo.es','g3'),
              ('As','as.com','g1'),('Marca','marca.com','g1'),('NewEra','newera.com','g4'),('RBTV777','rbtv.com','g1'),('ViX','vix.com','g1'),
              ('GitHub','github.com','g4'),('YouTube','youtube.com','g4'),('Gmail','gmail.com','g4'),('Wikipedia','wikipedia.org','g4'),
              ('Maps','maps.google.com','g4'),('Drive','drive.google.com','g4'),('Educamos','educamos.com','g3'),('Tidal','tidal.com','g4'),
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     page.goto(url + '#arrange'); page.wait_for_timeout(700)
     def center(name):
         b = page.locator(f'[aria-label="Editar {name}"] .icon').bounding_box(); return b['x']+b['width']/2, b['y']+b['height']/2
-    x,y = center('Marca'); tx,ty = center('Forocoches')
+    x,y = center('Marca'); tx,ty = center('Foro')
     page.mouse.move(x,y); page.mouse.down(); page.mouse.move(x+10,y+5, steps=3); page.mouse.move(tx-22,ty, steps=12); page.wait_for_timeout(250); page.mouse.up(); page.wait_for_timeout(400)
     x,y = center('YouTube'); tx,ty = center('GitHub')
     page.mouse.move(x,y); page.mouse.down(); page.mouse.move(x-10,y, steps=3); page.mouse.move(tx,ty, steps=12); page.wait_for_timeout(250); shot('06-merge'); page.mouse.up(); page.wait_for_timeout(400)

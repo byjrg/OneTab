@@ -1,12 +1,21 @@
 # Registro de cambios
 
+## 4.0
+
+- **Añadir esta web:** al tocar el botón de la extensión mientras ves una web, el menú muestra arriba una tarjeta para añadirla con un toque, con el nombre y el icono ya puestos. Puedes cambiar el nombre y elegir el grupo. Si ya la tienes, lo indica.
+- **Pegar enlace:** en el panel de añadir, botón «Pegar» junto a la dirección para usar el enlace que hayas copiado.
+- **Iconos de emoji:** además de los de la web, letras e imagen, ahora un icono puede ser un emoji sobre un fondo suave o de color.
+- **Copia automática:** OneTab guarda tus enlaces antes de cada cambio (como mucho una vez cada 10 minutos) y conserva las 3 últimas versiones. Nueva pantalla «Versiones anteriores» en el menú, con fecha, resumen y diferencias con lo que tienes ahora; se restaura con dos toques y lo que había queda guardado como otra versión. También se guarda una versión antes de importar.
+- **Aviso de copia:** el menú recuerda exportar un archivo solo cuando hace falta: si nunca lo has hecho o si llevas 15 cambios desde la última copia.
+- La exportación usa solo el formato de OneTab. Los archivos anteriores se siguen pudiendo importar.
+
 ## 3.9
 
 - Animación de entrada de los iconos más rápida: cada icono tarda menos en aparecer y hay menos espera entre uno y otro (también en las carpetas).
 
 ## 3.8
 
-- Relleno inteligente: la base de los iconos pequeños es ahora un tono pastel sacado del color medio del propio icono, algo más intenso que el fondo, para que los iconos claros (como el de Educastur) no se fundan con el recuadro. Si no se pueden leer los colores del icono, se usa una base algo más oscura que el recuadro en lugar de blanca.
+- Relleno inteligente: la base de los iconos pequeños es ahora un tono pastel sacado del color medio del propio icono, algo más intenso que el fondo, para que los iconos claros no se fundan con el recuadro. Si no se pueden leer los colores del icono, se usa una base algo más oscura que el recuadro en lugar de blanca.
 
 ## 3.7
 
@@ -81,7 +90,7 @@
 
 ## 2.2
 
-- Favicons: si Google no tiene el icono de una web (por ejemplo, Educastur), se prueba el icono de la propia web (apple-touch-icon y favicon.ico) y después DuckDuckGo. Solo se usan letras si ninguno funciona.
+- Favicons: si Google no tiene el icono de una web, se prueba el icono de la propia web (apple-touch-icon y favicon.ico) y después DuckDuckGo. Solo se usan letras si ninguno funciona.
 - Se recuerda qué fuente funciona en cada web, así que los iconos aparecen a la primera en las siguientes pestañas.
 - Las webs sin icono se vuelven a comprobar una vez por semana, y al editar un enlace se busca su icono de nuevo.
 
