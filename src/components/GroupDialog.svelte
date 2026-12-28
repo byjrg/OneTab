@@ -6,6 +6,7 @@
     }
     import { renumber, topLevel, uid } from '../lib/data'
     import { db, ui } from '../lib/store.svelte'
+    import { modal } from '../lib/modal'
 
     const isNew = ui.groupDialog === 'new'
     const group = isNew ? undefined : db.groups.find((g) => g.id === ui.groupDialog)
@@ -41,7 +42,7 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && close()} />
 
 <button class="scrim" type="button" aria-label="Cerrar" onclick={() => closeFromScrim(close)}></button>
-<div class="panel" role="dialog" aria-modal="true" aria-labelledby="gd-title">
+<div class="panel" role="dialog" tabindex="-1" aria-modal="true" use:modal aria-labelledby="gd-title">
 <form class="inner" onsubmit={save}>
     <h2 id="gd-title" class="panel-title">{isNew ? 'Nuevo grupo' : 'Renombrar grupo'}</h2>
     <input bind:this={input} class="input" bind:value={title} placeholder="Nombre del grupo" aria-label="Nombre del grupo" autocomplete="off" />
@@ -70,12 +71,12 @@
     }
     .hint {
         margin: -6px 4px 0;
-        font-size: 13px;
+        font-size: var(--text-footnote);
         color: var(--soft);
     }
     .actions {
         display: flex;
-        gap: 10px;
+        gap: var(--space-3);
     }
     .grow {
         flex: 1;

@@ -3,6 +3,7 @@
     import { parseSettingsFile, type ImportResult } from '../lib/importer'
     import { db, ui } from '../lib/store.svelte'
     import Icon from './Icon.svelte'
+    import { modal } from '../lib/modal'
 
     let result: ImportResult | null = null
     let error = ''
@@ -60,7 +61,7 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && close()} />
 
 <div class="scrim" aria-hidden="true"></div>
-<div class="panel" role="dialog" aria-modal="true" aria-labelledby="imp-title">
+<div class="panel" role="dialog" tabindex="-1" aria-modal="true" use:modal aria-labelledby="imp-title">
     <div class="top">
         <span class="badge"><Icon name="import" size={24} /></span>
         <h2 id="imp-title" class="panel-title">{error ? 'No se puede importar' : '¿Importar estos ajustes?'}</h2>
@@ -95,7 +96,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 10px;
+        gap: var(--space-3);
     }
     .badge {
         width: 48px;
@@ -111,7 +112,7 @@
         margin: 0;
         text-align: center;
         color: var(--soft);
-        font-size: 15px;
+        font-size: var(--text-subhead);
         line-height: 1.45;
     }
     ul {
@@ -126,7 +127,7 @@
         justify-content: space-between;
         align-items: center;
         height: 44px;
-        font-size: 15px;
+        font-size: var(--text-subhead);
         border-bottom: 1px solid var(--divider);
     }
     li:last-child {

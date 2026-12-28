@@ -1,5 +1,5 @@
 <script lang="ts">
-    import logo from '../assets/onetab.svg?raw'
+    import logo from '../../public/icon/onetab.svg?raw'
     import { ui } from '../lib/store.svelte'
     import Icon from './Icon.svelte'
 
@@ -60,27 +60,27 @@
     }
     h1 {
         margin: 8px 0 0;
-        font-size: 30px;
-        line-height: 1.15;
+        font-size: 28px;
+        line-height: 34px;
         font-weight: 600;
         letter-spacing: -0.02em;
     }
     p {
         margin: 0;
         max-width: 300px;
-        font-size: 16px;
-        line-height: 1.5;
+        font-size: var(--text-body);
+        line-height: var(--leading-body);
         color: var(--soft);
     }
     .actions {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: var(--space-3);
     }
     .big {
         height: 56px;
-        border-radius: 28px;
-        gap: 10px;
+        border-radius: var(--radius-card);
+        gap: var(--space-3);
     }
     .alt {
         background: var(--surface);
@@ -90,6 +90,6 @@
     .note {
         margin: 6px auto 0;
         text-align: center;
-        font-size: 13px;
+        font-size: var(--text-footnote);
     }
 </style>

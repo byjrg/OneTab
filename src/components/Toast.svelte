@@ -29,7 +29,7 @@
 </script>
 
 {#if toast}
-    <div class="toast" role="status">
+    <div class="toast glass" role="status">
         <span class="text">{toast.text}</span>
         <button type="button" onclick={undo}>Deshacer</button>
         <span class="ring" aria-label="{secs} segundos">
@@ -61,21 +61,19 @@
         max-width: 520px;
         margin: 0 auto;
         z-index: 30;
-        height: 60px;
-        border-radius: 20px;
-        background: var(--toast-bg);
+        min-height: 60px;
+        border-radius: 30px;
         color: var(--toast-text);
-        box-shadow: var(--toast-shadow);
         display: flex;
         align-items: center;
         gap: 4px;
         padding: 0 8px 0 20px;
-        animation: ot-toast-in 0.2s ease-out;
+        animation: ot-toast-in var(--motion) var(--ease-spring) both;
     }
     .text {
         flex: 1;
         min-width: 0;
-        font-size: 15px;
+        font-size: var(--text-subhead);
         font-weight: 500;
         white-space: nowrap;
         overflow: hidden;
@@ -88,7 +86,7 @@
         border-radius: 22px;
         background: transparent;
         color: var(--toast-action);
-        font-size: 15px;
+        font-size: var(--text-subhead);
         font-weight: 600;
     }
     .ring {
@@ -99,7 +97,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 13px;
+        font-size: var(--text-footnote);
         font-weight: 600;
     }
     .ring svg {

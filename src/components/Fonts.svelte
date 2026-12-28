@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount } from 'svelte'
+    import { radioGroup } from '../lib/radio'
     import { BUNDLED, downloadGoogleFont, loadBundled, loadCustom, SYSTEM_FONT } from '../lib/fonts'
     import { db, ui } from '../lib/store.svelte'
     import type { FontWeight } from '../lib/types'
@@ -71,9 +72,9 @@
     <section>
         <h2>Grosor</h2>
         <div class="card">
-            <div class="seg" role="group" aria-label="Grosor">
+            <div class="seg" role="radiogroup" aria-label="Grosor" use:radioGroup>
                 {#each WEIGHTS as [w, label] (w)}
-                    <button type="button" aria-pressed={font.weight === w} onclick={() => (db.settings.font = { ...font, weight: w })}>{label}</button>
+                    <button type="button" role="radio" aria-checked={font.weight === w} onclick={() => (db.settings.font = { ...font, weight: w })}>{label}</button>
                 {/each}
             </div>
         </div>
@@ -97,7 +98,7 @@
         padding: 0 16px calc(24px + env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: var(--space-4);
     }
     :global(html:has(.fonts)),
     :global(body:has(.fonts)) {
@@ -134,7 +135,7 @@
     }
     h2 {
         margin: 0 12px;
-        font-size: 13px;
+        font-size: var(--text-footnote);
         font-weight: 600;
         color: var(--soft);
     }
@@ -187,7 +188,7 @@
     }
     .card {
         background: var(--card);
-        border-radius: 28px;
+        border-radius: var(--radius-card);
         padding: 14px 18px;
     }
     .custom {
@@ -206,7 +207,7 @@
     }
     .hint {
         margin: 2px 12px 0;
-        font-size: 13px;
+        font-size: var(--text-footnote);
         color: var(--soft);
     }
 </style>

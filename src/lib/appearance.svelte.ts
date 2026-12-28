@@ -1,4 +1,4 @@
-import { cssFamily, downloadGoogleFont, loadBundled, loadCustom } from './fonts'
+import { BUNDLED, cssFamily, loadBundled, loadCustom, SYSTEM_FONT } from './fonts'
 import { db, ui } from './store.svelte'
 
 // Mismo color que la barra del navegador en cada modo (como en la 1.x).
@@ -68,6 +68,11 @@ export function useAppearance(popup = false) {
         const root = document.documentElement
         root.style.setProperty('--font', cssFamily(id, custom))
         root.style.setProperty('--font-weight', String(weight))
+        try {
+            localStorage.setItem('onetab-font', `${id}|${weight}`)
+        } catch {
+            // sin almacenamiento local: la fuente se carga como hasta ahora
+        }
         if (custom && id.startsWith('google:')) loadCustom(custom, weight)
         else loadBundled(id, weight)
     })
@@ -76,7 +81,9 @@ export function useAppearance(popup = false) {
     $effect(() => {
         const font = db.settings.font
         if (ui.ready && font.id.startsWith('google:') && !font.custom && navigator.onLine) {
-            downloadGoogleFont(font.id.slice(7))
+            // Solo en este caso raro hace falta el descargador: se carga entonces.
+            import('./fonts')
+                .then(({ downloadGoogleFont }) => downloadGoogleFont(font.id.slice(7)))
                 .then((custom) => (db.settings.font = { ...db.settings.font, custom }))
                 .catch(() => {})
         }
@@ -90,6 +97,22 @@ export function earlyTheme(popup = false) {
         const accent = localStorage.getItem('onetab-accent')
         if (theme) document.documentElement.dataset.theme = theme
         if (accent) document.documentElement.style.setProperty('--accent', accent)
+        // Fuente elegida la última vez: se precarga y se aplica antes de leer los datos,
+        // para que el texto no cambie de fuente a mitad de pintado.
+        const [fontId, fontWeight] = (localStorage.getItem('onetab-font') ?? '').split('|')
+        const bundled = BUNDLED.find((f) => f.id === fontId)
+        if (bundled) {
+            const weight = (Number(fontWeight) || 400) as 400 | 500 | 700
+            document.documentElement.style.setProperty('--font', `"${bundled.family}", ${SYSTEM_FONT}`)
+            document.documentElement.style.setProperty('--font-weight', String(weight))
+            const link = document.createElement('link')
+            link.rel = 'preload'
+            link.as = 'font'
+            link.type = 'font/woff2'
+            link.crossOrigin = 'anonymous'
+            link.href = bundled.files[weight] ?? bundled.files[400]
+            document.head.append(link)
+        }
     } catch {
         // sin almacenamiento local: se usa el tema por defecto
     }

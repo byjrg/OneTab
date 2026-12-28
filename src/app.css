@@ -39,37 +39,32 @@ body.popup #app {
 /* ---- Animaciones suaves ---- */
 @keyframes ot-screen-in {
     from {
-        opacity: 0;
-        transform: scale(0.98);
+        opacity: 0.98;
     }
 }
 @keyframes ot-card-in {
     from {
-        opacity: 0;
-        transform: translateY(12px) scale(0.98);
+        transform: translateY(8px);
     }
 }
 @keyframes ot-tile-in {
     from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.9);
+        transform: translateY(6px) scale(0.94);
     }
 }
 @keyframes ot-pop {
     0% {
-        transform: scale(0.4);
-        opacity: 0;
+        transform: scale(0.6);
     }
     70% {
         transform: scale(1.12);
-        opacity: 1;
     }
     100% {
         transform: scale(1);
     }
 }
 .screen-in {
-    animation: ot-screen-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: ot-screen-in var(--motion-fast) ease-out both;
 }
 
 button,
@@ -106,12 +101,12 @@ a {
 
 /* Botones */
 .btn {
-    height: 52px;
+    min-height: 52px;
     padding: 0 20px;
     border: none;
     border-radius: 26px;
     font-weight: 600;
-    font-size: 16px;
+    font-size: var(--text-callout);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -122,17 +117,17 @@ a {
     color: #fff;
 }
 .btn-tonal {
-    height: 48px;
+    min-height: 48px;
     border-radius: 24px;
-    font-size: 15px;
+    font-size: var(--text-subhead);
     background: var(--tonal);
     color: var(--text);
 }
 .btn-text {
-    height: 44px;
+    min-height: var(--hit);
     background: transparent;
     color: var(--accent-text);
-    font-size: 15px;
+    font-size: var(--text-subhead);
 }
 .btn-danger {
     background: transparent;
@@ -147,7 +142,7 @@ a {
 .pill {
     height: 56px;
     border: none;
-    border-radius: 28px;
+    border-radius: var(--radius-card);
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--shadow);
@@ -165,7 +160,7 @@ a {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: 13px;
+    font-size: var(--text-footnote);
     font-weight: 600;
     color: var(--soft);
 }
@@ -175,7 +170,7 @@ a {
     border: 1px solid var(--input-border);
     border-radius: 16px;
     padding: 0 16px;
-    font-size: 16px;
+    font-size: var(--text-callout);
     font-weight: 500;
     color: var(--text);
     background: var(--field);
@@ -211,8 +206,8 @@ a {
     position: relative;
     display: flex;
     background: var(--tonal);
-    border-radius: 20px;
-    padding: 3px;
+    border-radius: var(--radius-pill);
+    padding: 2px;
     isolation: isolate;
 }
 /* Número de opciones y cuál está elegida, para colocar la pastilla que se desliza. */
@@ -222,13 +217,13 @@ a {
 .seg:has(> button:nth-of-type(4)) {
     --n: 4;
 }
-.seg:has(> button:nth-of-type(2)[aria-pressed='true']) {
+.seg:has(> button:nth-of-type(2)[aria-checked='true']) {
     --i: 1;
 }
-.seg:has(> button:nth-of-type(3)[aria-pressed='true']) {
+.seg:has(> button:nth-of-type(3)[aria-checked='true']) {
     --i: 2;
 }
-.seg:has(> button:nth-of-type(4)[aria-pressed='true']) {
+.seg:has(> button:nth-of-type(4)[aria-checked='true']) {
     --i: 3;
 }
 /* La pastilla de la opción elegida se desliza de una a otra. */
@@ -236,27 +231,28 @@ a {
     content: '';
     position: absolute;
     z-index: -1;
-    top: 3px;
-    bottom: 3px;
-    left: 3px;
-    width: calc((100% - 6px) / var(--n));
-    border-radius: 17px;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc((100% - 4px) / var(--n));
+    border-radius: var(--radius-pill);
     background: var(--seg-on);
     box-shadow: var(--seg-shadow);
     transform: translateX(calc(100% * var(--i)));
     transition: transform 0.28s cubic-bezier(0.3, 0.8, 0.2, 1);
 }
-.seg:not(:has(> button[aria-pressed='true']))::before {
+.seg:not(:has(> button[aria-checked='true']))::before {
     opacity: 0;
 }
 .seg button {
     flex: 1;
     min-width: 0;
-    height: 38px;
+    position: relative;
+    height: 40px;
     border: none;
-    border-radius: 17px;
+    border-radius: var(--radius-pill);
     background: transparent;
-    font-size: 13px;
+    font-size: var(--text-footnote);
     font-weight: 500;
     color: var(--soft);
     white-space: nowrap;
@@ -265,9 +261,14 @@ a {
     padding: 0 6px;
     transition: color 0.2s ease;
 }
-.seg button[aria-pressed='true'] {
+.seg button[aria-checked='true'] {
     color: var(--text);
     font-weight: 600;
+}
+.seg button::after {
+    content: '';
+    position: absolute;
+    inset: -2px 0;
 }
 .seg button:active {
     transform: scale(0.97);
@@ -283,13 +284,12 @@ a {
 }
 @keyframes ot-pop-in {
     from {
-        opacity: 0;
-        transform: translateY(-50%) scale(0.92);
+        transform: translateY(-50%) scale(0.94);
     }
 }
 @keyframes ot-sheet-in {
     from {
-        transform: translateY(100%);
+        transform: translateY(24px);
     }
 }
 @keyframes ot-toast-in {
@@ -302,9 +302,7 @@ a {
     animation: ot-fade-in 0.15s ease-out;
     position: fixed;
     inset: 0;
-    background: rgba(7, 17, 31, 0.38);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(7, 17, 31, 0.32);
     border: none;
     padding: 0;
     z-index: 20;
@@ -321,7 +319,7 @@ a {
     overflow-y: auto;
     background: var(--card);
     color: var(--text);
-    border-radius: 28px;
+    border-radius: var(--radius-card);
     box-shadow: 0 20px 50px rgba(7, 17, 31, 0.3);
     z-index: 21;
     animation: ot-pop-in 0.18s ease-out;
@@ -329,7 +327,8 @@ a {
 .panel-title {
     margin: 0;
     text-align: center;
-    font-size: 20px;
+    font-size: var(--text-title3);
+    line-height: var(--leading-title3);
     font-weight: 600;
 }
 
@@ -345,7 +344,8 @@ a {
     mask: var(--squircle) center / 100% 100% no-repeat;
 }
 .shape-ios {
-    border-radius: 23%;
+    -webkit-mask: var(--squircle-ios) center / 100% 100% no-repeat;
+    mask: var(--squircle-ios) center / 100% 100% no-repeat;
 }
 .shape-pixel {
     border-radius: 50%;
@@ -356,6 +356,65 @@ a {
     *::before,
     *::after {
         animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
         transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Más contraste: bordes y texto secundario más marcados. */
+@media (prefers-contrast: more) {
+    :root {
+        --soft: #24365A;
+        --muted: #43577E;
+        --divider: #B9C7DE;
+        --input-border: #7E93B8;
+        --opt-border: #A9BCD9;
+    }
+    :root[data-theme='dark'] {
+        --soft: #D3DFF7;
+        --muted: #B9C9E8;
+        --divider: #405A86;
+        --input-border: #6E87B3;
+        --opt-border: #55709E;
+    }
+}
+
+/* Menos transparencia: el cristal flotante se vuelve opaco. */
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --glass: #FFFFFF;
+        --surface: #FFFFFF;
+    }
+    :root[data-theme='dark'] {
+        --glass: #1C2A44;
+        --surface: #14233D;
+    }
+    .glass {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}
+
+/* Material flotante (solo controles sobre el contenido, nunca la capa de contenido). */
+.glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+}
+
+@media (forced-colors: active) {
+    .btn-primary,
+    .seg::before,
+    .shape {
+        forced-color-adjust: none;
+    }
+    button,
+    input,
+    select {
+        border: 1px solid ButtonText;
     }
 }

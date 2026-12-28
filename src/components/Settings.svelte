@@ -5,10 +5,11 @@
     import { db, ui } from '../lib/store.svelte'
     import { openOneTab } from '../lib/open'
     import type { IconShape, Theme } from '../lib/types'
-    import logo from '../assets/onetab.svg?raw'
+    import logo from '../../public/icon/onetab.svg?raw'
     import AddCurrent from './AddCurrent.svelte'
     import Icon from './Icon.svelte'
     import Switch from './Switch.svelte'
+    import { radioGroup } from '../lib/radio'
 
     const s = $derived(db.settings)
     let exported = $state(false)
@@ -41,6 +42,16 @@
 
 </script>
 
+{#snippet switchRow(label: string, hint: string, checked: boolean, disabled: boolean, toggle: () => void)}
+        <button type="button" class="item switch-row" role="switch" aria-checked={checked} {disabled} onclick={toggle}>
+            <span class="two">
+                <span class="label">{label}</span>
+                {#if hint}<span class="hint">{hint}</span>{/if}
+            </span>
+            <Switch {checked} {disabled} />
+        </button>
+{/snippet}
+
 <main class="settings">
     <header>
         <span class="logo" aria-hidden="true">{@html logo}</span>
@@ -54,39 +65,39 @@
         <button type="button" onclick={() => openOneTab('arrange')}><Icon name="pencil" size={22} />Organizar</button>
         <button type="button" onclick={() => openOneTab()}><Icon name="open" size={22} />Abrir</button>
     </nav>
-    <p class="tip">También puedes organizar manteniendo pulsado un enlace 1 segundo.</p>
+    <p class="tip">Mantén pulsado un enlace para editarlo, organizarlo o eliminarlo.</p>
 
     <section>
         <h2>Apariencia</h2>
         <div class="card pad col">
             <div class="col8">
                 <span class="label">Fondo</span>
-                <div class="seg" role="group" aria-label="Fondo">
+                <div class="seg" role="radiogroup" aria-label="Fondo" use:radioGroup>
                     {#each THEMES as [value, text] (value)}
-                        <button type="button" aria-pressed={s.theme === value} onclick={() => (s.theme = value)}>{text}</button>
+                        <button type="button" role="radio" aria-checked={s.theme === value} onclick={() => (s.theme = value)}>{text}</button>
                     {/each}
                 </div>
             </div>
             <div class="row">
                 <span class="label">Color</span>
-                <div class="accents" role="group" aria-label="Color de acento">
+                <div class="accents" role="radiogroup" aria-label="Color de acento" use:radioGroup>
                     {#each ACCENTS as a (a.value)}
                         <button
                             type="button"
+                            role="radio"
                             aria-label={a.name}
-                            aria-pressed={s.accent === a.value}
-                            style:background={a.value}
+                            aria-checked={s.accent === a.value}
                             style:--c={a.value}
                             onclick={() => (s.accent = a.value)}
-                        ></button>
+                        ><span style:background={a.value}></span></button>
                     {/each}
                 </div>
             </div>
             <div class="col8">
                 <span class="label">Forma de los iconos</span>
-                <div class="shapes" role="group" aria-label="Forma de los iconos">
+                <div class="shapes" role="radiogroup" aria-label="Forma de los iconos" use:radioGroup>
                     {#each SHAPES as [value, text] (value)}
-                        <button type="button" aria-pressed={s.iconShape === value} onclick={() => (s.iconShape = value)}>
+                        <button type="button" role="radio" aria-checked={s.iconShape === value} onclick={() => (s.iconShape = value)}>
                             <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
                                 {#if value === 'oneui'}<path d={SQ36} />{:else if value === 'ios'}<rect width="36" height="36" rx="12.4" />{:else}<circle
                                         cx="18"
@@ -101,9 +112,9 @@
             </div>
             <div class="col8">
                 <span class="label">Iconos de las webs</span>
-                <div class="seg" role="group" aria-label="Iconos de las webs">
-                    <button type="button" aria-pressed={s.iconFill === 'center'} onclick={() => (s.iconFill = 'center')}>Centrados</button>
-                    <button type="button" aria-pressed={s.iconFill === 'fill'} onclick={() => (s.iconFill = 'fill')}>Rellenar</button>
+                <div class="seg" role="radiogroup" aria-label="Iconos de las webs" use:radioGroup>
+                    <button type="button" role="radio" aria-checked={s.iconFill === 'center'} onclick={() => (s.iconFill = 'center')}>Centrados</button>
+                    <button type="button" role="radio" aria-checked={s.iconFill === 'fill'} onclick={() => (s.iconFill = 'fill')}>Rellenar</button>
                 </div>
             </div>
             <button type="button" class="row link" onclick={() => (ui.screen = 'fonts')}>
@@ -124,28 +135,10 @@
                     <button type="button" aria-label="Más" disabled={s.perRow >= 6} onclick={() => s.perRow++}>+</button>
                 </div>
             </div>
-            <div class="item">
-                <span class="two">
-                    <span class="label">Varias páginas</span>
-                    <span class="hint">{s.groups ? 'No disponible con grupos' : 'Desliza para pasar de una a otra'}</span>
-                </span>
-                <Switch bind:checked={s.pages} label="Varias páginas" disabled={s.groups} />
-            </div>
-            <div class="item">
-                <span class="two">
-                    <span class="label">Grupos</span>
-                    <span class="hint">Organiza los enlaces por temas</span>
-                </span>
-                <Switch bind:checked={s.groups} label="Grupos" />
-            </div>
-            <div class="item">
-                <span class="label">Mostrar nombres</span>
-                <Switch bind:checked={s.showNames} label="Mostrar nombres" />
-            </div>
-            <div class="item">
-                <span class="label">Abrir en pestaña nueva</span>
-                <Switch bind:checked={s.newTab} label="Abrir en pestaña nueva" />
-            </div>
+            {@render switchRow('Varias páginas', s.groups ? 'No disponible con grupos' : 'Desliza para pasar de una a otra', s.pages, s.groups, () => (s.pages = !s.pages))}
+            {@render switchRow('Grupos', 'Organiza los enlaces por temas', s.groups, false, () => (s.groups = !s.groups))}
+            {@render switchRow('Mostrar nombres', '', s.showNames, false, () => (s.showNames = !s.showNames))}
+            {@render switchRow('Abrir en pestaña nueva', '', s.newTab, false, () => (s.newTab = !s.newTab))}
         </div>
     </section>
 
@@ -173,7 +166,7 @@
     </section>
 
     <p class="foot">
-        OneTab 4.2
+        OneTab 4.3
     </p>
 </main>
 
@@ -185,7 +178,7 @@
         padding: 0 16px calc(24px + env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: var(--space-4);
         background: var(--page);
     }
     :global(html:has(.settings)),
@@ -210,24 +203,26 @@
     }
     h1 {
         margin: 0;
-        font-size: 26px;
+        font-size: 28px;
+        line-height: 34px;
         font-weight: 600;
         letter-spacing: -0.02em;
     }
     .tip {
         margin: -4px 12px 0;
-        font-size: 13px;
+        font-size: var(--text-footnote);
+        line-height: var(--leading-footnote);
         color: var(--soft);
     }
     .quick {
         display: flex;
-        gap: 10px;
+        gap: var(--space-3);
     }
     .quick button {
         flex: 1;
         height: 76px;
         border: none;
-        border-radius: 24px;
+        border-radius: var(--radius-inner);
         background: var(--card);
         font-size: 14px;
         font-weight: 600;
@@ -245,7 +240,7 @@
         color: var(--accent-text);
     }
     .quick button:active {
-        transform: scale(0.95);
+        transform: scale(0.97);
         background: var(--opt-sel);
     }
     section {
@@ -255,13 +250,16 @@
     }
     h2 {
         margin: 0 12px;
-        font-size: 13px;
+        font-size: var(--text-footnote);
+        line-height: var(--leading-footnote);
         font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
         color: var(--soft);
     }
     .card {
         background: var(--card);
-        border-radius: 28px;
+        border-radius: var(--radius-card);
     }
     .pad {
         padding: 14px 18px;
@@ -269,7 +267,7 @@
     .col {
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: var(--space-4);
     }
     .col8 {
         display: flex;
@@ -282,13 +280,15 @@
         justify-content: space-between;
     }
     .label {
-        font-size: 16px;
+        font-size: var(--text-body);
+        line-height: var(--leading-body);
         font-weight: 500;
         color: var(--text);
     }
     .hint {
         margin: 0;
-        font-size: 13px;
+        font-size: var(--text-footnote);
+        line-height: var(--leading-footnote);
         color: var(--soft);
     }
     .two {
@@ -298,28 +298,38 @@
         text-align: left;
     }
     .link {
-        min-height: 32px;
+        min-height: var(--hit);
         border: none;
         background: none;
         padding: 0;
     }
     .value {
-        font-size: 15px;
+        font-size: var(--text-subhead);
         font-weight: 500;
         color: var(--accent-text);
     }
     .accents {
         display: flex;
-        gap: 8px;
+        gap: 2px;
+        margin-right: -6px;
     }
     .accents button {
+        width: var(--hit);
+        height: var(--hit);
+        border: none;
+        border-radius: var(--radius-pill);
+        background: transparent;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .accents button span {
         width: 32px;
         height: 32px;
-        border-radius: 16px;
-        border: none;
-        padding: 0;
+        border-radius: var(--radius-pill);
     }
-    .accents button[aria-pressed='true'] {
+    .accents button[aria-checked='true'] span {
         border: 3px solid var(--card);
         box-shadow: 0 0 0 2px var(--c);
     }
@@ -331,14 +341,14 @@
         flex: 1;
         height: 84px;
         border: 1px solid var(--opt-border);
-        border-radius: 20px;
+        border-radius: 12px;
         background: var(--card);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        font-size: 13px;
+        font-size: var(--text-footnote);
         font-weight: 500;
         color: var(--soft);
         padding: 0;
@@ -346,13 +356,13 @@
     .shapes svg {
         fill: var(--badge);
     }
-    .shapes button[aria-pressed='true'] {
+    .shapes button[aria-checked='true'] {
         border: 2px solid var(--accent);
         background: var(--opt-sel);
         color: var(--text);
         font-weight: 600;
     }
-    .shapes button[aria-pressed='true'] svg {
+    .shapes button[aria-checked='true'] svg {
         fill: var(--accent);
     }
     .list {
@@ -369,17 +379,37 @@
     .item:last-child {
         border-bottom: none;
     }
+    .switch-row {
+        width: 100%;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        padding: 0;
+        cursor: pointer;
+    }
+    .switch-row:disabled {
+        cursor: default;
+    }
+    .switch-row:disabled .label,
+    .switch-row:disabled .hint {
+        opacity: 0.55;
+    }
     .stepper {
         display: flex;
         align-items: center;
-        gap: 4px;
+        background: var(--tonal);
+        border-radius: var(--radius-pill);
     }
     .stepper button {
-        width: 36px;
-        height: 36px;
-        border-radius: 18px;
+        width: var(--hit);
+        height: var(--hit);
         border: none;
-        background: var(--tonal);
+        border-radius: var(--radius-pill);
+        background: transparent;
         font-size: 18px;
         font-weight: 600;
     }
@@ -389,7 +419,7 @@
     .stepper span {
         width: 28px;
         text-align: center;
-        font-size: 16px;
+        font-size: var(--text-callout);
         font-weight: 600;
     }
     .nav {
@@ -411,7 +441,7 @@
     .foot {
         margin: 2px 0 0;
         text-align: center;
-        font-size: 12px;
+        font-size: var(--text-caption);
         color: var(--soft);
     }
 </style>

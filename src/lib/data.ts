@@ -2,13 +2,13 @@ import type { Data, FolderItem, Group, Item, LinkItem, Settings } from './types'
 
 export const ACCENTS = [
     { name: 'Azul', value: '#2F6BEA' },
-    { name: 'Verde azulado', value: '#0B8A7A' },
+    { name: 'Verde azulado', value: '#0A7C6E' },
     { name: 'Violeta', value: '#7A4FE0' },
     { name: 'Naranja', value: '#C2410C' },
 ]
 
 /** Colores para los iconos de letras. */
-export const LETTER_COLORS = ['#2F6BEA', '#0B8A7A', '#C8001A', '#7A4FE0', '#E8590C', '#1F7A3A', '#334155', '#B5179E']
+export const LETTER_COLORS = ['#2F6BEA', '#0A7C6E', '#C8001A', '#7A4FE0', '#C2410C', '#1F7A3A', '#334155', '#B5179E']
 
 /** Fondos suaves para los iconos de emoji. */
 export const EMOJI_COLORS = ['#DCE7FF', '#D3F1EB', '#FFDDE1', '#E7DEFF', '#FFE4CF', '#DAF2D9', '#E3E8EF', '#FAD9F1']

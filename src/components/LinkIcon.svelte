@@ -89,7 +89,7 @@
         const src = img.getAttribute('src') ?? ''
         if (bigger && src === bigger) {
             natural = img.naturalWidth
-            plate = plateFor(img)
+            plate = plateFor(img, host)
             return
         }
         if (!current || src !== current.src) return
@@ -98,7 +98,7 @@
         loadedUrls.add(current.src)
         ready = true
         natural = img.naturalWidth
-        if (natural < SHARP_SIZE) plate = plateFor(img)
+        if (natural < SHARP_SIZE) plate = plateFor(img, host)
         // Icono pequeño: se busca (una sola vez por web) si otra fuente lo tiene más grande.
         if (natural < SHARP_SIZE && link) {
             findBigger(host, link.url, natural).then((src) => {

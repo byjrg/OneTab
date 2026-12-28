@@ -4,12 +4,15 @@
     const closeFromScrim = (close: () => void) => {
         if (Date.now() - openedAt > 400) close()
     }
+    import { untrack } from 'svelte'
     import { childrenOf, colorFor, domainOf, EMOJI_COLORS, firstGrapheme, initials, LETTER_COLORS, normalizeUrl, removeItem, takeOut, titleFromUrl, topLevel, uid } from '../lib/data'
     import { forgetSource } from '../lib/favicons.svelte'
     import { db, itemById, showRemovedToast, ui } from '../lib/store.svelte'
     import type { IconType, LinkItem } from '../lib/types'
     import Icon from './Icon.svelte'
     import LinkIcon from './LinkIcon.svelte'
+    import { modal } from '../lib/modal'
+    import { radioGroup } from '../lib/radio'
 
     const key = ui.edit ?? ''
     const isNew = key.startsWith('new')
@@ -28,6 +31,10 @@
     let emojiInput: HTMLInputElement | undefined = $state()
     let image = $state(existing?.type === 'link' && existing.icon.type === 'image' ? existing.icon.value : undefined)
     let error = $state('')
+    let confirmDiscard = $state(false)
+    let keepButton: HTMLButtonElement | undefined = $state()
+    const initial = untrack(() => JSON.stringify({ title, url, group, iconType, letters, color, emoji, emojiColor, image }))
+    const dirty = $derived(JSON.stringify({ title, url, group, iconType, letters, color, emoji, emojiColor, image }) !== initial)
     let fileInput: HTMLInputElement | undefined = $state()
 
     const normalized = $derived(normalizeUrl(url))
@@ -71,6 +78,59 @@
 
     function close() {
         ui.edit = null
+    }
+
+    /** Cerrar con cambios sin guardar pide confirmación, como una hoja de iOS. */
+    function requestClose() {
+        if (dirty) confirmDiscard = true
+        else close()
+    }
+
+    $effect(() => {
+        if (confirmDiscard) keepButton?.focus()
+    })
+
+    // Arrastrar la hoja desde el asa para cerrarla, con velocidad y rebote.
+    let sheetEl: HTMLFormElement | undefined = $state()
+    let dragY = $state(0)
+    let dragging = $state(false)
+    let settling = $state(false)
+    let dragStart = 0
+    let lastY = 0
+    let lastT = 0
+    let velocity = 0
+
+    function dragDown(e: PointerEvent) {
+        dragging = true
+        settling = false
+        dragStart = e.clientY - dragY
+        lastY = e.clientY
+        lastT = performance.now()
+        velocity = 0
+        ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    }
+    function dragMove(e: PointerEvent) {
+        if (!dragging) return
+        const now = performance.now()
+        if (now > lastT) velocity = (e.clientY - lastY) / (now - lastT)
+        lastY = e.clientY
+        lastT = now
+        const dy = e.clientY - dragStart
+        dragY = dy >= 0 ? dy : dy * 0.25
+    }
+    function dragUp() {
+        if (!dragging) return
+        dragging = false
+        settling = true
+        if (dragY > 96 || velocity > 0.55) {
+            if (dirty) {
+                dragY = 0
+                confirmDiscard = true
+            } else {
+                dragY = sheetEl?.clientHeight ?? innerHeight
+                setTimeout(close, 180)
+            }
+        } else dragY = 0
     }
 
     function pickImage(e: Event) {
@@ -140,11 +200,26 @@
     }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && close()} />
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (confirmDiscard ? (confirmDiscard = false) : requestClose())} />
 
-<button class="scrim" type="button" aria-label="Cerrar" onclick={() => closeFromScrim(close)}></button>
-<form class="sheet" aria-label={heading} onsubmit={saveItem}>
-    <div class="grab" aria-hidden="true"></div>
+<button class="scrim" type="button" aria-label="Cerrar" onclick={() => closeFromScrim(requestClose)}></button>
+<!-- svelte-ignore a11y_no_noninteractive_element_to_interactive_role -->
+<form
+    bind:this={sheetEl}
+    class="sheet"
+    class:dragging
+    class:settling
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    aria-label={heading}
+    style:transform={dragY ? `translateY(${dragY}px)` : undefined}
+    onsubmit={saveItem}
+    use:modal
+>
+    <div class="grab-zone" aria-hidden="true" onpointerdown={dragDown} onpointermove={dragMove} onpointerup={dragUp} onpointercancel={dragUp}>
+        <div class="grab"></div>
+    </div>
 
     <div class="head">
         {#if isFolder && existing}
@@ -152,15 +227,16 @@
         {:else}
             <LinkIcon item={preview} size={64} />
         {/if}
-        <div>
+        <div class="head-text">
             <h1>{heading}</h1>
             <p>{subtitle}</p>
         </div>
+        <button type="button" class="btn btn-text cancel" onclick={requestClose}>Cancelar</button>
     </div>
 
     <label class="field">
         Nombre
-        <input class="input" bind:value={title} placeholder={isFolder ? 'Carpeta' : shownTitle || 'Nombre del enlace'} autocomplete="off" />
+        <input class="input" data-autofocus bind:value={title} placeholder={isFolder ? 'Carpeta' : shownTitle || 'Nombre del enlace'} autocomplete="off" />
     </label>
 
     {#if !isFolder}
@@ -200,12 +276,13 @@
     {#if !isFolder}
         <div class="field">
             <span>Icono</span>
-            <div class="seg" role="group" aria-label="Tipo de icono">
-                <button type="button" aria-pressed={iconType === 'web'} onclick={() => (iconType = 'web')}>De la web</button>
-                <button type="button" aria-pressed={iconType === 'letters'} onclick={() => (iconType = 'letters')}>Letras</button>
+            <div class="seg" role="radiogroup" aria-label="Tipo de icono" use:radioGroup>
+                <button type="button" role="radio" aria-checked={iconType === 'web'} onclick={() => (iconType = 'web')}>De la web</button>
+                <button type="button" role="radio" aria-checked={iconType === 'letters'} onclick={() => (iconType = 'letters')}>Letras</button>
                 <button
                     type="button"
-                    aria-pressed={iconType === 'emoji'}
+                    role="radio"
+                    aria-checked={iconType === 'emoji'}
                     onclick={() => {
                         iconType = 'emoji'
                         setTimeout(() => emojiInput?.focus(), 50)
@@ -213,7 +290,8 @@
                 >
                 <button
                     type="button"
-                    aria-pressed={iconType === 'image'}
+                    role="radio"
+                    aria-checked={iconType === 'image'}
                     onclick={() => {
                         iconType = 'image'
                         if (!image) fileInput?.click()
@@ -223,16 +301,16 @@
             {#if iconType === 'letters'}
                 <div class="letters">
                     <input class="input short" bind:value={letters} maxlength="3" placeholder={initials(shownTitle || 'A')} aria-label="Letras del icono" />
-                    <div class="colors" role="group" aria-label="Color del icono">
+                    <div class="colors" role="radiogroup" aria-label="Color del icono" use:radioGroup>
                         {#each LETTER_COLORS as c (c)}
                             <button
                                 type="button"
+                                role="radio"
                                 class="dot"
-                                style:background={c}
                                 aria-label="Color {c}"
-                                aria-pressed={(color ?? colorFor(normalized ? domainOf(normalized) : '')) === c}
+                                aria-checked={(color ?? colorFor(normalized ? domainOf(normalized) : '')) === c}
                                 onclick={() => (color = c)}
-                            ></button>
+                            ><span style:background={c}></span></button>
                         {/each}
                     </div>
                 </div>
@@ -246,11 +324,11 @@
                         placeholder="🙂"
                         aria-label="Emoji del icono"
                     />
-                    <div class="colors" role="group" aria-label="Fondo del emoji">
-                        <button type="button" class="dot tonal" aria-label="Fondo suave" aria-pressed={!emojiColor} onclick={() => (emojiColor = undefined)}></button>
+                    <div class="colors" role="radiogroup" aria-label="Fondo del emoji" use:radioGroup>
+                        <button type="button" role="radio" class="dot tonal" aria-label="Fondo suave" aria-checked={!emojiColor} onclick={() => (emojiColor = undefined)}><span></span></button>
                         {#each EMOJI_COLORS as c (c)}
-                            <button type="button" class="dot" style:background={c} aria-label="Fondo {c}" aria-pressed={emojiColor === c} onclick={() => (emojiColor = c)}
-                            ></button>
+                            <button type="button" role="radio" class="dot" aria-label="Fondo {c}" aria-checked={emojiColor === c} onclick={() => (emojiColor = c)}
+                            ><span style:background={c}></span></button>
                         {/each}
                     </div>
                 </div>
@@ -283,11 +361,16 @@
     <div class="actions">
         {#if existing}
             <button type="button" class="btn btn-danger" onclick={remove}><Icon name="trash" size={20} />Eliminar</button>
-        {:else}
-            <button type="button" class="btn btn-text" onclick={close}>Cancelar</button>
         {/if}
         <button type="submit" class="btn btn-primary grow">Guardar</button>
     </div>
+    {#if confirmDiscard}
+        <div class="discard glass" role="alertdialog" aria-modal="true" aria-labelledby="discard-title">
+            <p id="discard-title">¿Descartar los cambios?</p>
+            <button bind:this={keepButton} type="button" class="btn btn-tonal" onclick={() => (confirmDiscard = false)}>Seguir editando</button>
+            <button type="button" class="btn btn-danger-solid" onclick={close}>Descartar</button>
+        </div>
+    {/if}
 </form>
 
 <style>
@@ -303,12 +386,29 @@
         overflow-y: auto;
         background: var(--sheet);
         color: var(--text);
-        border-radius: 28px 28px 0 0;
+        border-radius: var(--radius-card) var(--radius-card) 0 0;
         padding: 10px 24px calc(28px + env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
         gap: 18px;
-        animation: ot-sheet-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+        animation: ot-sheet-in var(--motion) var(--ease-out);
+    }
+    /* La transición solo al soltar: si está siempre, puede congelar la entrada en el móvil. */
+    .sheet.settling {
+        transition: transform 260ms var(--ease-spring);
+    }
+    .grab-zone {
+        height: var(--hit);
+        margin: -10px -24px -18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: none;
+        cursor: grab;
+        flex: none;
+    }
+    .grab-zone:active {
+        cursor: grabbing;
     }
     .grab {
         width: 40px;
@@ -323,9 +423,17 @@
         align-items: center;
         gap: 16px;
     }
+    .head-text {
+        flex: 1;
+        min-width: 0;
+    }
+    .cancel {
+        flex: none;
+        padding: 0 var(--space-2);
+    }
     .head h1 {
         margin: 0;
-        font-size: 20px;
+        font-size: var(--text-title3);
         font-weight: 600;
     }
     .head p {
@@ -360,7 +468,7 @@
         font-size: 26px;
         padding: 0;
     }
-    .dot.tonal {
+    .dot.tonal span {
         background: var(--tonal);
         box-shadow: inset 0 0 0 1.5px var(--divider);
     }
@@ -372,16 +480,25 @@
         flex: 1;
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 0;
     }
     .dot {
+        width: var(--hit);
+        height: var(--hit);
+        border: none;
+        border-radius: var(--radius-pill);
+        background: transparent;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .dot span {
         width: 28px;
         height: 28px;
-        border-radius: 14px;
-        border: none;
-        padding: 0;
+        border-radius: var(--radius-pill);
     }
-    .dot[aria-pressed='true'] {
+    .dot[aria-checked='true'] span {
         box-shadow:
             0 0 0 3px var(--sheet),
             0 0 0 5px var(--text);
@@ -399,7 +516,7 @@
         gap: 12px;
         padding: 8px 8px 8px 12px;
         border-bottom: 1px solid var(--divider);
-        font-size: 15px;
+        font-size: var(--text-subhead);
         font-weight: 500;
         color: var(--text);
     }
@@ -414,7 +531,7 @@
         text-overflow: ellipsis;
     }
     .out {
-        height: 40px;
+        min-height: var(--hit);
         padding: 0 12px;
         border: none;
         border-radius: 20px;
@@ -433,10 +550,36 @@
     }
     .actions {
         display: flex;
-        gap: 10px;
+        gap: var(--space-3);
         margin-top: 6px;
     }
     .grow {
         flex: 1;
+    }
+    .discard {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        max-width: 520px;
+        margin: 0 auto;
+        z-index: 25;
+        border-radius: 24px;
+        padding: var(--space-4);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        animation: ot-toast-in var(--motion) var(--ease-out) both;
+    }
+    .discard p {
+        margin: 0 0 var(--space-2);
+        text-align: center;
+        font-size: var(--text-body);
+        line-height: var(--leading-body);
+        font-weight: 600;
+    }
+    .btn-danger-solid {
+        background: var(--danger);
+        color: #fff;
     }
 </style>

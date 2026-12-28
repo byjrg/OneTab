@@ -1,40 +1,38 @@
 <script lang="ts">
-    let { checked = $bindable(false), label, disabled = false }: { checked?: boolean; label: string; disabled?: boolean } = $props()
+    // Interruptor visual de 51×31 (HIG); el botón es toda la fila en Ajustes.
+    let { checked, disabled = false }: { checked: boolean; disabled?: boolean } = $props()
 </script>
 
-<button type="button" role="switch" aria-checked={checked} aria-label={label} {disabled} onclick={() => (checked = !checked)}>
-    <span></span>
-</button>
+<span class="track" class:on={checked} class:disabled aria-hidden="true"><span class="thumb"></span></span>
 
 <style>
-    button {
+    .track {
         flex: none;
         position: relative;
-        width: 48px;
-        height: 28px;
-        border-radius: 14px;
-        border: none;
-        padding: 0;
+        width: 51px;
+        height: 31px;
+        border-radius: var(--radius-pill);
         background: var(--muted);
-        transition: background 0.2s;
+        transition: background var(--motion-fast) ease;
     }
-    button[aria-checked='true'] {
+    .track.on {
         background: var(--accent);
     }
-    button:disabled {
+    .track.disabled {
         opacity: 0.45;
     }
-    span {
+    .thumb {
         position: absolute;
-        left: 3px;
-        top: 3px;
-        width: 22px;
-        height: 22px;
-        border-radius: 11px;
+        left: 2px;
+        top: 2px;
+        width: 27px;
+        height: 27px;
+        border-radius: var(--radius-pill);
         background: #fff;
-        transition: transform 0.2s;
+        box-shadow: 0 2px 6px rgba(11, 23, 48, 0.25);
+        transition: transform var(--motion-fast) var(--ease-out);
     }
-    button[aria-checked='true'] span {
+    .track.on .thumb {
         transform: translateX(20px);
     }
 </style>

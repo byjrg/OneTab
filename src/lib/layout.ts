@@ -1,12 +1,12 @@
 /** Tamaño del icono según el ancho disponible y los enlaces por fila. */
 export function iconSize(width: number, perRow: number): number {
     if (!width) return 58
-    return Math.max(40, Math.min(64, Math.floor(width / perRow) - 20))
+    return Math.max(44, Math.min(64, Math.floor(width / perRow) - 20))
 }
 
 /** Alto aproximado de una fila (icono + nombre + separación). */
 export function rowHeight(icon: number, names: boolean): number {
-    return icon + (names ? 22 : 0) + 14
+    return icon + (names ? 24 : 0) + 16
 }
 
 export function chunk<T>(list: T[], size: number): T[][] {

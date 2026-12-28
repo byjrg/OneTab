@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## 4.3
+
+- Interfaz ajustada a las Human Interface Guidelines de Apple sin cambiar la identidad azul ni One UI: objetivos táctiles de 44 px, interruptor de 51×31 con toda la fila tocable, segmentados en cápsula y opciones excluyentes con semántica de radio y flechas de teclado.
+- La pulsación larga baja a 0,55 segundos y abre un menú contextual (Abrir, Editar, Organizar, Eliminar) en lugar de entrar directamente en organizar.
+- La hoja de edición se arrastra desde el asa para cerrarla y pide confirmación si hay cambios sin guardar; las carpetas crecen desde su icono y los paneles atrapan el foco y lo devuelven al cerrar.
+- La pestaña aparece sin coreografía de iconos, con una sola capa de desenfoque; puntos de página iguales y tocables; cristal flotante solo en controles sobre el contenido (menú, aviso de deshacer y barra de organizar).
+- Tokens de espacio, radio, tipografía y movimiento; forma iOS con curvatura continua; contraste de textos secundarios y acentos corregido; más contraste, menos transparencia y movimiento reducido respetados.
+- Arranque más ligero: organizar, editar, importar, bienvenida y fuentes se cargan bajo demanda; el JavaScript inicial de la pestaña baja de unos 128 KB a unos 93 KB y su CSS de unos 28 KB a unos 16 KB.
+- Iconos: la búsqueda de versiones más grandes y la copia local esperan a que la pestaña esté libre (máximo tres a la vez) y las copias guardadas tienen un presupuesto total de 2,5 MB.
+- La fuente elegida se precarga en el siguiente arranque para que el texto no cambie de fuente a mitad de pintado. El logo tiene una única fuente (`public/icon/onetab.svg`) y `dist/OneTab.zip` deja de versionarse; el `.crx` se queda porque de él dependen la instalación y la actualización automática.
+
 ## 4.2
 
 - Se quita el aviso para exportar una copia. El registro que usaba se borra.

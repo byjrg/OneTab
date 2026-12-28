@@ -5,6 +5,8 @@
 const KEY = 'faviconSources2'
 const DATA_KEY = 'faviconData2'
 const MAX_BYTES = 60_000
+/** Presupuesto total de copias guardadas: sin límite, cientos de enlaces llenarían el almacenamiento. */
+const MAX_TOTAL = 2_500_000
 
 /** dominio → número de la fuente que funcionó, o -1 si ninguna (se usan letras). */
 const known: Record<string, number> = $state({})
@@ -33,6 +35,7 @@ export async function loadFavicons() {
         if (sources) Object.assign(known, sources)
         const icons = data[DATA_KEY] as Record<string, string> | undefined
         if (icons) Object.assign(stored, icons)
+        if (pruneStored()) persistData()
         browser.storage.local.remove(['faviconSources', 'faviconSourcesAt', 'faviconData'])
         // Una vez por semana se vuelve a probar en las webs que no tenían icono.
         const at = Number(data[`${KEY}At`] ?? 0)
@@ -115,6 +118,41 @@ export function storedIcon(host: string): string | undefined {
     return stored[host]
 }
 
+/** Deja las copias guardadas dentro del presupuesto, quitando primero las más antiguas. */
+function pruneStored(keep?: string): boolean {
+    let total = 0
+    for (const copy of Object.values(stored)) total += copy.length
+    let pruned = false
+    for (const host of Object.keys(stored)) {
+        if (total <= MAX_TOTAL) break
+        if (host === keep) continue
+        total -= stored[host]?.length ?? 0
+        delete stored[host]
+        pruned = true
+    }
+    return pruned
+}
+
+/**
+ * El trabajo de red secundario (buscar un icono más grande, guardar su copia)
+ * espera a que la pestaña esté libre y nunca pasa de tres peticiones a la vez:
+ * el primer pintado y los iconos visibles van antes.
+ */
+let active = 0
+const waiters: (() => void)[] = []
+async function networkSlot(): Promise<() => void> {
+    await new Promise<void>((resolve) => {
+        if ('requestIdleCallback' in window) requestIdleCallback(() => resolve(), { timeout: 1500 })
+        else setTimeout(resolve, 700)
+    })
+    if (active >= 3) await new Promise<void>((resolve) => waiters.push(resolve))
+    active++
+    return () => {
+        active--
+        waiters.shift()?.()
+    }
+}
+
 /** Las imágenes de prueba se guardan aquí mientras cargan: si nada las referencia, el navegador puede descartarlas sin avisar. */
 const probing = new Set<HTMLImageElement>()
 
@@ -147,6 +185,7 @@ function loadSize(src: string): Promise<number> {
 export async function findBigger(host: string, url: string, currentSize: number): Promise<string | null> {
     if (probed[host] || running.has(host) || !navigator.onLine) return null
     running.add(host)
+    const release = await networkSlot()
     const list = faviconSources(url)
     // Se prueban todas a la vez; en cuanto una es de buen tamaño (128 px o más) no se espera al resto.
     const sizes: number[] = list.map(() => 0)
@@ -162,6 +201,7 @@ export async function findBigger(host: string, url: string, currentSize: number)
         })
     })
     const winner = list[best]
+    release()
     // Se marca como comprobada solo al terminar: si la pestaña se cierra a medias, se repite otro día.
     running.delete(host)
     probed[host] = true
@@ -186,6 +226,7 @@ export async function keepCopy(host: string, src: string) {
     wanted[host] = src
     if (stored[host] || fetching.has(host)) return
     fetching.add(host)
+    const release = await networkSlot()
     try {
         const res = await fetch(src, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' })
         if (!res.ok) return
@@ -199,10 +240,12 @@ export async function keepCopy(host: string, src: string) {
         })
         if (wanted[host] !== src) return
         stored[host] = copy
+        pruneStored(host)
         persistData()
     } catch {
         // el servidor no permite copiarlo: no pasa nada
     } finally {
+        release()
         fetching.delete(host)
     }
 }
@@ -214,8 +257,9 @@ const plates = new Map<string, string | null>()
  * un tono pastel algo más intenso, para que los iconos claros no se fundan con el recuadro.
  * Solo se puede leer un icono guardado dentro de la extensión; si no, devuelve null.
  */
-export function plateFor(img: HTMLImageElement): string | null {
-    const src = img.getAttribute('src') ?? ''
+export function plateFor(img: HTMLImageElement, host = ''): string | null {
+    // La clave es el dominio, no la data URL entera del icono guardado.
+    const src = host || (img.getAttribute('src') ?? '')
     if (plates.has(src)) return plates.get(src) ?? null
     let plate: string | null = null
     try {
@@ -247,6 +291,7 @@ export function plateFor(img: HTMLImageElement): string | null {
     } catch {
         plate = null // el icono viene de otra web y no deja leer sus colores
     }
+    if (plates.size >= 200) plates.delete(plates.keys().next().value as string)
     plates.set(src, plate)
     return plate
 }

@@ -1,6 +1,5 @@
 import { defaultSettings, emptyData } from './data'
 import { loadFavicons } from './favicons.svelte'
-import { fromLegacy } from './importer'
 import type { Data, Item } from './types'
 
 const KEY = 'onetab'
@@ -18,6 +17,10 @@ export const ui = $state({
     /** Panel de editar: id del elemento, 'new' para uno nuevo, o null. */
     edit: null as string | null,
     folder: null as string | null,
+    /** Centro del icono tocado, para que la carpeta crezca desde él. */
+    folderOrigin: null as null | { x: number; y: number },
+    /** Menú contextual de la pulsación larga: elemento y rectángulo del icono. */
+    contextMenu: null as null | { id: string; x: number; y: number; w: number; h: number },
     /** Panel para elegir un archivo de ajustes (se abre desde el menú de la extensión). */
     importPick: false,
     groupDialog: null as string | null,
@@ -52,6 +55,8 @@ async function migrateFromV1(): Promise<Partial<Data> | null> {
         const local = await browser.storage.local.get('syncStorage')
         const source = Object.keys(sync).length ? sync : (local.syncStorage as Record<string, unknown> | undefined)
         if (!source) return null
+        // El importador solo hace falta en la migración de la 1.x: fuera del arranque.
+        const { fromLegacy } = await import('./importer')
         const result = fromLegacy(source)
         if (!result.items.length) return null
         return {
@@ -66,8 +71,8 @@ async function migrateFromV1(): Promise<Partial<Data> | null> {
 }
 
 export async function load(): Promise<void> {
-    await loadFavicons()
-    const got = await browser.storage.local.get([KEY, OLD_BACKUP_KEY])
+    // Iconos y datos se leen a la vez: una espera menos antes del primer pintado.
+    const [, got] = await Promise.all([loadFavicons(), browser.storage.local.get([KEY, OLD_BACKUP_KEY])])
     const stored = got[KEY] as (Partial<Data> & { writer?: string }) | undefined
     if (stored?.version === 2) {
         apply(stored)

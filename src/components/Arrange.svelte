@@ -67,6 +67,7 @@
         if (!drag.started) {
             if (Math.hypot(e.clientX - startX, e.clientY - startY) < 8) return
             drag.started = true
+            navigator.vibrate?.(10)
             autoScroll()
         }
         hitTest(e.clientX, e.clientY)
@@ -83,6 +84,7 @@
         // Un toque sin arrastrar se abre en el evento click (más abajo), que llega después de levantar el dedo.
         if (!d.started) return
         draggedAt = Date.now()
+        navigator.vibrate?.(d.merge ? 18 : 8)
         if (d.merge) mergeInto(db.items, d.id, d.merge)
     }
 
@@ -278,7 +280,7 @@
         </section>
     {/if}
 
-    <nav class="bar" aria-label="Acciones">
+    <nav class="bar glass" aria-label="Acciones">
         <p>
             {grouped
                 ? 'Arrastra un enlace a otro grupo para moverlo. Usa los puntos para ordenar los grupos.'
@@ -308,7 +310,7 @@
     }
     .card {
         background: var(--surface);
-        border-radius: 28px;
+        border-radius: var(--radius-card);
         box-shadow: var(--shadow);
     }
     .main {
@@ -321,7 +323,7 @@
     .grid {
         display: grid;
         grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-        row-gap: 14px;
+        row-gap: var(--space-4);
     }
     .scroll {
         flex: 1;
@@ -340,7 +342,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 7px;
+        gap: var(--space-2);
         min-width: 0;
         max-width: 100%;
         padding: 0;
@@ -357,7 +359,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 7px;
+        gap: var(--space-2);
         min-width: 0;
         max-width: 100%;
         padding: 0;
@@ -374,6 +376,24 @@
     .tile.ghosted {
         opacity: 0.25;
     }
+    @keyframes ot-jiggle {
+        from {
+            transform: rotate(-0.7deg);
+        }
+        to {
+            transform: rotate(0.7deg);
+        }
+    }
+    /* Solo tiembla el icono: la casilla y el «−» quedan quietos para poder tocarlos. */
+    .cell:nth-child(odd) .pick .icon {
+        animation: ot-jiggle 0.28s ease-in-out infinite alternate;
+    }
+    .cell:nth-child(even) .pick .icon {
+        animation: ot-jiggle 0.28s ease-in-out -0.14s infinite alternate-reverse;
+    }
+    .dragging .pick .icon {
+        animation: none;
+    }
     .tile.target .icon {
         transform: scale(1.12);
         filter: drop-shadow(0 0 0 var(--accent)) drop-shadow(0 6px 14px rgba(30, 70, 150, 0.35));
@@ -383,7 +403,7 @@
         transition: transform 0.15s;
     }
     .name {
-        font-size: 12px;
+        font-size: var(--text-caption);
         font-weight: var(--font-weight);
         max-width: 100%;
         padding: 0 2px;
@@ -411,7 +431,7 @@
     .remove::after {
         content: '';
         position: absolute;
-        inset: -6px;
+        inset: -10px;
     }
     .add {
         cursor: pointer;
@@ -433,7 +453,7 @@
         padding: calc(24px + env(safe-area-inset-top)) 16px 76px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: var(--space-4);
         -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 84px), transparent calc(100% - 14px));
         mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 84px), transparent calc(100% - 14px));
     }
@@ -459,12 +479,12 @@
     .ghead h2 {
         flex: 1;
         margin: 0;
-        font-size: 15px;
+        font-size: var(--text-subhead);
         font-weight: 600;
     }
     .grip {
-        width: 32px;
-        height: 40px;
+        width: var(--hit);
+        height: var(--hit);
         border: none;
         background: transparent;
         padding: 0;
@@ -476,8 +496,8 @@
         cursor: grab;
     }
     .rename {
-        width: 40px;
-        height: 40px;
+        width: var(--hit);
+        height: var(--hit);
         border: none;
         border-radius: 20px;
         background: transparent;
@@ -490,9 +510,9 @@
         flex: none;
         height: 64px;
         border: 2px dashed var(--dashed);
-        border-radius: 28px;
+        border-radius: var(--radius-card);
         background: transparent;
-        font-size: 15px;
+        font-size: var(--text-subhead);
         font-weight: 600;
         color: var(--accent-text);
         display: flex;
@@ -504,19 +524,21 @@
         flex: none;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: var(--space-3);
+        border-radius: 32px;
+        padding: var(--space-2);
     }
     .bar p {
         flex: 1;
-        margin: 0 0 0 8px;
-        font-size: 13px;
+        margin: 0 0 0 var(--space-3);
+        font-size: var(--text-footnote);
         line-height: 1.35;
         color: var(--soft);
     }
     .done {
         flex: none;
         height: 56px;
-        border-radius: 28px;
+        border-radius: var(--radius-card);
         padding: 0 28px;
     }
     .ghost {

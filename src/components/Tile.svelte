@@ -5,8 +5,8 @@
 
     let { item, size }: { item: Item; size: number } = $props()
 
-    // Mantener pulsado un icono 1 segundo abre el modo organizar.
-    const HOLD_MS = 1000
+    // Mantener pulsado un icono abre su menú contextual, como en iOS.
+    const HOLD_MS = 550
     let pressing = $state(false)
     let timer: ReturnType<typeof setTimeout> | undefined
     let startX = 0
@@ -22,13 +22,14 @@
         startY = e.clientY
         pressing = true
         clearTimeout(timer)
+        const el = e.currentTarget as HTMLElement
         timer = setTimeout(() => {
             fired = true
             pressing = false
-            navigator.vibrate?.(25)
+            navigator.vibrate?.(15)
             swallowNextTap()
-            ui.folder = null
-            ui.screen = 'arrange'
+            const r = el.getBoundingClientRect()
+            ui.contextMenu = { id: item.id, x: r.left, y: r.top, w: r.width, h: r.height }
         }, HOLD_MS)
     }
 
@@ -77,7 +78,11 @@
             fired = false
             return
         }
-        if (item.type === 'folder') ui.folder = item.id
+        if (item.type === 'folder') {
+            const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+            ui.folderOrigin = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+            ui.folder = item.id
+        }
     }
 
     function contextmenu(e: Event) {
@@ -137,7 +142,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 7px;
+        gap: var(--space-2);
         width: 100%;
         min-width: 0;
         min-height: 44px;
@@ -156,18 +161,19 @@
             filter 0.18s ease;
     }
     .tile:active .icon {
-        transform: scale(0.92);
+        transform: scale(0.96);
     }
     /* Durante la pulsación larga el icono se encoge despacio: así se ve que va a pasar algo. */
     .tile.pressing .icon {
-        transform: scale(0.84);
+        transform: scale(0.9);
         filter: brightness(0.92);
         transition:
-            transform 1s cubic-bezier(0.3, 0, 0.2, 1),
-            filter 1s linear;
+            transform 550ms cubic-bezier(0.3, 0, 0.2, 1),
+            filter 550ms linear;
     }
     .name {
-        font-size: 12px;
+        font-size: var(--text-caption);
+        line-height: var(--leading-caption);
         font-weight: var(--font-weight);
         max-width: 100%;
         padding: 0 2px;

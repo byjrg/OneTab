@@ -23,8 +23,9 @@
         if (pager) page = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth))
     }
 
-    // Retraso escalonado de la aparición de cada icono (solo la primera vez que se pinta la pantalla).
-    const delay = (i: number) => `${Math.min(i, 20) * 11}ms`
+    function goToPage(i: number) {
+        pager?.scrollTo({ left: i * pager.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    }
 </script>
 
 <!-- La pantalla solo muestra los enlaces: las opciones están en el botón de la extensión
@@ -34,12 +35,12 @@
 
     {#if grouped}
         <div class="groups" bind:clientWidth={gridWidth}>
-            {#each groups as group, gi (group.id)}
-                <section class="card group" aria-labelledby="g-{group.id}" style:--d={delay(gi * 2)}>
+            {#each groups as group (group.id)}
+                <section class="card group" aria-labelledby="g-{group.id}" >
                     <h2 id="g-{group.id}">{group.title}</h2>
                     <div class="grid">
-                        {#each group.items as item, i (item.id)}
-                            <div class="cell" style:--d={delay(gi * 2 + i)}><Tile {item} size={icon} /></div>
+                        {#each group.items as item (item.id)}
+                            <div class="cell"><Tile {item} size={icon} /></div>
                         {/each}
                     </div>
                 </section>
@@ -50,15 +51,19 @@
             <div class="pager" class:paged={pages.length > 1} bind:this={pager} onscroll={onPagerScroll} bind:clientWidth={gridWidth} bind:clientHeight={gridHeight}>
                 {#each pages as list, p (p)}
                     <div class="grid page" class:fill={!s.pages}>
-                        {#each list as item, i (item.id)}
-                            <div class="cell" style:--d={delay(p === 0 ? i : 0)}><Tile {item} size={icon} /></div>
+                        {#each list as item (item.id)}
+                            <div class="cell"><Tile {item} size={icon} /></div>
                         {/each}
                     </div>
                 {/each}
             </div>
             {#if pages.length > 1}
-                <div class="pagedots" aria-hidden="true">
-                    {#each pages as _, i (i)}<span class:on={i === page}></span>{/each}
+                <div class="pagedots" role="group" aria-label="Página {page + 1} de {pages.length}">
+                    {#each pages as _, i (i)}
+                        <button type="button" aria-label="Ir a la página {i + 1}" aria-current={i === page ? 'page' : undefined} onclick={() => goToPage(i)}>
+                            <span class:on={i === page}></span>
+                        </button>
+                    {/each}
                 </div>
             {/if}
         </section>
@@ -76,7 +81,7 @@
     }
     .card {
         background: var(--surface);
-        border-radius: 28px;
+        border-radius: var(--radius-card);
         box-shadow: var(--shadow);
     }
     /* Recuadro simétrico: el mismo margen arriba y abajo y el mismo relleno. */
@@ -87,7 +92,7 @@
         padding: 28px 8px;
         display: flex;
         flex-direction: column;
-        animation: ot-card-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation: ot-fade-in var(--motion-fast) ease-out both;
     }
     .pager {
         flex: 1;
@@ -105,7 +110,7 @@
     .grid {
         display: grid;
         grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-        row-gap: 14px;
+        row-gap: var(--space-4);
         justify-items: center;
     }
     .cell {
@@ -113,8 +118,6 @@
         justify-content: center;
         width: 100%;
         min-width: 0;
-        animation: ot-tile-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-        animation-delay: var(--d, 0ms);
     }
     .page {
         flex: none;
@@ -130,22 +133,29 @@
     .pagedots {
         display: flex;
         justify-content: center;
-        gap: 6px;
-        padding-top: 10px;
+        margin-bottom: -12px;
+    }
+    .pagedots button {
+        width: var(--hit);
+        height: var(--hit);
+        border: none;
+        background: transparent;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
     .pagedots span {
-        width: 6px;
-        height: 6px;
-        border-radius: 3px;
+        width: 7px;
+        height: 7px;
+        border-radius: var(--radius-pill);
         background: var(--muted);
-        opacity: 0.5;
+        opacity: 0.45;
         transition:
-            width 0.25s ease,
-            background 0.25s ease,
-            opacity 0.25s ease;
+            background var(--motion-fast) ease,
+            opacity var(--motion-fast) ease;
     }
     .pagedots span.on {
-        width: 16px;
         opacity: 1;
         background: var(--accent);
     }
@@ -158,7 +168,7 @@
         padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: var(--space-4);
         -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 24px), transparent 100%);
         mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 24px), transparent 100%);
     }
@@ -169,12 +179,13 @@
     .group {
         flex: none;
         padding: 14px 8px 18px;
-        animation: ot-card-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation: ot-fade-in var(--motion-fast) ease-out both;
         animation-delay: var(--d, 0ms);
     }
     .group h2 {
-        margin: 0 12px 14px;
-        font-size: 15px;
+        margin: 0 12px var(--space-4);
+        font-size: var(--text-subhead);
+        line-height: var(--leading-subhead);
         font-weight: 600;
     }
 </style>

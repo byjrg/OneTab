@@ -1,6 +1,7 @@
 <script lang="ts">
     import { ui } from '../lib/store.svelte'
     import Icon from './Icon.svelte'
+    import { modal } from '../lib/modal'
 
     // Se abre desde el menú de la extensión: allí no se puede elegir un archivo
     // (el menú se cierra al abrir el selector), así que se hace en la pestaña.
@@ -21,7 +22,7 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && close()} />
 
 <button class="scrim" type="button" aria-label="Cerrar" onclick={() => Date.now() - openedAt > 400 && close()}></button>
-<div class="panel" role="dialog" aria-modal="true" aria-labelledby="ip-title">
+<div class="panel" role="dialog" tabindex="-1" aria-modal="true" use:modal aria-labelledby="ip-title">
     <span class="badge"><Icon name="import" size={24} /></span>
     <h2 id="ip-title" class="panel-title">Importar ajustes</h2>
     <p>Elige un archivo de copia de OneTab. Antes de aplicar nada verás lo que contiene.</p>
@@ -52,7 +53,7 @@
     p {
         margin: 0 0 4px;
         text-align: center;
-        font-size: 15px;
+        font-size: var(--text-subhead);
         line-height: 1.45;
         color: var(--soft);
     }

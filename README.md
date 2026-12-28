@@ -1,6 +1,6 @@
-# OneTab 4.2
+# OneTab 4.3
 
-<img src="src/assets/onetab.svg" width="96" alt="Logotipo de OneTab">
+<img src="public/icon/onetab.svg" width="96" alt="Logotipo de OneTab">
 
 Página de nueva pestaña con estilo One UI para navegadores Chromium en Android que admiten extensiones, como Brave. Muestra tus enlaces favoritos, a un toque, sobre un fondo azul fijo, en claro o en oscuro. También funciona en Chromium de escritorio.
 
@@ -26,12 +26,13 @@ Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpet
   - fuente;
   - enlaces por fila, varias páginas, grupos, nombres visibles y abrir en pestaña nueva;
   - copia de seguridad.
-- **Organizar:** mantén pulsado un enlace 1 segundo. Una vez dentro:
+- **Menú de un enlace:** mantén pulsado un enlace o una carpeta para abrirlo, editarlo, organizarlo o eliminarlo.
+- **Organizar:** desde ese menú o desde las opciones. Una vez dentro:
   - arrastra para mover;
   - suelta un enlace sobre otro para crear una carpeta;
   - toca uno para editarlo;
   - quítalo con «−», con cinco segundos para deshacer.
-- **Carpetas:** se abren en el centro, con el fondo difuminado, y se cierran al tocar fuera.
+- **Carpetas:** crecen desde su icono, con el fondo difuminado, y se cierran al tocar fuera.
 - **Grupos** opcionales para ordenar los enlaces por temas, con su propio modo organizar.
 - **Panel de edición** con nombre, dirección (con botón para pegar el enlace que hayas copiado), grupo e icono. El icono puede ser:
   - el de la web;
@@ -40,7 +41,7 @@ Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpet
   - una imagen tuya, por ejemplo de la galería.
 - **Fuentes:** la del sistema, nueve incluidas que funcionan sin conexión, y cualquier otra de Google Fonts, que se descarga una sola vez.
 - **Copia de seguridad:** exporta e importa un archivo JSON.
-- **Animaciones** suaves al abrir, al cambiar de pantalla y en cada acción. Se desactivan si el sistema pide reducir el movimiento.
+- **Animaciones** contenidas: la pestaña aparece al momento y el movimiento se reserva para carpetas, menús y paneles. Se desactivan si el sistema pide reducir el movimiento; también se respetan más contraste y menos transparencia.
 
 ## Privacidad
 

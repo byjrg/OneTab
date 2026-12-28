@@ -57,7 +57,7 @@ async function addFace(family: string, source: string | ArrayBuffer, weight: Fon
     if (loaded.has(key)) return
     loaded.add(key)
     try {
-        const face = new FontFace(family, typeof source === 'string' ? `url(${source})` : source, { weight: String(weight) })
+        const face = new FontFace(family, typeof source === 'string' ? `url(${source})` : source, { weight: String(weight), display: 'swap' })
         document.fonts.add(await face.load())
     } catch {
         loaded.delete(key)

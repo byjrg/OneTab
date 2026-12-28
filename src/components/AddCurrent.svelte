@@ -91,19 +91,19 @@
 <style>
     .card {
         background: var(--card);
-        border-radius: 28px;
+        border-radius: var(--radius-card);
     }
     .add {
         padding: 16px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
-        animation: ot-card-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        gap: var(--space-4);
+        animation: ot-card-in var(--motion) var(--ease-out) both;
     }
     .top {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: var(--space-4);
     }
     .info {
         flex: 1;
@@ -114,19 +114,19 @@
     }
     .name-in {
         margin: 0;
-        height: 40px;
-        font-size: 16px;
+        height: var(--hit);
+        font-size: var(--text-callout);
         font-weight: 600;
     }
     .name {
-        font-size: 16px;
+        font-size: var(--text-callout);
         font-weight: 600;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
     .host {
-        font-size: 13px;
+        font-size: var(--text-footnote);
         color: var(--soft);
         padding-left: 4px;
         white-space: nowrap;
@@ -137,14 +137,14 @@
         display: flex;
         align-items: center;
         gap: 4px;
-        font-size: 13px;
+        font-size: var(--text-footnote);
         font-weight: 600;
         color: var(--accent-text);
         animation: ot-fade-in 0.2s ease both;
     }
     .bottom {
         display: flex;
-        gap: 10px;
+        gap: var(--space-3);
     }
     .bottom .input {
         margin: 0;
