@@ -12,6 +12,7 @@
     import { radioGroup } from '../lib/radio'
 
     const s = $derived(db.settings)
+    const version = browser.runtime.getManifest().version
     let exported = $state(false)
 
     const SQ36 =
@@ -166,7 +167,7 @@
     </section>
 
     <p class="foot">
-        OneTab 4.3
+        OneTab {version}
     </p>
 </main>
 

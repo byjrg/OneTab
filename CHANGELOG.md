@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 4.4
+
+- Robustez, sin cambios en la interfaz: guardar ya no puede fallar en silencio. Al ocultar o cerrar la página se guarda al momento, sin esperar al temporizador, y si el guardado falla (por ejemplo, por cuota llena) aparece un aviso y queda pendiente de reintento.
+- Lo guardado y los archivos de copia se sanean al entrar: ids duplicados, carpetas huérfanas o de un solo enlace, ajustes fuera de rango e iconos desproporcionados se reparan o se descartan en lugar de romper la rejilla. Al añadir enlaces desde una copia, los ids se regeneran para no chocar con los que ya hubiera.
+- Publicar una versión es un solo comando (`npm run release`): tipos, pruebas, subida del número en todos los sitios, compilación, firma y verificación. El pie del menú lee la versión del manifiesto.
+
 ## 4.3
 
 - Interfaz ajustada a las Human Interface Guidelines de Apple sin cambiar la identidad azul ni One UI: objetivos táctiles de 44 px, interruptor de 51×31 con toda la fila tocable, segmentados en cápsula y opciones excluyentes con semántica de radio y flechas de teclado.

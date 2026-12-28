@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte'
     import Settings from './components/Settings.svelte'
+    import Toast from './components/Toast.svelte'
     import { useAppearance } from './lib/appearance.svelte'
     import { autosave, load, ui } from './lib/store.svelte'
     import { lazyComponent } from './lib/lazy.svelte'
@@ -31,4 +32,5 @@
             {/if}
         </div>
     {/key}
+    {#if ui.toast}<Toast />{/if}
 {/if}

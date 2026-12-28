@@ -1,4 +1,4 @@
-# OneTab 4.3
+# OneTab 4.4
 
 <img src="public/icon/onetab.svg" width="96" alt="Logotipo de OneTab">
 
@@ -65,13 +65,12 @@ npm test         # pruebas
 npm run build    # extensión lista en output/chrome-mv3
 ```
 
-Para publicar una versión:
+Para publicar una versión, escribe primero su sección en `CHANGELOG.md` y luego:
 
-1. Cambia el número en `wxt.config.ts`, `updates.xml`, `package.json` y el pie del menú (`Settings.svelte`). Las versiones tienen un solo decimal: 2.0, 2.1…
-2. Firma la carpeta compilada con la clave de siempre para que el ID de la extensión no cambie:
-   ```sh
-   npx crx3 -p OneTab-key.pem -o dist/OneTab.crx output/chrome-mv3
-   ```
-3. Actualiza el título de este README con la versión nueva.
+```sh
+npm run release -- 4.4 --key ruta/a/OneTab-key.pem
+```
+
+El script pasa tipos y pruebas, sube el número en todos los sitios donde vive (las versiones tienen un solo decimal: 2.0, 2.1…), compila, firma `dist/OneTab.crx` con la clave de siempre para que el ID de la extensión no cambie y verifica la firma y el ID contra `updates.xml`. Después se sube el código, el `.crx` y por último `updates.xml`, en ese orden.
 
 La clave privada (`*.pem`) nunca se sube al repositorio.

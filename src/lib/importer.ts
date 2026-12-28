@@ -1,4 +1,5 @@
 import { DEFAULT_GROUP, defaultSettings, normalizeUrl, renumber, topLevel, uid } from './data'
+import { sanitizeData, sanitizeSettings } from './sanitize'
 import type { Data, FontWeight, Group, Item, LinkItem, Settings } from './types'
 
 export interface ImportResult {
@@ -44,17 +45,20 @@ function count(groups: Group[], items: Item[], settings?: Partial<Settings>): Im
 }
 
 function fromOneTab(data: Obj): ImportResult {
-    const d = data as unknown as Partial<Data>
-    const groups = Array.isArray(d.groups) && d.groups.length ? d.groups.filter((g) => isObj(g) && g.id) : [{ ...DEFAULT_GROUP }]
-    const groupIds = new Set(groups.map((g) => g.id))
-    const items = (Array.isArray(d.items) ? d.items : []).filter(
-        (i): i is Item => isObj(i) && typeof i.id === 'string' && (i.type === 'folder' || (i.type === 'link' && !!normalizeUrl(str(i.url)))),
-    )
-    const first = groups[0] ?? { ...DEFAULT_GROUP }
-    for (const item of items) if (!groupIds.has(item.group)) item.group = first.id
-    const settings = isObj(d.settings) ? (d.settings as Partial<Settings>) : undefined
-    if (settings?.font?.custom) delete settings.font.custom // las fuentes descargadas no viajan en el archivo
-    return count(groups, items, settings)
+    // Todo lo que entra de un archivo pasa por el saneamiento: ids únicos,
+    // padres que existen, ajustes dentro de rango e iconos con tamaño sano.
+    const clean = sanitizeData(data)
+    let settings: Partial<Settings> | undefined
+    if (isObj(data.settings)) {
+        // Solo viajan los ajustes que el archivo trae; el resto conserva lo que haya.
+        const sane = sanitizeSettings(data.settings)
+        settings = {}
+        for (const key of Object.keys(sane) as (keyof Settings)[]) {
+            if (key in data.settings) (settings as Record<string, unknown>)[key] = sane[key]
+        }
+        if (settings.font?.custom) delete settings.font.custom // las fuentes descargadas no viajan en el archivo
+    }
+    return count(clean.groups, clean.items, settings)
 }
 
 interface LegacyLink {

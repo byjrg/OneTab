@@ -22,7 +22,7 @@
     })
 
     function undo() {
-        if (!toast) return
+        if (!toast?.undo) return
         db.items = toast.undo
         ui.toast = null
     }
@@ -31,7 +31,7 @@
 {#if toast}
     <div class="toast glass" role="status">
         <span class="text">{toast.text}</span>
-        <button type="button" onclick={undo}>Deshacer</button>
+        {#if toast.undo}<button type="button" onclick={undo}>Deshacer</button>{/if}
         <span class="ring" aria-label="{secs} segundos">
             <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
                 <circle cx="18" cy="18" r="14" fill="none" stroke="var(--toast-track)" stroke-width="3" />

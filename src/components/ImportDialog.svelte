@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { defaultSettings, renumber, topLevel } from '../lib/data'
+    import { defaultSettings, renumber, topLevel, uid } from '../lib/data'
     import { parseSettingsFile, type ImportResult } from '../lib/importer'
     import { db, ui } from '../lib/store.svelte'
     import Icon from './Icon.svelte'
@@ -32,12 +32,18 @@
             const same = db.groups.find((x) => x.title.toLowerCase() === g.title.toLowerCase())
             if (same) map.set(g.id, same.id)
             else {
-                db.groups.push(g)
-                map.set(g.id, g.id)
+                // Id nuevo: el del archivo puede chocar con un grupo que ya exista.
+                const fresh = { ...g, id: uid('g') }
+                db.groups.push(fresh)
+                map.set(g.id, fresh.id)
             }
         }
         const offset = topLevel(db.items).length
+        const idMap = new Map<string, string>()
+        for (const item of result.items) idMap.set(item.id, uid(item.type === 'folder' ? 'f' : 'i'))
         for (const item of result.items) {
+            item.id = idMap.get(item.id) ?? item.id
+            if (item.type === 'link' && item.parent) item.parent = idMap.get(item.parent)
             item.group = map.get(item.group) ?? db.groups[0]?.id ?? item.group
             if (!item.parent) item.order += offset
             db.items.push(item)
