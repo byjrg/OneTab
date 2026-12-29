@@ -102,6 +102,12 @@ a {
     outline-offset: 2px;
 }
 
+/* Los paneles reciben el foco al abrirse para la navegación con teclado,
+   pero su contenedor no debe pintar el anillo: solo lo pintan los controles. */
+[tabindex='-1']:focus {
+    outline: none;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;

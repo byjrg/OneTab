@@ -3,6 +3,7 @@
 ## 5.2
 
 - Nuevo ajuste opcional «Dock de imprescindibles», apagado de serie: hasta cinco enlaces o carpetas fijados con pulsación larga («Fijar en el dock») viven en una barra de cristal flotante abajo, siempre visible en inicio y también con páginas. El fijado sale de la rejilla y vuelve a su grupo al quitarlo o al apagar el dock.
+- Fuera la línea azul que a veces rodeaba el menú contextual y demás paneles: era el anillo de foco del contenedor al abrirse; ahora solo lo pintan los controles al navegar con teclado.
 - Con Grupos activado, los grupos viven ahora en una sola tarjeta con cabeceras reforzadas (título en negrita con barrita de acento) en lugar de una tarjeta por grupo: entra una fila más sin scroll y cada grupo se localiza igual de bien.
 
 ## 5.1
