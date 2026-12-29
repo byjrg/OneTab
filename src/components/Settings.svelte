@@ -1,10 +1,10 @@
 <script lang="ts">
-    import { ACCENTS, PALETTES } from '../lib/data'
+    import { ACCENTS, WALLPAPERS } from '../lib/data'
     import { fontLabel } from '../lib/fonts'
     import { exportData } from '../lib/importer'
     import { db, ui } from '../lib/store.svelte'
     import { openOneTab } from '../lib/open'
-    import type { IconShape, StyleMode, Theme } from '../lib/types'
+    import type { IconShape, Theme, WallpaperKind } from '../lib/types'
     import logo from '../../public/icon/onetab.svg?raw'
     import AddCurrent from './AddCurrent.svelte'
     import Icon from './Icon.svelte'
@@ -12,16 +12,17 @@
     import { radioGroup } from '../lib/radio'
 
     const s = $derived(db.settings)
+    const currentWallpaper = $derived(WALLPAPERS.find((w) => w.value === s.wallpaper) ?? WALLPAPERS[0]!)
+    // Qué galería de fondos se está mirando; empieza en la del fondo elegido y
+    // cambiar de galería no cambia el fondo hasta tocar una miniatura.
+    let wallpaperKind = $state<WallpaperKind | null>(null)
+    const shownKind = $derived(wallpaperKind ?? currentWallpaper.kind)
     const version = browser.runtime.getManifest().version
     let exported = $state(false)
 
     const SQ36 =
         'M36 18 L35.9 21.8 L35.8 24.1 L35.5 25.9 L35.1 27.5 L34.6 28.9 L33.9 30.2 L33.2 31.3 L32.3 32.3 L31.3 33.2 L30.2 33.9 L28.9 34.6 L27.5 35.1 L25.9 35.5 L24.1 35.8 L21.8 35.9 L18 36 L14.2 35.9 L11.9 35.8 L10.1 35.5 L8.5 35.1 L7.1 34.6 L5.8 33.9 L4.7 33.2 L3.7 32.3 L2.8 31.3 L2.1 30.2 L1.4 28.9 L0.9 27.5 L0.5 25.9 L0.2 24.1 L0.1 21.8 L0 18 L0.1 14.2 L0.2 11.9 L0.5 10.1 L0.9 8.5 L1.4 7.1 L2.1 5.8 L2.8 4.7 L3.7 3.7 L4.7 2.8 L5.8 2.1 L7.1 1.4 L8.5 0.9 L10.1 0.5 L11.9 0.2 L14.2 0.1 L18 0 L21.8 0.1 L24.1 0.2 L25.9 0.5 L27.5 0.9 L28.9 1.4 L30.2 2.1 L31.3 2.8 L32.3 3.7 L33.2 4.7 L33.9 5.8 L34.6 7.1 L35.1 8.5 L35.5 10.1 L35.8 11.9 L35.9 14.2 Z'
 
-    const STYLES: [StyleMode, string][] = [
-        ['clasico', 'Clásico'],
-        ['crystal', 'CrystalOS'],
-    ]
     const THEMES: [Theme, string][] = [
         ['system', 'Sistema'],
         ['light', 'Claro'],
@@ -76,57 +77,69 @@
         <h2>Apariencia</h2>
         <div class="card pad col">
             <div class="col8">
-                <span class="label">Estilo</span>
-                <div class="seg" role="radiogroup" aria-label="Estilo" use:radioGroup>
-                    {#each STYLES as [value, text] (value)}
-                        <button type="button" role="radio" aria-checked={s.style === value} onclick={() => (s.style = value)}>{text}</button>
-                    {/each}
-                </div>
-            </div>
-            <div class="col8">
-                <span class="label">Fondo</span>
-                <div class="seg" role="radiogroup" aria-label="Fondo" use:radioGroup>
+                <span class="label">Tema</span>
+                <div class="seg" role="radiogroup" aria-label="Tema" use:radioGroup>
                     {#each THEMES as [value, text] (value)}
                         <button type="button" role="radio" aria-checked={s.theme === value} onclick={() => (s.theme = value)}>{text}</button>
                     {/each}
                 </div>
             </div>
-            {#if s.style === 'crystal'}
-                <div class="col8">
-                    <span class="label">Paleta</span>
-                    <div class="palettes" role="radiogroup" aria-label="Paleta de CrystalOS" use:radioGroup>
-                        {#each PALETTES as pal (pal.value)}
-                            <button
-                                type="button"
-                                role="radio"
-                                aria-label="Paleta {pal.name}"
-                                aria-checked={s.palette === pal.value}
-                                onclick={() => (s.palette = pal.value)}
-                            >
-                                <span class="swatch" style:background="linear-gradient(115deg, {pal.day} 50%, {pal.night} 50%)"></span>
-                                {pal.name}
-                            </button>
-                        {/each}
-                    </div>
+            <div class="col8">
+                <span class="label">Fondo de pantalla</span>
+                <div class="seg" role="radiogroup" aria-label="Tipo de fondo" use:radioGroup>
+                    <button type="button" role="radio" aria-checked={shownKind === 'solid'} onclick={() => (wallpaperKind = 'solid')}>Sólido</button>
+                    <button type="button" role="radio" aria-checked={shownKind === 'gradient'} onclick={() => (wallpaperKind = 'gradient')}>Degradado</button>
                 </div>
-            {/if}
-            {#if s.style === 'clasico'}
-            <div class="row">
+                <div class="wallpapers" role="radiogroup" aria-label="Fondo de pantalla" use:radioGroup>
+                    {#each WALLPAPERS.filter((w) => w.kind === shownKind) as wp (wp.value)}
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-label="Fondo {wp.name}"
+                            aria-checked={s.wallpaper === wp.value}
+                            onclick={() => (s.wallpaper = wp.value)}
+                        >
+                            <span
+                                class="thumb"
+                                style:background="linear-gradient(120deg, {wp.day[0]}, {wp.day[1]} 55%, {wp.night[1]} 55%, {wp.night[2]})"
+                            ></span>
+                            {wp.name}
+                        </button>
+                    {/each}
+                </div>
+            </div>
+            <div class="col8">
                 <span class="label">Color</span>
                 <div class="accents" role="radiogroup" aria-label="Color de acento" use:radioGroup>
+                    <button
+                        type="button"
+                        role="radio"
+                        aria-label="Automático, según el fondo"
+                        aria-checked={s.accentAuto}
+                        style:--c={currentWallpaper.accentDay}
+                        onclick={() => (s.accentAuto = true)}
+                    >
+                        <span style:background="linear-gradient(120deg, {currentWallpaper.accentDay} 50%, {currentWallpaper.accentNight} 50%)"></span>
+                        Auto
+                    </button>
                     {#each ACCENTS as a (a.value)}
                         <button
                             type="button"
                             role="radio"
                             aria-label={a.name}
-                            aria-checked={s.accent === a.value}
+                            aria-checked={!s.accentAuto && s.accent === a.value}
                             style:--c={a.value}
-                            onclick={() => (s.accent = a.value)}
-                        ><span style:background={a.value}></span></button>
+                            onclick={() => {
+                                s.accent = a.value
+                                s.accentAuto = false
+                            }}
+                        >
+                            <span style:background={a.value}></span>
+                            {a.short}
+                        </button>
                     {/each}
                 </div>
             </div>
-            {/if}
             <div class="col8">
                 <span class="label">Forma de los iconos</span>
                 <div class="shapes" role="radiogroup" aria-label="Forma de los iconos" use:radioGroup>
@@ -345,40 +358,14 @@
     }
     .accents {
         display: flex;
-        gap: 2px;
-        margin-right: -6px;
-    }
-    .accents button {
-        width: var(--hit);
-        height: var(--hit);
-        border: none;
-        border-radius: var(--radius-pill);
-        background: transparent;
-        padding: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .accents button span {
-        width: 32px;
-        height: 32px;
-        border-radius: var(--radius-pill);
-    }
-    .accents button[aria-checked='true'] span {
-        border: 3px solid var(--card);
-        box-shadow: 0 0 0 2px var(--c);
-    }
-    .palettes {
-        display: flex;
-        flex-wrap: wrap;
         gap: 4px;
     }
-    .palettes button {
-        min-width: var(--hit);
+    .accents button {
+        flex: 1;
         min-height: var(--hit);
         border: none;
         background: transparent;
-        padding: 4px 6px;
+        padding: 0;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -386,17 +373,49 @@
         font-size: var(--text-caption);
         color: var(--muted);
     }
-    .palettes .swatch {
-        width: 40px;
-        height: 40px;
-        border-radius: 36%;
+    .accents button span {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-pill);
         box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
     }
-    .palettes button[aria-checked='true'] {
+    .accents button[aria-checked='true'] {
         color: var(--text);
         font-weight: 600;
     }
-    .palettes button[aria-checked='true'] .swatch {
+    .accents button[aria-checked='true'] span {
+        box-shadow:
+            0 0 0 2px var(--card),
+            0 0 0 4px var(--c);
+    }
+    .wallpapers {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+    .wallpapers button {
+        min-height: var(--hit);
+        border: none;
+        background: transparent;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        font-size: var(--text-caption);
+        color: var(--muted);
+    }
+    .wallpapers .thumb {
+        width: 100%;
+        height: 46px;
+        border-radius: var(--radius-control);
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+    .wallpapers button[aria-checked='true'] {
+        color: var(--text);
+        font-weight: 600;
+    }
+    .wallpapers button[aria-checked='true'] .thumb {
         box-shadow:
             0 0 0 2px var(--card),
             0 0 0 4px var(--accent);

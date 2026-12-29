@@ -1,27 +1,27 @@
-# OneTab 5.0
+# OneTab 5.1
 
 <img src="public/icon/onetab.svg" width="96" alt="Logotipo de OneTab">
 
-Página de nueva pestaña con estilo One UI para navegadores Chromium en Android que admiten extensiones, como Brave. Muestra tus enlaces favoritos, a un toque, en claro o en oscuro, con dos estilos: Clásico, sobre el fondo azul de siempre, y CrystalOS, con cristal translúcido sobre un degradado. También funciona en Chromium de escritorio.
+Página de nueva pestaña con estilo One UI para navegadores Chromium en Android que admiten extensiones. Muestra tus enlaces favoritos, a un toque, en claro o en oscuro, sobre el fondo de pantalla que elijas: sólidos suaves o degradados predefinidos, cada uno con su mitad de día y su mitad de noche y con su color de acento a juego. También funciona en Chromium de escritorio.
 
 Se distribuye con la licencia GNU GPL v3.0 (ver [LICENSE.md](LICENSE.md)).
 
 ## Instalar
 
 1. Descarga [`dist/OneTab.crx`](https://github.com/byjrg/OneTab/raw/main/dist/OneTab.crx).
-2. En el navegador, abre la página de extensiones (`brave://extensions` en Brave, `chrome://extensions` en los demás), activa el **Modo de desarrollador** y abre el archivo.
+2. En el navegador, abre su página de extensiones, activa el **Modo de desarrollador** y abre el archivo.
 
 Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpetas y grupos se traen automáticamente la primera vez.
 
 ## Cómo se usa
 
 - **La pantalla solo tiene tus enlaces.** No hay botones encima.
-- **Añadir la web que estás viendo:** toca el botón de la extensión (en Brave para Android, en el menú ⋮ → Extensiones → OneTab) y pulsa «Añadir esta web». El nombre y el icono ya vienen puestos; puedes cambiar el nombre y elegir el grupo.
+- **Añadir la web que estás viendo:** toca el botón de la extensión (en el menú ⋮ → Extensiones → OneTab) y pulsa «Añadir esta web». El nombre y el icono ya vienen puestos; puedes cambiar el nombre y elegir el grupo.
 - **Opciones:** en ese mismo menú están:
   - Añadir, Organizar y Abrir OneTab;
-  - estilo Clásico o CrystalOS, con cinco paletas de degradado por parejas día/noche en CrystalOS;
-  - fondo del sistema, claro u oscuro;
-  - cuatro colores de acento en Clásico (en CrystalOS el acento sale de la paleta);
+  - tema del sistema, claro u oscuro;
+  - fondo de pantalla sólido (Clásico, Arena, Rosa, Salvia, Lavanda y Humo) o en degradado (Azul, Océano, Aurora, Atardecer, Bosque, Sakura, Ámbar, Granate y Grafito), sin foto propia; el tema elige la mitad de día o la de noche;
+  - color de acento automático según el fondo, o uno de cuatro colores a mano;
   - forma de los iconos (One UI, iOS o Pixel);
   - iconos de las webs centrados o rellenando todo el botón (los pequeños se rellenan con sus propios colores difuminados para no verse borrosos);
   - fuente;

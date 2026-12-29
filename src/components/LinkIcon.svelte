@@ -102,11 +102,18 @@
         if (natural < SHARP_SIZE) plate = plateFor(img, host)
         // Icono pequeño: se busca (una sola vez por web) si otra fuente lo tiene más grande.
         if (natural < SHARP_SIZE && link) {
-            findBigger(host, link.url, natural).then((src) => {
+            findBigger(host, link.url, natural, db.settings.noGoogleIcons).then((src) => {
                 if (src) bigger = src
             })
         }
-        if (current.src.startsWith('data:')) return
+        if (current.src.startsWith('data:')) {
+            // Copia guardada: si ya cumplió una semana, keepCopy la renueva por detrás
+            // desde la misma fuente que funcionó, no desde la primera de la lista.
+            const known = knownSource(host)
+            const remote = known !== undefined && known >= 0 ? sources[1 + Math.max(0, known - offset)] : undefined
+            if (remote) keepCopy(host, remote.src)
+            return
+        }
         rememberSource(host, attempt + offset - (hasCopy ? 1 : 0))
         keepCopy(host, current.src)
     }

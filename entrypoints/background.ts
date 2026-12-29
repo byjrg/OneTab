@@ -1,4 +1,4 @@
-// Los navegadores Chromium para Android (Brave y otros) no respetan chrome_url_overrides en las pestañas nuevas,
+// Los navegadores Chromium para Android no respetan chrome_url_overrides en las pestañas nuevas,
 // así que redirigimos su página nativa de nueva pestaña a OneTab.
 
 const NEWTAB_URLS = new Set(['chrome://newtab/', 'brave://newtab/', 'chrome-native://newtab/'])

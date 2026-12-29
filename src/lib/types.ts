@@ -37,9 +37,11 @@ export interface Group {
 }
 
 export type Theme = 'system' | 'light' | 'dark'
-/** Clásico: el aspecto original. CrystalOS: cristal translúcido sobre degradado. */
-export type StyleMode = 'clasico' | 'crystal'
-export type Palette = 'azul' | 'oceano' | 'aurora' | 'atardecer' | 'bosque'
+/** Fondos de pantalla predefinidos, sólidos o en degradado, cada uno con su mitad de día y su mitad de noche. No hay foto propia. */
+export type Wallpaper =
+    | 'clasico' | 'arena' | 'rosa' | 'salvia' | 'lavanda' | 'humo'
+    | 'azul' | 'oceano' | 'aurora' | 'atardecer' | 'bosque' | 'sakura' | 'ambar' | 'granate' | 'grafito'
+export type WallpaperKind = 'solid' | 'gradient'
 export type IconShape = 'oneui' | 'ios' | 'pixel'
 export type FontWeight = 400 | 500 | 700
 
@@ -51,8 +53,9 @@ export interface CustomFont {
 
 export interface Settings {
     theme: Theme
-    style: StyleMode
-    palette: Palette
+    wallpaper: Wallpaper
+    /** Con acento automático, el color sale del fondo elegido (con su variante de noche); si no, manda `accent`. */
+    accentAuto: boolean
     accent: string
     iconShape: IconShape
     /** Favicon centrado sobre fondo blanco, o ampliado hasta cubrir todo el icono. */

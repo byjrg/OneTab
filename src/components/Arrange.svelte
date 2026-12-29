@@ -509,12 +509,12 @@
     .newgroup {
         flex: none;
         height: 64px;
-        border: 2px dashed var(--dashed);
+        border: 2px dashed var(--on-bg-dashed);
         border-radius: var(--radius-card);
         background: transparent;
         font-size: var(--text-subhead);
         font-weight: 600;
-        color: var(--accent-text);
+        color: var(--on-bg-action);
         display: flex;
         align-items: center;
         justify-content: center;

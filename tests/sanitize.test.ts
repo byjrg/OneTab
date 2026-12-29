@@ -5,13 +5,12 @@ import { sanitizeData, sanitizeSettings } from '../src/lib/sanitize'
 describe('saneamiento de ajustes', () => {
     it('descarta valores fuera de rango o de otro tipo', () => {
         const s = sanitizeSettings({
-            theme: 'neon', style: 'liquid', palette: 'arcoiris', accent: 'rojo', iconShape: 'triangulo', iconFill: 'mitad',
+            theme: 'neon', wallpaper: 'arcoiris', accent: 'rojo', iconShape: 'triangulo', iconFill: 'mitad',
             perRow: 99, pages: 'sí', groups: 1, showNames: false, newTab: true,
             font: { id: 'inter', weight: 900 },
         })
         expect(s.theme).toBe('system')
-        expect(s.style).toBe('clasico')
-        expect(s.palette).toBe('azul')
+        expect(s.wallpaper).toBe('clasico')
         expect(s.accent).toBe('#2F6BEA')
         expect(s.iconShape).toBe('oneui')
         expect(s.iconFill).toBe('center')
@@ -23,11 +22,19 @@ describe('saneamiento de ajustes', () => {
         expect(s.font).toEqual({ id: 'inter', weight: 400 })
     })
 
-    it('conserva estilo y paleta válidos; sin ellos, Clásico', () => {
-        const s = sanitizeSettings({ style: 'crystal', palette: 'aurora' })
-        expect(s.style).toBe('crystal')
-        expect(s.palette).toBe('aurora')
-        expect(sanitizeSettings({}).style).toBe('clasico')
+    it('conserva el fondo válido; sin él, Clásico; y migra el de CrystalOS', () => {
+        expect(sanitizeSettings({ wallpaper: 'aurora' }).wallpaper).toBe('aurora')
+        expect(sanitizeSettings({}).wallpaper).toBe('clasico')
+        // Hasta la 5.0: quien usaba CrystalOS conserva su degradado como fondo; quien estaba en Clásico, el fondo Clásico.
+        expect(sanitizeSettings({ style: 'crystal', palette: 'bosque' }).wallpaper).toBe('bosque')
+        expect(sanitizeSettings({ style: 'clasico', palette: 'bosque' }).wallpaper).toBe('clasico')
+        expect(sanitizeSettings({ style: 'crystal', palette: 'arcoiris' }).wallpaper).toBe('clasico')
+        expect(sanitizeSettings({ wallpaper: 'sakura' }).wallpaper).toBe('sakura')
+        expect(sanitizeSettings({ wallpaper: 'arena' }).wallpaper).toBe('arena')
+        // El acento es automático salvo que se haya elegido uno a mano.
+        expect(sanitizeSettings({}).accentAuto).toBe(true)
+        expect(sanitizeSettings({ accentAuto: false, accent: '#C2410C' }).accentAuto).toBe(false)
+        expect(sanitizeSettings({ accentAuto: 'si' }).accentAuto).toBe(true)
         expect(sanitizeSettings({ noGoogleIcons: true }).noGoogleIcons).toBe(true)
         expect(sanitizeSettings({ noGoogleIcons: 'si' }).noGoogleIcons).toBe(false)
     })

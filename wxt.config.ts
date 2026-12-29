@@ -9,7 +9,7 @@ export default defineConfig({
     manifest: {
         name: 'OneTab',
         short_name: 'OneTab',
-        description: 'Tus enlaces favoritos en cada pestaña nueva, con estilo One UI. Para navegadores Chromium en Android, como Brave.',
+        description: 'Tus enlaces favoritos en cada pestaña nueva, con estilo One UI. Para navegadores Chromium en Android.',
         permissions: ['storage', 'tabs'],
         offline_enabled: true,
         action: { default_title: 'OneTab' },
@@ -19,7 +19,7 @@ export default defineConfig({
     hooks: {
         // Versiones con un solo decimal (2.0, 2.1...), como en la 1.x.
         'build:manifestGenerated': (_wxt, manifest) => {
-            manifest.version = '5.0'
+            manifest.version = '5.1'
             ;(manifest as { author?: string }).author = 'Muse'
             delete (manifest as { version_name?: string }).version_name
         },

@@ -1,9 +1,6 @@
 import { BUNDLED, cssFamily, loadBundled, loadCustom, SYSTEM_FONT } from './fonts'
-import { PALETTES } from './data'
+import { WALLPAPERS } from './data'
 import { db, ui } from './store.svelte'
-
-// Mismo color que la barra del navegador en cada modo (como en la 1.x).
-const THEME_COLORS = { light: '#ffffff', dark: '#07111f' }
 
 const SYSTEM_KEY = 'onetab-system-dark'
 
@@ -19,7 +16,7 @@ function tabSystemDark(): boolean {
 
 /**
  * Tema, color de acento y fuente: lo comparten la pestaña y el menú de la extensión.
- * `popup`: en el menú de la extensión, Brave para Android no avisa bien del modo oscuro
+ * `popup`: en el menú de la extensión, el navegador no avisa bien del modo oscuro
  * del móvil, así que con «Sistema» se usa el que detectó la pestaña.
  */
 export function useAppearance(popup = false) {
@@ -52,18 +49,22 @@ export function useAppearance(popup = false) {
         const dark = db.settings.theme === 'dark' || (db.settings.theme === 'system' && systemDark)
         const root = document.documentElement
         root.dataset.theme = dark ? 'dark' : 'light'
-        root.dataset.style = db.settings.style
-        root.dataset.palette = db.settings.palette
-        const pal = PALETTES.find((p) => p.value === db.settings.palette)
-        const accent = db.settings.style === 'crystal' && pal ? (dark ? pal.accentNight : pal.accent) : db.settings.accent
+        const wp = WALLPAPERS.find((w) => w.value === db.settings.wallpaper) ?? WALLPAPERS[0]!
+        root.dataset.wallpaper = wp.value
+        root.dataset.wallpaperKind = wp.kind
+        const stops = dark ? wp.night : wp.day
+        root.style.setProperty('--grad-a', stops[0])
+        root.style.setProperty('--grad-b', stops[1])
+        root.style.setProperty('--grad-c', stops[2])
+        const accent = db.settings.accentAuto ? (dark ? wp.accentNight : wp.accentDay) : db.settings.accent
         root.style.setProperty('--accent', accent)
-        const bar = db.settings.style === 'crystal' && pal ? (dark ? pal.night : pal.day) : dark ? THEME_COLORS.dark : THEME_COLORS.light
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar)
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? wp.barNight : wp.barDay)
         if (!ui.ready) return
         try {
             localStorage.setItem('onetab-theme', dark ? 'dark' : 'light')
-            localStorage.setItem('onetab-style', db.settings.style)
-            localStorage.setItem('onetab-palette', db.settings.palette)
+            localStorage.setItem('onetab-wallpaper', db.settings.wallpaper)
+            localStorage.removeItem('onetab-style')
+            localStorage.removeItem('onetab-palette')
             localStorage.setItem('onetab-accent', accent)
         } catch {
             // no pasa nada si no se puede guardar
@@ -109,11 +110,19 @@ export function earlyTheme(popup = false) {
         const theme = localStorage.getItem('onetab-theme') ?? (popup ? 'dark' : null)
         const accent = localStorage.getItem('onetab-accent')
         if (theme) document.documentElement.dataset.theme = theme
-        const style = localStorage.getItem('onetab-style')
-        const palette = localStorage.getItem('onetab-palette')
-        if (style === 'clasico' || style === 'crystal') document.documentElement.dataset.style = style
-        if (palette && PALETTES.some((p) => p.value === palette)) document.documentElement.dataset.palette = palette
-        if (accent) document.documentElement.style.setProperty('--accent', accent)
+        // Fondo guardado; si aún es de la época CrystalOS, su paleta pasa a ser el fondo.
+        let wallpaper = localStorage.getItem('onetab-wallpaper')
+        const legacyStyle = localStorage.getItem('onetab-style')
+        if (!wallpaper && legacyStyle === 'crystal') wallpaper = localStorage.getItem('onetab-palette')
+        const wp = WALLPAPERS.find((w) => w.value === wallpaper) ?? WALLPAPERS[0]!
+        document.documentElement.dataset.wallpaper = wp.value
+        document.documentElement.dataset.wallpaperKind = wp.kind
+        const stops = theme === 'dark' ? wp.night : wp.day
+        document.documentElement.style.setProperty('--grad-a', stops[0])
+        document.documentElement.style.setProperty('--grad-b', stops[1])
+        document.documentElement.style.setProperty('--grad-c', stops[2])
+        // En CrystalOS el acento guardado era el de la paleta, no el elegido: no se precarga.
+        if (accent && legacyStyle !== 'crystal') document.documentElement.style.setProperty('--accent', accent)
         // Fuente elegida la última vez: se precarga y se aplica antes de leer los datos,
         // para que el texto no cambie de fuente a mitad de pintado.
         const [fontId, fontWeight] = (localStorage.getItem('onetab-font') ?? '').split('|')

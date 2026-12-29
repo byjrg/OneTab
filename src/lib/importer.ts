@@ -56,6 +56,10 @@ function fromOneTab(data: Obj): ImportResult {
         for (const key of Object.keys(sane) as (keyof Settings)[]) {
             if (key in data.settings) (settings as Record<string, unknown>)[key] = sane[key]
         }
+        // Una copia de la época CrystalOS trae style/palette en lugar de wallpaper: viaja el fondo migrado.
+        if (!('wallpaper' in data.settings) && ('style' in data.settings || 'palette' in data.settings)) settings.wallpaper = sane.wallpaper
+        // Una copia anterior al acento automático trae solo el color: al importarla, ese color manda.
+        if ('accent' in data.settings && !('accentAuto' in data.settings)) settings.accentAuto = false
         if (settings.font?.custom) delete settings.font.custom // las fuentes descargadas no viajan en el archivo
     }
     return count(clean.groups, clean.items, settings)

@@ -60,6 +60,7 @@
     }
     h1 {
         margin: 8px 0 0;
+        color: var(--on-bg);
         font-size: 1.75rem;
         line-height: 2.125rem;
         font-weight: 600;
@@ -70,7 +71,7 @@
         max-width: 300px;
         font-size: var(--text-body);
         line-height: var(--leading-body);
-        color: var(--soft);
+        color: var(--on-bg-soft);
     }
     .actions {
         display: flex;
@@ -79,6 +80,7 @@
     }
     .big {
         height: 56px;
+        box-shadow: var(--shadow);
         border-radius: var(--radius-card);
         gap: var(--space-3);
     }

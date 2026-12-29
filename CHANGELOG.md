@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 5.1
+
+- Fuera CrystalOS: queda un solo estilo, el Clásico, con su tarjeta sólida de siempre. En su lugar, fondos de pantalla predefinidos en Apariencia, sólidos (Clásico, Arena, Rosa, Salvia, Lavanda y Humo) o en degradado (Azul, Océano, Aurora, Atardecer, Bosque, Sakura, Ámbar, Granate y Grafito), cada uno con su mitad de día y su mitad de noche según el tema. Sin foto propia. Quien usaba CrystalOS conserva su degradado como fondo al actualizar. El color de acento se ajusta solo al fondo elegido, con su variante de noche; en Color se puede forzar uno de los cuatro de siempre.
+- Los iconos guardados ya no se borran de golpe una vez por semana: cada copia se renueva por detrás cuando cumple una semana y solo se sustituye si la descarga sale bien, así ningún icono se ve refrescar. Las webs sin icono se siguen reintentando cada semana. La renovación se hace desde la misma fuente que funcionó, un icono que no se puede copiar no se reintenta hasta la semana siguiente y «Iconos sin Google» también se respeta al buscar una versión más grande.
+
 ## 5.0
 
 - Una sola familia visual en los paneles flotantes: menú contextual, hoja de edición, diálogos, aviso de deshacer y barra de organizar comparten material cristal flotante con márgenes, radios de token, cabecera y fondo oscurecido; la hoja de edición ya no va pegada a los bordes. Antes el menú era cristal y la hoja sólido pálido, y se notaba al pasar de uno a otra.
@@ -83,7 +88,7 @@
 
 ## 3.2
 
-- El menú de la extensión sigue el modo claro u oscuro. Con el fondo en «Sistema» usa el modo que detectó la pestaña de OneTab (en Brave para Android el menú no lo recibe bien por sí solo) y, si aún no hay ninguno, el oscuro.
+- El menú de la extensión sigue el modo claro u oscuro. Con el fondo en «Sistema» usa el modo que detectó la pestaña de OneTab (en el menú el navegador no lo recibe bien por sí solo) y, si aún no hay ninguno, el oscuro.
 
 ## 3.1
 
@@ -115,7 +120,7 @@
 - El botón de Opciones pasa a la izquierda de la barra inferior y la otra pastilla (Añadir y Editar, el tiempo o la búsqueda) a la derecha.
 - Nueva opción «Ocultar la barra»: quita las pastillas de abajo y deja unos tres puntos arriba a la derecha para abrir Opciones. Añadir y Editar aparecen entonces arriba de Opciones.
 - Nuevo icono de carpeta al estilo One UI: miniaturas de los iconos reales de los enlaces sobre un fondo teñido del color de acento, que se distingue del fondo.
-- OneTab se presenta como extensión para navegadores Chromium en Android, no solo Brave.
+- OneTab se presenta como extensión para navegadores Chromium en Android.
 
 ## 2.4
 
@@ -137,7 +142,7 @@
 
 ## 2.1
 
-- Arreglado: en Brave para Android la pestaña nueva se redirigía varias veces y OneTab se cargaba dos o tres veces seguidas, con parpadeo.
+- Arreglado: la pestaña nueva se redirigía varias veces y OneTab se cargaba dos o tres veces seguidas, con parpadeo.
 - Arreglado: los iconos mostraban un destello de colores (las letras de reserva) mientras cargaban los favicons. Ahora se ve el fondo blanco hasta que aparece el icono, y solo se pasa a letras si no carga.
 - Los favicons que ya han cargado se muestran al instante al volver a inicio.
 - Al abrir se usa directamente el último tema, sin destello claro en modo oscuro.
@@ -160,4 +165,4 @@ OneTab rehecho desde cero con TypeScript, Svelte 5 y WXT, siguiendo el diseño M
 
 ## 1.x
 
-Fork de Bonjourr adaptado a Brave en Android. Su historial está en la rama `main`.
+Fork de Bonjourr adaptado a navegadores Chromium en Android. Su historial está en la rama `main`.

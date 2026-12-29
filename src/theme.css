@@ -29,6 +29,16 @@
     --toast-track: #D6E0F2;
     --toast-shadow: 0 10px 30px rgba(11, 23, 48, 0.18);
     --accent: #2F6BEA;
+    /* Texto y trazos que van directos sobre el fondo de pantalla (bienvenida, «Nuevo grupo»).
+       En el fondo Clásico son los de siempre; sobre un degradado de día pasan a blanco. */
+    --on-bg: var(--text);
+    --on-bg-soft: var(--soft);
+    --on-bg-action: var(--accent-text);
+    --on-bg-dashed: var(--dashed);
+    /* El degradado del fondo: las paradas las pone appearance.svelte.ts desde WALLPAPERS. */
+    --bg-grad:
+        radial-gradient(130% 90% at 18% 0%, var(--grad-a, var(--bg)) 0%, transparent 58%),
+        linear-gradient(165deg, var(--grad-b, var(--bg)), var(--grad-c, var(--bg)) 78%);
     --font: system-ui, sans-serif;
     --font-weight: 400;
     --squircle: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2058%2058'%3E%3Cpath%20d='M58.0%2029.0%20L57.9%2035.2%20L57.6%2038.8%20L57.2%2041.7%20L56.5%2044.3%20L55.7%2046.6%20L54.6%2048.6%20L53.4%2050.4%20L52.0%2052.0%20L50.4%2053.4%20L48.6%2054.6%20L46.6%2055.7%20L44.3%2056.5%20L41.7%2057.2%20L38.8%2057.6%20L35.2%2057.9%20L29.0%2058.0%20L22.8%2057.9%20L19.2%2057.6%20L16.3%2057.2%20L13.7%2056.5%20L11.4%2055.7%20L9.4%2054.6%20L7.6%2053.4%20L6.0%2052.0%20L4.6%2050.4%20L3.4%2048.6%20L2.3%2046.6%20L1.5%2044.3%20L0.8%2041.7%20L0.4%2038.8%20L0.1%2035.2%20L0.0%2029.0%20L0.1%2022.8%20L0.4%2019.2%20L0.8%2016.3%20L1.5%2013.7%20L2.3%2011.4%20L3.4%209.4%20L4.6%207.6%20L6.0%206.0%20L7.6%204.6%20L9.4%203.4%20L11.4%202.3%20L13.7%201.5%20L16.3%200.8%20L19.2%200.4%20L22.8%200.1%20L29.0%200.0%20L35.2%200.1%20L38.8%200.4%20L41.7%200.8%20L44.3%201.5%20L46.6%202.3%20L48.6%203.4%20L50.4%204.6%20L52.0%206.0%20L53.4%207.6%20L54.6%209.4%20L55.7%2011.4%20L56.5%2013.7%20L57.2%2016.3%20L57.6%2019.2%20L57.9%2022.8%20Z'/%3E%3C/svg%3E");
@@ -104,32 +114,32 @@
     color-scheme: dark;
 }
 
-/* CrystalOS: cristal translúcido mate sobre degradado, por parejas día/noche.
-   Solo cambia el fondo y la superficie principal; el resto de tokens es el de siempre. */
-:root[data-style='crystal'] {
-    --muted: #3D4F70;
-    --badge: #3D4F70;
-    --surface: rgba(255, 255, 255, 0.55);
-    --crystal-border: rgba(255, 255, 255, 0.4);
+/* Fondos en degradado: la tarjeta sigue siendo la sólida de siempre, solo que teñida
+   con el propio fondo para sentarse bien encima. Nada de cristal en la capa de contenido.
+   Los sólidos suaves no necesitan nada de esto: la tarjeta clásica ya se sienta encima. */
+:root[data-wallpaper-kind='gradient'] {
+    --surface: color-mix(in srgb, var(--grad-a) 14%, #fff);
     --shadow: 0 12px 30px rgba(10, 20, 60, 0.22);
-    --bg-grad:
-        radial-gradient(130% 90% at 18% 0%, var(--grad-a) 0%, transparent 58%),
-        linear-gradient(165deg, var(--grad-b), var(--grad-c) 78%);
+    --on-bg: #fff;
+    --on-bg-soft: rgba(255, 255, 255, 0.88);
+    --on-bg-action: #fff;
+    --on-bg-dashed: rgba(255, 255, 255, 0.7);
 }
-:root[data-style='crystal'][data-theme='dark'] {
-    --muted: #C3D2EE;
-    --badge: #C3D2EE;
-    --surface: rgba(255, 255, 255, 0.1);
-    --crystal-border: rgba(255, 255, 255, 0.16);
+/* De noche, cualquier fondo que no sea el Clásico tiñe la tarjeta con su propio color,
+   para que el azul marino de siempre no desentone sobre un fondo ciruela o marrón. */
+:root[data-theme='dark'][data-wallpaper]:not([data-wallpaper='clasico']) {
+    --surface: color-mix(in srgb, var(--grad-b) 60%, #0B0F16);
     --shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    --on-bg: var(--text);
+    --on-bg-soft: var(--soft);
+    --on-bg-action: var(--accent-text);
+    --on-bg-dashed: var(--dashed);
 }
-:root[data-palette='azul'] { --grad-a: #7fb0f5; --grad-b: #2f6bea; --grad-c: #1d4fa3; }
-:root[data-palette='azul'][data-theme='dark'] { --grad-a: #33507f; --grad-b: #14233d; --grad-c: #07111f; }
-:root[data-palette='oceano'] { --grad-a: #7dd3fc; --grad-b: #0ea5c6; --grad-c: #155e8a; }
-:root[data-palette='oceano'][data-theme='dark'] { --grad-a: #164e63; --grad-b: #0b2e42; --grad-c: #04141f; }
-:root[data-palette='aurora'] { --grad-a: #ffb3c8; --grad-b: #a78bfa; --grad-c: #6d4ac8; }
-:root[data-palette='aurora'][data-theme='dark'] { --grad-a: #5b2a5e; --grad-b: #2a1650; --grad-c: #120826; }
-:root[data-palette='atardecer'] { --grad-a: #ffc46b; --grad-b: #ff7a7a; --grad-c: #b84a6e; }
-:root[data-palette='atardecer'][data-theme='dark'] { --grad-a: #6e2145; --grad-b: #38142e; --grad-c: #160812; }
-:root[data-palette='bosque'] { --grad-a: #8fe3c0; --grad-b: #1fa37a; --grad-c: #0e6b4f; }
-:root[data-palette='bosque'][data-theme='dark'] { --grad-a: #14532d; --grad-b: #0b2e22; --grad-c: #04150e; }
+/* Sólidos suaves (menos el Clásico): sombra neutra y trazo discontinuo en el tono del fondo. */
+:root[data-wallpaper-kind='solid']:not([data-wallpaper='clasico']) {
+    --shadow: 0 6px 20px rgba(11, 23, 48, 0.12);
+    --on-bg-dashed: color-mix(in srgb, var(--grad-c) 45%, var(--soft));
+}
+:root[data-theme='dark'][data-wallpaper-kind='solid']:not([data-wallpaper='clasico']) {
+    --on-bg-dashed: var(--dashed);
+}

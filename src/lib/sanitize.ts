@@ -37,8 +37,13 @@ export function sanitizeSettings(v: unknown): Settings {
     const s = defaultSettings()
     if (!isObj(v)) return s
     if (v.theme === 'system' || v.theme === 'light' || v.theme === 'dark') s.theme = v.theme
-    if (v.style === 'clasico' || v.style === 'crystal') s.style = v.style
-    if (v.palette === 'azul' || v.palette === 'oceano' || v.palette === 'aurora' || v.palette === 'atardecer' || v.palette === 'bosque') s.palette = v.palette
+    if (v.wallpaper === 'clasico' || v.wallpaper === 'arena' || v.wallpaper === 'rosa' || v.wallpaper === 'salvia' || v.wallpaper === 'lavanda' || v.wallpaper === 'humo' || v.wallpaper === 'azul' || v.wallpaper === 'oceano' || v.wallpaper === 'aurora' || v.wallpaper === 'atardecer' || v.wallpaper === 'bosque' || v.wallpaper === 'sakura' || v.wallpaper === 'ambar' || v.wallpaper === 'granate' || v.wallpaper === 'grafito') {
+        s.wallpaper = v.wallpaper
+    } else if (v.style === 'crystal' && (v.palette === 'azul' || v.palette === 'oceano' || v.palette === 'aurora' || v.palette === 'atardecer' || v.palette === 'bosque')) {
+        // Migración desde CrystalOS (hasta la 5.0): quien lo usaba conserva su degradado como fondo, ya sobre el estilo Clásico.
+        s.wallpaper = v.palette
+    }
+    if (typeof v.accentAuto === 'boolean') s.accentAuto = v.accentAuto
     if (typeof v.accent === 'string' && HEX.test(v.accent)) s.accent = v.accent
     if (v.iconShape === 'oneui' || v.iconShape === 'ios' || v.iconShape === 'pixel') s.iconShape = v.iconShape
     if (v.iconFill === 'center' || v.iconFill === 'fill') s.iconFill = v.iconFill

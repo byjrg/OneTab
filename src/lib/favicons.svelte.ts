@@ -4,6 +4,8 @@
 // v2: la lista de fuentes cambió en la 2.4, así que los números guardados antes ya no valen.
 const KEY = 'faviconSources2'
 const DATA_KEY = 'faviconData2'
+const DATA_AT_KEY = 'faviconDataAt'
+const WEEK = 7 * 24 * 3600 * 1000
 const MAX_BYTES = 60_000
 /** Presupuesto total de copias guardadas: sin límite, cientos de enlaces llenarían el almacenamiento. */
 const MAX_TOTAL = 2_500_000
@@ -12,6 +14,8 @@ const MAX_TOTAL = 2_500_000
 const known: Record<string, number> = $state({})
 /** dominio → icono guardado como data URL, para mostrarlo al instante sin ir a internet. */
 const stored: Record<string, string> = {}
+/** dominio → cuándo se guardó su copia o se intentó por última vez: ni renovar ni reintentar antes de una semana. */
+const storedAt: Record<string, number> = {}
 let loaded = false
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 let dataTimer: ReturnType<typeof setTimeout> | undefined
@@ -29,29 +33,55 @@ export async function loadFavicons() {
     if (loaded) return
     loaded = true
     try {
-        const data = await browser.storage.local.get([KEY, `${KEY}At`, DATA_KEY, PROBED_KEY])
+        const data = await browser.storage.local.get([KEY, `${KEY}At`, DATA_KEY, DATA_AT_KEY, PROBED_KEY])
         Object.assign(probed, (data[PROBED_KEY] as Record<string, true> | undefined) ?? {})
         const sources = data[KEY] as Record<string, number> | undefined
         if (sources) Object.assign(known, sources)
         const icons = data[DATA_KEY] as Record<string, string> | undefined
         if (icons) Object.assign(stored, icons)
-        if (pruneStored()) persistData()
+        const iconsAt = data[DATA_AT_KEY] as Record<string, number> | undefined
+        if (iconsAt) Object.assign(storedAt, iconsAt)
+        // Copias guardadas antes de que existieran las fechas: se les pone la de hoy,
+        // para no renovarlas todas de golpe la primera vez que se abre la 5.1.
+        let dated = false
+        for (const host of Object.keys(stored)) {
+            if (!storedAt[host]) {
+                storedAt[host] = Date.now()
+                dated = true
+            }
+        }
+        if (pruneStored() || dated) persistData()
         browser.storage.local.remove(['faviconSources', 'faviconSourcesAt', 'faviconData'])
         // Una vez por semana se vuelve a probar en las webs que no tenían icono.
         const at = Number(data[`${KEY}At`] ?? 0)
-        if (Date.now() - at > 7 * 24 * 3600 * 1000) {
+        if (Date.now() - at > WEEK) {
             for (const [host, index] of Object.entries(known)) if (index === -1) delete known[host]
-            // y se renuevan los iconos guardados, por si la web los ha cambiado
-            for (const host of Object.keys(stored)) delete stored[host]
+            // Las copias guardadas no se borran: cada una se renueva por detrás cuando
+            // cumple una semana (keepCopy), sin que se vea refrescar ningún icono.
             for (const host of Object.keys(probed)) delete probed[host]
             browser.storage.local.set({ [PROBED_KEY]: {} })
-            persistData()
             browser.storage.local.set({ [`${KEY}At`]: Date.now() })
             persist()
         }
     } catch {
         // sin datos guardados: se buscan de nuevo
     }
+    // Al ocultar o cerrar la pestaña se vuelca lo que esperara temporizador,
+    // para no perder la fuente o la copia recién aprendidas y repetir la búsqueda.
+    const flush = () => {
+        if (saveTimer) {
+            clearTimeout(saveTimer)
+            saveTimer = undefined
+            browser.storage.local.set({ [KEY]: $state.snapshot(known) })
+        }
+        if (dataTimer) {
+            clearTimeout(dataTimer)
+            dataTimer = undefined
+            browser.storage.local.set({ [DATA_KEY]: { ...stored }, [DATA_AT_KEY]: { ...storedAt } })
+        }
+    }
+    document.addEventListener('visibilitychange', () => document.hidden && flush())
+    window.addEventListener('pagehide', flush)
 }
 
 function persist() {
@@ -100,8 +130,9 @@ export function rememberSource(host: string, index: number) {
 export function forgetSource(host: string) {
     delete wanted[host]
     delete probed[host]
-    if (host in stored) {
+    if (host in stored || host in storedAt) {
         delete stored[host]
+        delete storedAt[host]
         persistData()
     }
     if (!(host in known)) return
@@ -111,7 +142,7 @@ export function forgetSource(host: string) {
 
 function persistData() {
     clearTimeout(dataTimer)
-    dataTimer = setTimeout(() => browser.storage.local.set({ [DATA_KEY]: { ...stored } }), 800)
+    dataTimer = setTimeout(() => browser.storage.local.set({ [DATA_KEY]: { ...stored }, [DATA_AT_KEY]: { ...storedAt } }), 800)
 }
 
 export function storedIcon(host: string): string | undefined {
@@ -128,6 +159,7 @@ function pruneStored(keep?: string): boolean {
         if (host === keep) continue
         total -= stored[host]?.length ?? 0
         delete stored[host]
+        delete storedAt[host]
         pruned = true
     }
     return pruned
@@ -182,11 +214,11 @@ function loadSize(src: string): Promise<number> {
  * Si el icono de una web es pequeño, prueba una vez las demás fuentes por si alguna lo tiene
  * más grande. Si lo encuentra, lo recuerda (y guarda su copia) y devuelve su dirección.
  */
-export async function findBigger(host: string, url: string, currentSize: number): Promise<string | null> {
+export async function findBigger(host: string, url: string, currentSize: number, skipGoogle = false): Promise<string | null> {
     if (probed[host] || running.has(host) || !navigator.onLine) return null
     running.add(host)
     const release = await networkSlot()
-    const list = faviconSources(url)
+    const list = faviconSources(url, skipGoogle)
     // Se prueban todas a la vez; en cuanto una es de buen tamaño (128 px o más) no se espera al resto.
     const sizes: number[] = list.map(() => 0)
     let best = -1
@@ -206,14 +238,14 @@ export async function findBigger(host: string, url: string, currentSize: number)
     running.delete(host)
     probed[host] = true
     if (winner) {
-        known[host] = best
-        delete stored[host]
+        // El número guardado es siempre sobre la lista completa, con Google incluido.
+        known[host] = best + (skipGoogle ? 1 : 0)
         wanted[host] = winner.src
     }
     // Todo se guarda a la vez y sin esperar, para que no quede a medias si se cierra la pestaña.
-    await browser.storage.local.set({ [PROBED_KEY]: { ...probed }, [KEY]: $state.snapshot(known), [DATA_KEY]: { ...stored } })
+    await browser.storage.local.set({ [PROBED_KEY]: { ...probed }, [KEY]: $state.snapshot(known) })
     if (!winner) return null
-    keepCopy(host, winner.src)
+    keepCopy(host, winner.src, true)
     return winner.src
 }
 
@@ -221,17 +253,20 @@ export async function findBigger(host: string, url: string, currentSize: number)
  * Guarda una copia del icono dentro de la extensión. Solo es posible si el servidor
  * lo permite (cabecera CORS); si no, el icono se sigue cargando de internet como hasta ahora.
  */
-export async function keepCopy(host: string, src: string) {
+export async function keepCopy(host: string, src: string, force = false) {
     if (wanted[host] && wanted[host] !== src) return
     wanted[host] = src
-    if (stored[host] || fetching.has(host)) return
+    // Con copia o intento recientes no se toca la red; pasada una semana se renueva
+    // (o se reintenta) por detrás y la copia solo se sustituye si la descarga sale bien.
+    if (fetching.has(host)) return
+    if (!force && Date.now() - (storedAt[host] ?? 0) < WEEK) return
     fetching.add(host)
     const release = await networkSlot()
     try {
         const res = await fetch(src, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' })
-        if (!res.ok) return
+        if (!res.ok) throw new Error(String(res.status))
         const blob = await res.blob()
-        if (!blob.type.startsWith('image/') || blob.size > MAX_BYTES) return
+        if (!blob.type.startsWith('image/') || blob.size > MAX_BYTES) throw new Error('icono no copiable')
         const copy = await new Promise<string>((resolve, reject) => {
             const reader = new FileReader()
             reader.onload = () => resolve(String(reader.result))
@@ -239,11 +274,18 @@ export async function keepCopy(host: string, src: string) {
             reader.readAsDataURL(blob)
         })
         if (wanted[host] !== src) return
+        delete stored[host] // al reinsertarla queda como la más reciente para la poda
         stored[host] = copy
+        storedAt[host] = Date.now()
         pruneStored(host)
         persistData()
     } catch {
-        // el servidor no permite copiarlo: no pasa nada
+        // No se ha podido copiar (sin CORS, error o demasiado grande): se conserva la
+        // copia anterior si la había y no se reintenta hasta dentro de una semana.
+        if (wanted[host] === src) {
+            storedAt[host] = Date.now()
+            persistData()
+        }
     } finally {
         release()
         fetching.delete(host)
