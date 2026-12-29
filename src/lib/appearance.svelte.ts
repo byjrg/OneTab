@@ -1,4 +1,5 @@
 import { BUNDLED, cssFamily, loadBundled, loadCustom, SYSTEM_FONT } from './fonts'
+import { PALETTES } from './data'
 import { db, ui } from './store.svelte'
 
 // Mismo color que la barra del navegador en cada modo (como en la 1.x).
@@ -51,12 +52,19 @@ export function useAppearance(popup = false) {
         const dark = db.settings.theme === 'dark' || (db.settings.theme === 'system' && systemDark)
         const root = document.documentElement
         root.dataset.theme = dark ? 'dark' : 'light'
-        root.style.setProperty('--accent', db.settings.accent)
-        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? THEME_COLORS.dark : THEME_COLORS.light)
+        root.dataset.style = db.settings.style
+        root.dataset.palette = db.settings.palette
+        const pal = PALETTES.find((p) => p.value === db.settings.palette)
+        const accent = db.settings.style === 'crystal' && pal ? (dark ? pal.accentNight : pal.accent) : db.settings.accent
+        root.style.setProperty('--accent', accent)
+        const bar = db.settings.style === 'crystal' && pal ? (dark ? pal.night : pal.day) : dark ? THEME_COLORS.dark : THEME_COLORS.light
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar)
         if (!ui.ready) return
         try {
             localStorage.setItem('onetab-theme', dark ? 'dark' : 'light')
-            localStorage.setItem('onetab-accent', db.settings.accent)
+            localStorage.setItem('onetab-style', db.settings.style)
+            localStorage.setItem('onetab-palette', db.settings.palette)
+            localStorage.setItem('onetab-accent', accent)
         } catch {
             // no pasa nada si no se puede guardar
         }
@@ -96,6 +104,10 @@ export function earlyTheme(popup = false) {
         const theme = localStorage.getItem('onetab-theme') ?? (popup ? 'dark' : null)
         const accent = localStorage.getItem('onetab-accent')
         if (theme) document.documentElement.dataset.theme = theme
+        const style = localStorage.getItem('onetab-style')
+        const palette = localStorage.getItem('onetab-palette')
+        if (style === 'clasico' || style === 'crystal') document.documentElement.dataset.style = style
+        if (palette && PALETTES.some((p) => p.value === palette)) document.documentElement.dataset.palette = palette
         if (accent) document.documentElement.style.setProperty('--accent', accent)
         // Fuente elegida la última vez: se precarga y se aplica antes de leer los datos,
         // para que el texto no cambie de fuente a mitad de pintado.

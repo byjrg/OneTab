@@ -1,10 +1,10 @@
 <script lang="ts">
-    import { ACCENTS } from '../lib/data'
+    import { ACCENTS, PALETTES } from '../lib/data'
     import { fontLabel } from '../lib/fonts'
     import { exportData } from '../lib/importer'
     import { db, ui } from '../lib/store.svelte'
     import { openOneTab } from '../lib/open'
-    import type { IconShape, Theme } from '../lib/types'
+    import type { IconShape, StyleMode, Theme } from '../lib/types'
     import logo from '../../public/icon/onetab.svg?raw'
     import AddCurrent from './AddCurrent.svelte'
     import Icon from './Icon.svelte'
@@ -18,6 +18,10 @@
     const SQ36 =
         'M36 18 L35.9 21.8 L35.8 24.1 L35.5 25.9 L35.1 27.5 L34.6 28.9 L33.9 30.2 L33.2 31.3 L32.3 32.3 L31.3 33.2 L30.2 33.9 L28.9 34.6 L27.5 35.1 L25.9 35.5 L24.1 35.8 L21.8 35.9 L18 36 L14.2 35.9 L11.9 35.8 L10.1 35.5 L8.5 35.1 L7.1 34.6 L5.8 33.9 L4.7 33.2 L3.7 32.3 L2.8 31.3 L2.1 30.2 L1.4 28.9 L0.9 27.5 L0.5 25.9 L0.2 24.1 L0.1 21.8 L0 18 L0.1 14.2 L0.2 11.9 L0.5 10.1 L0.9 8.5 L1.4 7.1 L2.1 5.8 L2.8 4.7 L3.7 3.7 L4.7 2.8 L5.8 2.1 L7.1 1.4 L8.5 0.9 L10.1 0.5 L11.9 0.2 L14.2 0.1 L18 0 L21.8 0.1 L24.1 0.2 L25.9 0.5 L27.5 0.9 L28.9 1.4 L30.2 2.1 L31.3 2.8 L32.3 3.7 L33.2 4.7 L33.9 5.8 L34.6 7.1 L35.1 8.5 L35.5 10.1 L35.8 11.9 L35.9 14.2 Z'
 
+    const STYLES: [StyleMode, string][] = [
+        ['clasico', 'Clásico'],
+        ['crystal', 'CrystalOS'],
+    ]
     const THEMES: [Theme, string][] = [
         ['system', 'Sistema'],
         ['light', 'Claro'],
@@ -72,6 +76,14 @@
         <h2>Apariencia</h2>
         <div class="card pad col">
             <div class="col8">
+                <span class="label">Estilo</span>
+                <div class="seg" role="radiogroup" aria-label="Estilo" use:radioGroup>
+                    {#each STYLES as [value, text] (value)}
+                        <button type="button" role="radio" aria-checked={s.style === value} onclick={() => (s.style = value)}>{text}</button>
+                    {/each}
+                </div>
+            </div>
+            <div class="col8">
                 <span class="label">Fondo</span>
                 <div class="seg" role="radiogroup" aria-label="Fondo" use:radioGroup>
                     {#each THEMES as [value, text] (value)}
@@ -79,6 +91,26 @@
                     {/each}
                 </div>
             </div>
+            {#if s.style === 'crystal'}
+                <div class="col8">
+                    <span class="label">Paleta</span>
+                    <div class="palettes" role="radiogroup" aria-label="Paleta de CrystalOS" use:radioGroup>
+                        {#each PALETTES as pal (pal.value)}
+                            <button
+                                type="button"
+                                role="radio"
+                                aria-label="Paleta {pal.name}"
+                                aria-checked={s.palette === pal.value}
+                                onclick={() => (s.palette = pal.value)}
+                            >
+                                <span class="swatch" style:background="linear-gradient(115deg, {pal.day} 50%, {pal.night} 50%)"></span>
+                                {pal.name}
+                            </button>
+                        {/each}
+                    </div>
+                </div>
+            {/if}
+            {#if s.style === 'clasico'}
             <div class="row">
                 <span class="label">Color</span>
                 <div class="accents" role="radiogroup" aria-label="Color de acento" use:radioGroup>
@@ -94,6 +126,7 @@
                     {/each}
                 </div>
             </div>
+            {/if}
             <div class="col8">
                 <span class="label">Forma de los iconos</span>
                 <div class="shapes" role="radiogroup" aria-label="Forma de los iconos" use:radioGroup>
@@ -333,6 +366,39 @@
     .accents button[aria-checked='true'] span {
         border: 3px solid var(--card);
         box-shadow: 0 0 0 2px var(--c);
+    }
+    .palettes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    .palettes button {
+        min-width: var(--hit);
+        min-height: var(--hit);
+        border: none;
+        background: transparent;
+        padding: 4px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        font-size: var(--text-caption);
+        color: var(--muted);
+    }
+    .palettes .swatch {
+        width: 40px;
+        height: 40px;
+        border-radius: 36%;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+    .palettes button[aria-checked='true'] {
+        color: var(--text);
+        font-weight: 600;
+    }
+    .palettes button[aria-checked='true'] .swatch {
+        box-shadow:
+            0 0 0 2px var(--card),
+            0 0 0 4px var(--accent);
     }
     .shapes {
         display: flex;

@@ -37,6 +37,9 @@ export interface Group {
 }
 
 export type Theme = 'system' | 'light' | 'dark'
+/** Clásico: el aspecto original. CrystalOS: cristal translúcido sobre degradado. */
+export type StyleMode = 'clasico' | 'crystal'
+export type Palette = 'azul' | 'oceano' | 'aurora' | 'atardecer' | 'bosque'
 export type IconShape = 'oneui' | 'ios' | 'pixel'
 export type FontWeight = 400 | 500 | 700
 
@@ -48,6 +51,8 @@ export interface CustomFont {
 
 export interface Settings {
     theme: Theme
+    style: StyleMode
+    palette: Palette
     accent: string
     iconShape: IconShape
     /** Favicon centrado sobre fondo blanco, o ampliado hasta cubrir todo el icono. */

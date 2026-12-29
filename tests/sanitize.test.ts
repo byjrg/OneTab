@@ -5,11 +5,13 @@ import { sanitizeData, sanitizeSettings } from '../src/lib/sanitize'
 describe('saneamiento de ajustes', () => {
     it('descarta valores fuera de rango o de otro tipo', () => {
         const s = sanitizeSettings({
-            theme: 'neon', accent: 'rojo', iconShape: 'triangulo', iconFill: 'mitad',
+            theme: 'neon', style: 'liquid', palette: 'arcoiris', accent: 'rojo', iconShape: 'triangulo', iconFill: 'mitad',
             perRow: 99, pages: 'sí', groups: 1, showNames: false, newTab: true,
             font: { id: 'inter', weight: 900 },
         })
         expect(s.theme).toBe('system')
+        expect(s.style).toBe('clasico')
+        expect(s.palette).toBe('azul')
         expect(s.accent).toBe('#2F6BEA')
         expect(s.iconShape).toBe('oneui')
         expect(s.iconFill).toBe('center')
@@ -19,6 +21,13 @@ describe('saneamiento de ajustes', () => {
         expect(s.showNames).toBe(false)
         expect(s.newTab).toBe(true)
         expect(s.font).toEqual({ id: 'inter', weight: 400 })
+    })
+
+    it('conserva estilo y paleta válidos; sin ellos, Clásico', () => {
+        const s = sanitizeSettings({ style: 'crystal', palette: 'aurora' })
+        expect(s.style).toBe('crystal')
+        expect(s.palette).toBe('aurora')
+        expect(sanitizeSettings({}).style).toBe('clasico')
     })
 
     it('conserva una fuente personalizada válida y descarta una corrupta', () => {

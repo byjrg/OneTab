@@ -31,6 +31,9 @@ body.popup {
     overflow: auto;
     background: var(--page);
 }
+:root[data-style='crystal'] body:not(.popup) {
+    background: var(--bg-grad);
+}
 body.popup #app {
     height: auto;
     min-height: 100dvh;
@@ -391,10 +394,25 @@ a {
         --glass: #1C2A44;
         --surface: #14233D;
     }
-    .glass {
+    :root[data-style='crystal'] {
+        --surface: #ffffff;
+    }
+    :root[data-style='crystal'][data-theme='dark'] {
+        --surface: #14233d;
+    }
+    .glass,
+    :root[data-style='crystal'] .card.main,
+    :root[data-style='crystal'] .card.group {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
     }
+}
+
+:root[data-style='crystal'] .card.main,
+:root[data-style='crystal'] .card.group {
+    border: 1px solid var(--crystal-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
 
 /* Material flotante (solo controles sobre el contenido, nunca la capa de contenido). */

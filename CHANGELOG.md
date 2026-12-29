@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 4.5
+
+- Nuevo estilo CrystalOS en Apariencia, junto al Clásico de siempre, que sigue siendo el de serie: cristal translúcido mate sobre un degradado, sin brillos ni refracción. Cinco paletas por parejas día/noche (Azul, Océano, Aurora, Atardecer y Bosque); el selector Sistema/Claro/Oscuro elige qué mitad se ve y la paleta se recuerda aunque vuelvas a Clásico.
+- En CrystalOS el color de acento sale de la paleta y la fila Color solo aparece en Clásico, donde tu acento elegido se conserva intacto.
+- El cristal vive solo en la pantalla principal: ajustes, hojas y menús siguen con superficies sólidas. Con «menos transparencia» del sistema, la tarjeta se vuelve opaca como el resto del cristal flotante.
+
 ## 4.4
 
 - Robustez, sin cambios en la interfaz: guardar ya no puede fallar en silencio. Al ocultar o cerrar la página se guarda al momento, sin esperar al temporizador, y si el guardado falla (por ejemplo, por cuota llena) aparece un aviso y queda pendiente de reintento.

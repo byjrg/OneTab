@@ -1,10 +1,19 @@
-import type { Data, FolderItem, Group, Item, LinkItem, Settings } from './types'
+import type { Data, FolderItem, Group, Item, LinkItem, Palette, Settings } from './types'
 
 export const ACCENTS = [
     { name: 'Azul', value: '#2F6BEA' },
     { name: 'Verde azulado', value: '#0A7C6E' },
     { name: 'Violeta', value: '#7A4FE0' },
     { name: 'Naranja', value: '#C2410C' },
+]
+
+/** Paletas de CrystalOS: cada una, su mitad de día y su mitad de noche. */
+export const PALETTES: { value: Palette; name: string; day: string; night: string; accent: string; accentNight: string }[] = [
+    { value: 'azul', name: 'Azul', day: '#2F6BEA', night: '#14233D', accent: '#2F6BEA', accentNight: '#5B8DEF' },
+    { value: 'oceano', name: 'Océano', day: '#0EA5C6', night: '#0B2E42', accent: '#0A7C6E', accentNight: '#2BB3A3' },
+    { value: 'aurora', name: 'Aurora', day: '#A78BFA', night: '#2A1650', accent: '#7A4FE0', accentNight: '#A78BFA' },
+    { value: 'atardecer', name: 'Atardecer', day: '#FF7A7A', night: '#38142E', accent: '#C93A54', accentNight: '#FF8FA3' },
+    { value: 'bosque', name: 'Bosque', day: '#1FA37A', night: '#0B2E22', accent: '#12805C', accentNight: '#3ECF9B' },
 ]
 
 /** Colores para los iconos de letras. */
@@ -31,6 +40,8 @@ export const DEFAULT_GROUP: Group = { id: 'g-default', title: 'Enlaces' }
 export function defaultSettings(): Settings {
     return {
         theme: 'system',
+        style: 'clasico',
+        palette: 'azul',
         accent: '#2F6BEA',
         iconShape: 'oneui',
         iconFill: 'center',

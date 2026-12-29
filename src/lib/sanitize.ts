@@ -37,6 +37,8 @@ export function sanitizeSettings(v: unknown): Settings {
     const s = defaultSettings()
     if (!isObj(v)) return s
     if (v.theme === 'system' || v.theme === 'light' || v.theme === 'dark') s.theme = v.theme
+    if (v.style === 'clasico' || v.style === 'crystal') s.style = v.style
+    if (v.palette === 'azul' || v.palette === 'oceano' || v.palette === 'aurora' || v.palette === 'atardecer' || v.palette === 'bosque') s.palette = v.palette
     if (typeof v.accent === 'string' && HEX.test(v.accent)) s.accent = v.accent
     if (v.iconShape === 'oneui' || v.iconShape === 'ios' || v.iconShape === 'pixel') s.iconShape = v.iconShape
     if (v.iconFill === 'center' || v.iconFill === 'fill') s.iconFill = v.iconFill
