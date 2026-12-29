@@ -2,7 +2,7 @@
 
 <img src="public/icon/onetab.svg" width="96" alt="Logotipo de OneTab">
 
-Página de nueva pestaña con estilo One UI para navegadores Chromium en Android que admiten extensiones, como Brave. Muestra tus enlaces favoritos, a un toque, sobre un fondo azul fijo, en claro o en oscuro. También funciona en Chromium de escritorio.
+Página de nueva pestaña con estilo One UI para navegadores Chromium en Android que admiten extensiones, como Brave. Muestra tus enlaces favoritos, a un toque, en claro o en oscuro, con dos estilos: Clásico, sobre el fondo azul de siempre, y CrystalOS, con cristal translúcido sobre un degradado. También funciona en Chromium de escritorio.
 
 Se distribuye con la licencia GNU GPL v3.0 (ver [LICENSE.md](LICENSE.md)).
 
@@ -19,8 +19,9 @@ Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpet
 - **Añadir la web que estás viendo:** toca el botón de la extensión (en Brave para Android, en el menú ⋮ → Extensiones → OneTab) y pulsa «Añadir esta web». El nombre y el icono ya vienen puestos; puedes cambiar el nombre y elegir el grupo.
 - **Opciones:** en ese mismo menú están:
   - Añadir, Organizar y Abrir OneTab;
+  - estilo Clásico o CrystalOS, con cinco paletas de degradado por parejas día/noche en CrystalOS;
   - fondo del sistema, claro u oscuro;
-  - cuatro colores de acento;
+  - cuatro colores de acento en Clásico (en CrystalOS el acento sale de la paleta);
   - forma de los iconos (One UI, iOS o Pixel);
   - iconos de las webs centrados o rellenando todo el botón (los pequeños se rellenan con sus propios colores difuminados para no verse borrosos);
   - fuente;
@@ -68,7 +69,7 @@ npm run build    # extensión lista en output/chrome-mv3
 Para publicar una versión, escribe primero su sección en `CHANGELOG.md` y luego:
 
 ```sh
-npm run release -- 4.4 --key ruta/a/OneTab-key.pem
+npm run release -- X.Y --key ruta/a/OneTab-key.pem
 ```
 
 El script pasa tipos y pruebas, sube el número en todos los sitios donde vive (las versiones tienen un solo decimal: 2.0, 2.1…), compila, firma `dist/OneTab.crx` con la clave de siempre para que el ID de la extensión no cambie y verifica la firma y el ID contra `updates.xml`. Después se sube el código, el `.crx` y por último `updates.xml`, en ese orden.
