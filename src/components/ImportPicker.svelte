@@ -43,7 +43,7 @@
         align-self: center;
         width: 48px;
         height: 48px;
-        border-radius: 24px;
+        border-radius: var(--radius-card);
         background: var(--tonal);
         color: var(--accent-text);
         display: flex;

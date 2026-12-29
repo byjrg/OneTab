@@ -499,7 +499,7 @@
         width: var(--hit);
         height: var(--hit);
         border: none;
-        border-radius: 20px;
+        border-radius: var(--radius-inner);
         background: transparent;
         color: var(--soft);
         display: flex;
@@ -525,7 +525,7 @@
         display: flex;
         align-items: center;
         gap: var(--space-3);
-        border-radius: 32px;
+        border-radius: var(--radius-card);
         padding: var(--space-2);
     }
     .bar p {

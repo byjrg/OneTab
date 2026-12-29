@@ -28,6 +28,8 @@ describe('saneamiento de ajustes', () => {
         expect(s.style).toBe('crystal')
         expect(s.palette).toBe('aurora')
         expect(sanitizeSettings({}).style).toBe('clasico')
+        expect(sanitizeSettings({ noGoogleIcons: true }).noGoogleIcons).toBe(true)
+        expect(sanitizeSettings({ noGoogleIcons: 'si' }).noGoogleIcons).toBe(false)
     })
 
     it('conserva una fuente personalizada válida y descarta una corrupta', () => {

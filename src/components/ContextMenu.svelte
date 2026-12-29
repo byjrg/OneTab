@@ -82,7 +82,7 @@
         onkeydown={onKeydown}
     >
         <div class="head">
-            <LinkIcon {item} size={36} />
+            <LinkIcon {item} size={44} />
             <span class="titles">
                 <strong>{item.title}</strong>
                 <small>{item.type === 'folder' ? 'Carpeta' : domainOf(item.url)}</small>
@@ -97,13 +97,13 @@
 
 <style>
     .clear {
-        background: transparent;
+        background: rgba(7, 17, 31, 0.18);
     }
     .menu {
         position: fixed;
         z-index: 24;
         width: 252px;
-        border-radius: 24px;
+        border-radius: var(--radius-card);
         padding: 6px;
         display: flex;
         flex-direction: column;
@@ -145,7 +145,7 @@
     .menu button {
         min-height: 52px;
         border: none;
-        border-radius: 18px;
+        border-radius: var(--radius-inner);
         background: transparent;
         color: var(--text);
         font-size: var(--text-body);

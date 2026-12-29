@@ -1,7 +1,8 @@
 {
     "name": "onetab",
     "private": true,
-    "version": "4.5.0",
+    "version": "5.0.0",
+    "author": "Muse",
     "type": "module",
     "scripts": {
         "dev": "wxt",

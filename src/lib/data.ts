@@ -51,6 +51,7 @@ export function defaultSettings(): Settings {
         groups: false,
         showNames: true,
         newTab: false,
+        noGoogleIcons: false,
     }
 }
 

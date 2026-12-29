@@ -45,18 +45,18 @@
     --radius-control: 16px;
     --radius-pill: 999px;
     --hit: 44px;
-    --text-caption: 12px;
-    --leading-caption: 16px;
-    --text-footnote: 13px;
-    --leading-footnote: 18px;
-    --text-subhead: 15px;
-    --leading-subhead: 20px;
-    --text-callout: 16px;
-    --leading-callout: 21px;
-    --text-body: 17px;
-    --leading-body: 22px;
-    --text-title3: 20px;
-    --leading-title3: 25px;
+    --text-caption: 0.75rem;
+    --leading-caption: 1rem;
+    --text-footnote: 0.8125rem;
+    --leading-footnote: 1.125rem;
+    --text-subhead: 0.9375rem;
+    --leading-subhead: 1.25rem;
+    --text-callout: 1rem;
+    --leading-callout: 1.3125rem;
+    --text-body: 1.0625rem;
+    --leading-body: 1.375rem;
+    --text-title3: 1.25rem;
+    --leading-title3: 1.5625rem;
     --motion-fast: 120ms;
     --motion: 220ms;
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -107,6 +107,8 @@
 /* CrystalOS: cristal translúcido mate sobre degradado, por parejas día/noche.
    Solo cambia el fondo y la superficie principal; el resto de tokens es el de siempre. */
 :root[data-style='crystal'] {
+    --muted: #3D4F70;
+    --badge: #3D4F70;
     --surface: rgba(255, 255, 255, 0.55);
     --crystal-border: rgba(255, 255, 255, 0.4);
     --shadow: 0 12px 30px rgba(10, 20, 60, 0.22);
@@ -115,6 +117,8 @@
         linear-gradient(165deg, var(--grad-b), var(--grad-c) 78%);
 }
 :root[data-style='crystal'][data-theme='dark'] {
+    --muted: #C3D2EE;
+    --badge: #C3D2EE;
     --surface: rgba(255, 255, 255, 0.1);
     --crystal-border: rgba(255, 255, 255, 0.16);
     --shadow: 0 12px 30px rgba(0, 0, 0, 0.4);

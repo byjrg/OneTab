@@ -1,4 +1,4 @@
-# OneTab 4.5
+# OneTab 5.0
 
 <img src="public/icon/onetab.svg" width="96" alt="Logotipo de OneTab">
 
@@ -25,7 +25,7 @@ Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpet
   - forma de los iconos (One UI, iOS o Pixel);
   - iconos de las webs centrados o rellenando todo el botón (los pequeños se rellenan con sus propios colores difuminados para no verse borrosos);
   - fuente;
-  - enlaces por fila, varias páginas, grupos, nombres visibles y abrir en pestaña nueva;
+  - enlaces por fila, varias páginas, grupos, nombres visibles, abrir en pestaña nueva e iconos sin pasar por Google;
   - copia de seguridad.
 - **Menú de un enlace:** mantén pulsado un enlace o una carpeta para abrirlo, editarlo, organizarlo o eliminarlo.
 - **Organizar:** desde ese menú o desde las opciones. Una vez dentro:
@@ -49,7 +49,7 @@ Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpet
 - No hay cuentas, analítica ni servidores propios. Todo se guarda en el navegador (`chrome.storage.local`).
 - Permisos: `storage` y `tabs`. El segundo hace falta para abrir OneTab en las pestañas nuevas de los navegadores Chromium para Android, que no permiten cambiar la página de nueva pestaña de otra forma.
 - Conexiones externas:
-  - favicons: servicio de Google (`google.com/s2/favicons`); si no lo tiene, el servicio de iconos de [Bonjourr](https://bonjourr.fr) y, por último, la propia web. Cada icono se guarda dentro de la extensión cuando el servidor lo permite;
+  - favicons: servicio de Google (`google.com/s2/favicons`); si no lo tiene, el servicio de iconos de [Bonjourr](https://bonjourr.fr) y, por último, la propia web. Con el ajuste «Iconos sin Google» se salta el primer paso. Cada icono se guarda dentro de la extensión cuando el servidor lo permite;
   - fuentes que escribas a mano: Google Fonts.
 - Si eliges iconos de letras, emoji o imagen, OneTab no se conecta a nada.
 - El botón «Pegar» lee lo que has copiado solo cuando lo pulsas.

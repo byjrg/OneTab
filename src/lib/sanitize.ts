@@ -47,6 +47,7 @@ export function sanitizeSettings(v: unknown): Settings {
     if (typeof v.groups === 'boolean') s.groups = v.groups
     if (typeof v.showNames === 'boolean') s.showNames = v.showNames
     if (typeof v.newTab === 'boolean') s.newTab = v.newTab
+    if (typeof v.noGoogleIcons === 'boolean') s.noGoogleIcons = v.noGoogleIcons
     if (isObj(v.font)) {
         const id = str(v.font.id, 100).trim()
         if (/^[\p{L}\p{N} :_-]+$/u.test(id)) s.font.id = id

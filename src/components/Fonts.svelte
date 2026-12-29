@@ -114,14 +114,15 @@
     }
     h1 {
         margin: 0 0 0 8px;
-        font-size: 32px;
+        font-size: 1.75rem;
+        line-height: 2.125rem;
         font-weight: 600;
         letter-spacing: -0.02em;
     }
     .back {
         width: 44px;
         height: 44px;
-        border-radius: 22px;
+        border-radius: var(--radius-inner);
         border: none;
         background: transparent;
         display: flex;
@@ -147,7 +148,7 @@
     .options button {
         min-height: 60px;
         border: 1px solid var(--opt-border);
-        border-radius: 22px;
+        border-radius: var(--radius-inner);
         background: var(--card);
         padding: 10px 18px;
         display: flex;
@@ -203,7 +204,7 @@
     .custom .btn {
         flex: none;
         height: 52px;
-        border-radius: 26px;
+        border-radius: var(--radius-card);
     }
     .hint {
         margin: 2px 12px 0;

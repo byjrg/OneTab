@@ -107,7 +107,7 @@
     .badge {
         width: 48px;
         height: 48px;
-        border-radius: 24px;
+        border-radius: var(--radius-card);
         background: var(--tonal);
         color: var(--accent-text);
         display: flex;
@@ -126,7 +126,7 @@
         padding: 4px 16px;
         list-style: none;
         background: var(--tonal);
-        border-radius: 20px;
+        border-radius: var(--radius-inner);
     }
     li {
         display: flex;

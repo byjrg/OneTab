@@ -18,7 +18,7 @@
     const startKnown = first.type === 'link' && first.icon.type === 'web' ? knownSource(domainOf(first.url)) : undefined
     const startCopy = first.type === 'link' && first.icon.type === 'web' && !!storedIcon(domainOf(first.url))
     let failed = $state(!startCopy && startKnown === -1)
-    let attempt = $state(startCopy ? 0 : startKnown !== undefined && startKnown >= 0 ? startKnown : 0)
+    let attempt = $state(startCopy ? 0 : startKnown !== undefined && startKnown >= 0 ? Math.max(0, startKnown - (untrack(() => db.settings.noGoogleIcons) ? 1 : 0)) : 0)
     let ready = $state(false)
     /** Tamaño real del icono mostrado: si es pequeño, al rellenar se usa el relleno inteligente. */
     let natural = $state(0)
@@ -28,6 +28,7 @@
     let plate = $state<string | null>(null)
     let lastUrl = first.type === 'link' ? first.url : ''
 
+    const offset = $derived(db.settings.noGoogleIcons ? 1 : 0)
     const shape = $derived(`shape shape-${db.settings.iconShape}`)
     const link = $derived(item.type === 'link' ? (item as LinkItem) : null)
     const letters = $derived(link?.icon.type === 'letters' && link.icon.value ? link.icon.value : initials(item.title))
@@ -37,7 +38,7 @@
     const sources = $derived.by(() => {
         if (link?.icon.type !== 'web') return []
         const copy = storedIcon(host)
-        const list = faviconSources(link.url)
+        const list = faviconSources(link.url, db.settings.noGoogleIcons)
         return copy ? [{ src: copy, minSize: 1 }, ...list] : list
     })
     const hasCopy = $derived(link?.icon.type === 'web' && !!storedIcon(host))
@@ -45,7 +46,7 @@
     // Una fuente que ya funcionó otras veces se muestra en cuanto empieza a pintar, sin esperar
     // al aviso de carga: así, si está en la caché del navegador, aparece en el primer fotograma.
     const trusted = $derived(
-        !!current && (current.src.startsWith('data:') || untrack(() => knownSource(host)) === (hasCopy ? attempt - 1 : attempt)),
+        !!current && (current.src.startsWith('data:') || untrack(() => knownSource(host)) === attempt + offset - (hasCopy ? 1 : 0)),
     )
     const kids = $derived(item.type === 'folder' ? childrenOf(db.items, item.id).slice(0, 4) : [])
 
@@ -58,7 +59,7 @@
         const known = untrack(() => knownSource(h))
         const copy = untrack(() => hasCopy)
         failed = !copy && known === -1
-        attempt = copy ? 0 : known !== undefined && known >= 0 ? known : 0
+        attempt = copy ? 0 : known !== undefined && known >= 0 ? Math.max(0, known - offset) : 0
         ready = false
         natural = 0
         bigger = null
@@ -106,7 +107,7 @@
             })
         }
         if (current.src.startsWith('data:')) return
-        rememberSource(host, hasCopy ? attempt - 1 : attempt)
+        rememberSource(host, attempt + offset - (hasCopy ? 1 : 0))
         keepCopy(host, current.src)
     }
 

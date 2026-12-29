@@ -60,8 +60,8 @@
     }
     h1 {
         margin: 8px 0 0;
-        font-size: 28px;
-        line-height: 34px;
+        font-size: 1.75rem;
+        line-height: 2.125rem;
         font-weight: 600;
         letter-spacing: -0.02em;
     }

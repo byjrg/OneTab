@@ -67,7 +67,7 @@ function persist() {
  * 3. Los iconos de la propia web (apple-touch-icon y favicon.ico).
  * Si ninguno funciona se muestra el icono de «sin icono» de OneTab.
  */
-export function faviconSources(url: string): { src: string; minSize: number }[] {
+export function faviconSources(url: string, skipGoogle = false): { src: string; minSize: number }[] {
     let origin = ''
     let host = ''
     try {
@@ -79,7 +79,7 @@ export function faviconSources(url: string): { src: string; minSize: number }[] 
     }
     const bare = host.replace(/^www\./, '')
     return [
-        { src: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(bare)}&sz=128`, minSize: 17 },
+        ...(skipGoogle ? [] : [{ src: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(bare)}&sz=128`, minSize: 17 }]),
         { src: `https://services.bonjourr.fr/favicon/blob/${url}`, minSize: 16 },
         { src: `${origin}/apple-touch-icon.png`, minSize: 32 },
         { src: `${origin}/favicon.ico`, minSize: 16 },

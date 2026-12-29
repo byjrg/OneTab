@@ -63,6 +63,7 @@ export interface Settings {
     groups: boolean
     showNames: boolean
     newTab: boolean
+    noGoogleIcons: boolean
 }
 
 export interface Data {

@@ -30,7 +30,7 @@
         border-radius: var(--radius-pill);
         background: #fff;
         box-shadow: 0 2px 6px rgba(11, 23, 48, 0.25);
-        transition: transform var(--motion-fast) var(--ease-out);
+        transition: transform 260ms var(--ease-spring);
     }
     .track.on .thumb {
         transform: translateX(20px);

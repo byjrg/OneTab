@@ -173,6 +173,7 @@
             {@render switchRow('Grupos', 'Organiza los enlaces por temas', s.groups, false, () => (s.groups = !s.groups))}
             {@render switchRow('Mostrar nombres', '', s.showNames, false, () => (s.showNames = !s.showNames))}
             {@render switchRow('Abrir en pestaña nueva', '', s.newTab, false, () => (s.newTab = !s.newTab))}
+            {@render switchRow('Iconos sin Google', 'Busca el icono en la propia web, sin pasar por Google', s.noGoogleIcons, false, () => (s.noGoogleIcons = !s.noGoogleIcons))}
         </div>
     </section>
 
@@ -237,8 +238,8 @@
     }
     h1 {
         margin: 0;
-        font-size: 28px;
-        line-height: 34px;
+        font-size: 1.75rem;
+        line-height: 2.125rem;
         font-weight: 600;
         letter-spacing: -0.02em;
     }
@@ -258,7 +259,7 @@
         border: none;
         border-radius: var(--radius-inner);
         background: var(--card);
-        font-size: 14px;
+        font-size: 0.875rem;
         font-weight: 600;
         display: flex;
         flex-direction: column;
@@ -408,7 +409,7 @@
         flex: 1;
         height: 84px;
         border: 1px solid var(--opt-border);
-        border-radius: 12px;
+        border-radius: var(--radius-inner);
         background: var(--card);
         display: flex;
         flex-direction: column;

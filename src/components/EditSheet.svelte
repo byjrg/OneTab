@@ -376,18 +376,22 @@
 <style>
     .sheet {
         position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
         z-index: 21;
         max-width: 560px;
         margin: 0 auto;
-        max-height: calc(100dvh - 24px);
+        max-height: calc(100dvh - 48px);
         overflow-y: auto;
-        background: var(--sheet);
+        background: var(--glass);
+        backdrop-filter: blur(20px) saturate(1.6);
+        -webkit-backdrop-filter: blur(20px) saturate(1.6);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow);
         color: var(--text);
-        border-radius: var(--radius-card) var(--radius-card) 0 0;
-        padding: 10px 24px calc(28px + env(safe-area-inset-bottom));
+        border-radius: var(--radius-card);
+        padding: 10px 24px 24px;
         display: flex;
         flex-direction: column;
         gap: 18px;
@@ -438,7 +442,7 @@
     }
     .head p {
         margin: 2px 0 0;
-        font-size: 14px;
+        font-size: 0.875rem;
         color: var(--soft);
     }
     .field > span:first-child {
@@ -508,7 +512,7 @@
         padding: 0;
         list-style: none;
         background: var(--tonal);
-        border-radius: 20px;
+        border-radius: var(--radius-inner);
     }
     .kids li {
         display: flex;
@@ -534,10 +538,10 @@
         min-height: var(--hit);
         padding: 0 12px;
         border: none;
-        border-radius: 20px;
+        border-radius: var(--radius-inner);
         background: transparent;
         color: var(--accent-text);
-        font-size: 14px;
+        font-size: 0.875rem;
         font-weight: 600;
         display: flex;
         align-items: center;
@@ -545,7 +549,7 @@
     }
     .error {
         margin: -6px 4px 0;
-        font-size: 14px;
+        font-size: 0.875rem;
         color: var(--danger);
     }
     .actions {
@@ -564,7 +568,7 @@
         max-width: 520px;
         margin: 0 auto;
         z-index: 25;
-        border-radius: 24px;
+        border-radius: var(--radius-card);
         padding: var(--space-4);
         display: flex;
         flex-direction: column;

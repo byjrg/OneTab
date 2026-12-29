@@ -81,8 +81,13 @@ export function useAppearance(popup = false) {
         } catch {
             // sin almacenamiento local: la fuente se carga como hasta ahora
         }
-        if (custom && id.startsWith('google:')) loadCustom(custom, weight)
-        else loadBundled(id, weight)
+        // Los tres pesos: la interfaz pide 500 y 600 (que cae en el 700 real);
+        // con solo el peso elegido, el resto salía en negrita sintética débil.
+        const load = (w: 400 | 500 | 700) => (custom && id.startsWith('google:') ? loadCustom(custom, w) : loadBundled(id, w))
+        load(weight)
+        const rest = ([400, 500, 700] as const).filter((w) => w !== weight)
+        if ('requestIdleCallback' in window) requestIdleCallback(() => rest.forEach(load), { timeout: 2000 })
+        else setTimeout(() => rest.forEach(load), 300)
     })
 
     // Fuente de Google traída de la 1.x sin descargar todavía: se descarga una vez.

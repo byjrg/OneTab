@@ -55,14 +55,14 @@
 <style>
     .toast {
         position: fixed;
-        left: 16px;
-        right: 16px;
-        bottom: calc(92px + env(safe-area-inset-bottom));
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
         max-width: 520px;
         margin: 0 auto;
         z-index: 30;
         min-height: 60px;
-        border-radius: 30px;
+        border-radius: var(--radius-card);
         color: var(--toast-text);
         display: flex;
         align-items: center;
@@ -83,7 +83,7 @@
         height: 44px;
         padding: 0 10px;
         border: none;
-        border-radius: 22px;
+        border-radius: var(--radius-pill);
         background: transparent;
         color: var(--toast-action);
         font-size: var(--text-subhead);

@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## 5.0
+
+- Una sola familia visual en los paneles flotantes: menú contextual, hoja de edición, diálogos, aviso de deshacer y barra de organizar comparten material cristal flotante con márgenes, radios de token, cabecera y fondo oscurecido; la hoja de edición ya no va pegada a los bordes. Antes el menú era cristal y la hoja sólido pálido, y se notaba al pasar de uno a otra.
+- Las fuentes recuperan su fuerza: se cargan los tres pesos de la fuente elegida, así los títulos y etiquetas usan la negrita de verdad en lugar de la sintética del navegador.
+- La tipografía escala con el tamaño de fuente del navegador o del sistema (equivalente a Dynamic Type): los tokens de texto van en rem.
+- Texto secundario con contraste suficiente sobre el cristal de CrystalOS, de día y de noche.
+- Nuevo ajuste «Iconos sin Google»: busca el icono en la propia web sin pasar por el servicio de Google.
+- El pomo del interruptor se mueve con muelle.
+- Salto a 5.0 por el acumulado desde la 4.2: gestos y objetivos tipo HIG (4.3), guardado robusto y publicación en un comando (4.4), CrystalOS con paletas (4.5) y un único material flotante en toda la interfaz.
+
 ## 4.5
 
 - Nuevo estilo CrystalOS en Apariencia, junto al Clásico de siempre, que sigue siendo el de serie: cristal translúcido mate sobre un degradado, sin brillos ni refracción. Cinco paletas por parejas día/noche (Azul, Océano, Aurora, Atardecer y Bosque); el selector Sistema/Claro/Oscuro elige qué mitad se ve y la paleta se recuerda aunque vuelvas a Clásico.
