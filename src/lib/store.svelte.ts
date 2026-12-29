@@ -166,6 +166,10 @@ export function itemById(id: string | null | undefined): Item | undefined {
     return id ? db.items.find((i) => i.id === id) : undefined
 }
 
+export function showToast(text: string) {
+    ui.toast = { text, id: ++toastSeq }
+}
+
 export function showRemovedToast(title: string, undo: Item[]) {
     ui.toast = { text: `${title} ha sido eliminada`, undo, id: ++toastSeq }
 }

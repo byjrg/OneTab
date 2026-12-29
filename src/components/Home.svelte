@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { topLevel } from '../lib/data'
+    import { dockItems, topLevel } from '../lib/data'
     import { chunk, iconSize, rowHeight } from '../lib/layout'
     import { db } from '../lib/store.svelte'
     import Tile from './Tile.svelte'
@@ -10,12 +10,15 @@
     let pager: HTMLDivElement | undefined = $state()
 
     const s = $derived(db.settings)
-    const items = $derived(topLevel(db.items))
+    const dock = $derived(s.dock ? dockItems(db.items) : [])
+    const inGrid = (list: ReturnType<typeof topLevel>) => (s.dock ? list.filter((i) => i.dock === undefined) : list)
+    const items = $derived(inGrid(topLevel(db.items)))
     const groups = $derived(
-        db.groups.map((g) => ({ ...g, items: topLevel(db.items, g.id) })).filter((g) => g.items.length > 0),
+        db.groups.map((g) => ({ ...g, items: inGrid(topLevel(db.items, g.id)) })).filter((g) => g.items.length > 0),
     )
     const grouped = $derived(s.groups && groups.length > 0)
-    const icon = $derived(iconSize(grouped ? gridWidth - 48 : gridWidth, s.perRow))
+    const icon = $derived(iconSize(gridWidth, s.perRow))
+    const dockIcon = $derived(Math.min(icon, 54))
     const rows = $derived(Math.max(1, Math.floor((gridHeight + 14) / rowHeight(icon, s.showNames))))
     const pages = $derived(s.pages ? chunk(items, rows * s.perRow) : [items])
 
@@ -34,20 +37,22 @@
     <h1 class="sr-only">Enlaces rápidos</h1>
 
     {#if grouped}
-        <div class="groups" bind:clientWidth={gridWidth}>
-            {#each groups as group (group.id)}
-                <section class="card group" aria-labelledby="g-{group.id}" >
-                    <h2 id="g-{group.id}">{group.title}</h2>
-                    <div class="grid">
-                        {#each group.items as item (item.id)}
-                            <div class="cell"><Tile {item} size={icon} /></div>
-                        {/each}
-                    </div>
-                </section>
-            {/each}
-        </div>
+        <section class="card main" class:with-dock={dock.length > 0} aria-label="Enlaces por grupos">
+            <div class="groups" bind:clientWidth={gridWidth}>
+                {#each groups as group (group.id)}
+                    <section class="group" aria-labelledby="g-{group.id}">
+                        <h2 id="g-{group.id}">{group.title}</h2>
+                        <div class="grid">
+                            {#each group.items as item (item.id)}
+                                <div class="cell"><Tile {item} size={icon} /></div>
+                            {/each}
+                        </div>
+                    </section>
+                {/each}
+            </div>
+        </section>
     {:else}
-        <section class="card main" aria-label="Enlaces">
+        <section class="card main" class:with-dock={dock.length > 0} aria-label="Enlaces">
             <div class="pager" class:paged={pages.length > 1} bind:this={pager} onscroll={onPagerScroll} bind:clientWidth={gridWidth} bind:clientHeight={gridHeight}>
                 {#each pages as list, p (p)}
                     <div class="grid page" class:fill={!s.pages}>
@@ -67,6 +72,14 @@
                 </div>
             {/if}
         </section>
+    {/if}
+
+    {#if dock.length > 0}
+        <nav class="dock glass" aria-label="Imprescindibles">
+            {#each dock as item (item.id)}
+                <div class="cell"><Tile {item} size={dockIcon} /></div>
+            {/each}
+        </nav>
     {/if}
 </main>
 
@@ -92,6 +105,20 @@
         padding: 28px 8px;
         display: flex;
         flex-direction: column;
+        animation: ot-fade-in var(--motion-fast) ease-out both;
+    }
+    .main.with-dock {
+        margin-bottom: var(--space-3);
+    }
+    /* Dock de imprescindibles: cristal flotante, siempre en zona de pulgar. */
+    .dock {
+        flex: none;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        justify-items: center;
+        border-radius: var(--radius-card);
+        padding: var(--space-3) var(--space-2) var(--space-2);
+        margin-bottom: calc(14px + env(safe-area-inset-bottom));
         animation: ot-fade-in var(--motion-fast) ease-out both;
     }
     .pager {
@@ -159,18 +186,19 @@
         opacity: 1;
         background: var(--accent);
     }
+    /* Grupos en una sola tarjeta: cabeceras como referencia, sin tarjeta por grupo. */
     .groups {
         flex: 1;
         min-height: 0;
         overflow-y: auto;
         scrollbar-width: none;
-        margin: 0 -16px;
-        padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+        margin: -8px 0;
+        padding: 8px 0;
         display: flex;
         flex-direction: column;
-        gap: var(--space-4);
-        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 24px), transparent 100%);
-        mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - 24px), transparent 100%);
+        gap: var(--space-5, 20px);
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
     }
     .groups::-webkit-scrollbar,
     .pager::-webkit-scrollbar {
@@ -178,14 +206,23 @@
     }
     .group {
         flex: none;
-        padding: 14px 8px 18px;
         animation: ot-fade-in var(--motion-fast) ease-out both;
         animation-delay: var(--d, 0ms);
     }
     .group h2 {
-        margin: 0 12px var(--space-4);
+        margin: 0 12px var(--space-3);
         font-size: var(--text-subhead);
         line-height: var(--leading-subhead);
-        font-weight: 600;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+    }
+    .group h2::before {
+        content: '';
+        width: 4px;
+        height: 1em;
+        border-radius: var(--radius-pill);
+        background: var(--accent);
     }
 </style>

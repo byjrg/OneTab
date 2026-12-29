@@ -184,6 +184,7 @@
             </div>
             {@render switchRow('Varias páginas', s.groups ? 'No disponible con grupos' : 'Desliza para pasar de una a otra', s.pages, s.groups, () => (s.pages = !s.pages))}
             {@render switchRow('Grupos', 'Organiza los enlaces por temas', s.groups, false, () => (s.groups = !s.groups))}
+            {@render switchRow('Dock de imprescindibles', 'Hasta cinco fijados abajo, siempre visibles. Se fijan con pulsación larga', s.dock, false, () => (s.dock = !s.dock))}
             {@render switchRow('Mostrar nombres', '', s.showNames, false, () => (s.showNames = !s.showNames))}
             {@render switchRow('Abrir en pestaña nueva', '', s.newTab, false, () => (s.newTab = !s.newTab))}
             {@render switchRow('Iconos sin Google', 'Busca el icono en la propia web, sin pasar por Google', s.noGoogleIcons, false, () => (s.noGoogleIcons = !s.noGoogleIcons))}

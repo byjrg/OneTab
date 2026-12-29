@@ -72,6 +72,7 @@ export function defaultSettings(): Settings {
         perRow: 4,
         pages: false,
         groups: false,
+        dock: false,
         showNames: true,
         newTab: false,
         noGoogleIcons: false,
@@ -138,6 +139,31 @@ export function topLevel(items: Item[], group?: string): Item[] {
     return items.filter((i) => !i.parent && (group === undefined || i.group === group)).sort(byOrder)
 }
 
+export const DOCK_MAX = 5
+
+/** Imprescindibles fijados al dock, en su orden. */
+export function dockItems(items: Item[]): Item[] {
+    return items.filter((i) => !i.parent && i.dock !== undefined).sort((a, b) => (a.dock ?? 0) - (b.dock ?? 0))
+}
+
+/** Fija un elemento al final del dock. Devuelve false si el dock ya está lleno. */
+export function pinToDock(items: Item[], id: string): boolean {
+    const item = items.find((i) => i.id === id)
+    if (!item || item.parent || item.dock !== undefined) return item?.dock !== undefined
+    const dock = dockItems(items)
+    if (dock.length >= DOCK_MAX) return false
+    item.dock = dock.length
+    return true
+}
+
+/** Quita un elemento del dock y compacta las posiciones restantes. */
+export function unpinFromDock(items: Item[], id: string): void {
+    const item = items.find((i) => i.id === id)
+    if (!item || item.dock === undefined) return
+    item.dock = undefined
+    dockItems(items).forEach((i, index) => (i.dock = index))
+}
+
 export function childrenOf(items: Item[], folderId: string): LinkItem[] {
     return items.filter((i): i is LinkItem => i.type === 'link' && i.parent === folderId).sort(byOrder)
 }
@@ -168,6 +194,7 @@ export function mergeInto(items: Item[], dragId: string, targetId: string): Fold
     if (!drag || !target || drag === target || drag.type !== 'link') return null
 
     if (target.type === 'folder') {
+        unpinFromDock(items, drag.id)
         drag.parent = target.id
         drag.group = target.group
         drag.order = childrenOf(items, target.id).length
@@ -175,6 +202,8 @@ export function mergeInto(items: Item[], dragId: string, targetId: string): Fold
         return target
     }
 
+    unpinFromDock(items, drag.id)
+    unpinFromDock(items, target.id)
     const folder: FolderItem = { id: uid('f'), type: 'folder', title: 'Carpeta', group: target.group, order: target.order }
     items.push(folder)
     target.parent = folder.id
@@ -215,5 +244,6 @@ export function removeItem(items: Item[], id: string): Item[] {
     for (const r of removed) items.splice(items.indexOf(r), 1)
     const first = removed.find((i) => i.id === id)
     if (first?.parent) dissolveIfSmall(items, first.parent)
+    dockItems(items).forEach((i, index) => (i.dock = index))
     return removed
 }

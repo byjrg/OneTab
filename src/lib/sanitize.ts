@@ -50,6 +50,7 @@ export function sanitizeSettings(v: unknown): Settings {
     if (typeof v.perRow === 'number' && Number.isFinite(v.perRow)) s.perRow = Math.min(6, Math.max(3, Math.round(v.perRow)))
     if (typeof v.pages === 'boolean') s.pages = v.pages
     if (typeof v.groups === 'boolean') s.groups = v.groups
+    if (typeof v.dock === 'boolean') s.dock = v.dock
     if (typeof v.showNames === 'boolean') s.showNames = v.showNames
     if (typeof v.newTab === 'boolean') s.newTab = v.newTab
     if (typeof v.noGoogleIcons === 'boolean') s.noGoogleIcons = v.noGoogleIcons
@@ -106,9 +107,10 @@ export function sanitizeItems(v: unknown, groups: Group[]): Item[] {
             if (!id || seen.has(id)) continue
             const group = typeof raw.group === 'string' && groupIds.has(raw.group) ? raw.group : firstGroup
             const order = typeof raw.order === 'number' && Number.isFinite(raw.order) ? raw.order : items.length
+            const dock = typeof raw.dock === 'number' && Number.isInteger(raw.dock) && raw.dock >= 0 && raw.dock < 5 ? raw.dock : undefined
             if (raw.type === 'folder') {
                 seen.add(id)
-                items.push({ id, type: 'folder', title: str(raw.title, 200).trim() || 'Carpeta', group, order })
+                items.push({ id, type: 'folder', title: str(raw.title, 200).trim() || 'Carpeta', group, order, dock })
             } else if (raw.type === 'link') {
                 const url = normalizeUrl(str(raw.url, 4096))
                 if (!url) continue
@@ -116,7 +118,7 @@ export function sanitizeItems(v: unknown, groups: Group[]): Item[] {
                 const parent = typeof raw.parent === 'string' ? raw.parent : undefined
                 items.push({
                     id, type: 'link', title: str(raw.title, 200).trim() || titleFromUrl(url), url,
-                    icon: sanitizeIcon(raw.icon), group, parent, order,
+                    icon: sanitizeIcon(raw.icon), group, parent, order, dock: parent ? undefined : dock,
                 })
             }
         }
@@ -143,6 +145,9 @@ export function sanitizeItems(v: unknown, groups: Group[]): Item[] {
             items.splice(items.indexOf(folder), 1)
         }
     }
+    // Posiciones del dock únicas, compactas y como mucho cinco.
+    const pinned = items.filter((i) => !i.parent && i.dock !== undefined).sort((a, b) => (a.dock ?? 0) - (b.dock ?? 0))
+    pinned.forEach((item, index) => (item.dock = index < 5 ? index : undefined))
     for (const g of groups) renumber(topLevel(items, g.id))
     for (const folder of items.filter((i) => i.type === 'folder')) {
         renumber(items.filter((i) => i.type === 'link' && i.parent === folder.id).sort((a, b) => a.order - b.order))

@@ -1,4 +1,4 @@
-# OneTab 5.1
+# OneTab 5.2
 
 <img src="public/icon/onetab.svg" width="96" alt="Logotipo de OneTab">
 
@@ -34,7 +34,8 @@ Se actualiza sola desde este repositorio. Si tenías la 1.x, tus enlaces, carpet
   - toca uno para editarlo;
   - quítalo con «−», con cinco segundos para deshacer.
 - **Carpetas:** crecen desde su icono, con el fondo difuminado, y se cierran al tocar fuera.
-- **Grupos** opcionales para ordenar los enlaces por temas, con su propio modo organizar.
+- **Grupos** opcionales para ordenar los enlaces por temas en una sola tarjeta con cabeceras, con su propio modo organizar.
+- **Dock de imprescindibles** opcional: hasta cinco enlaces o carpetas fijados con pulsación larga, siempre visibles abajo en una barra flotante.
 - **Panel de edición** con nombre, dirección (con botón para pegar el enlace que hayas copiado), grupo e icono. El icono puede ser:
   - el de la web;
   - unas letras con el color que elijas;

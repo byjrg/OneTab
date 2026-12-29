@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { domainOf, removeItem } from '../lib/data'
+    import { domainOf, pinToDock, removeItem, unpinFromDock } from '../lib/data'
     import { modal } from '../lib/modal'
-    import { db, itemById, showRemovedToast, ui } from '../lib/store.svelte'
+    import { db, itemById, showRemovedToast, showToast, ui } from '../lib/store.svelte'
     import Icon from './Icon.svelte'
     import LinkIcon from './LinkIcon.svelte'
 
@@ -13,7 +13,7 @@
     const pos = $derived.by(() => {
         if (!menu) return { left: 12, top: 12, origin: '50% 0%' }
         const width = 252
-        const height = 288
+        const height = item && !item.parent ? 340 : 288
         const left = Math.min(Math.max(12, menu.x + menu.w / 2 - width / 2), Math.max(12, innerWidth - width - 12))
         const below = menu.y + menu.h + 10
         const top = below + height <= innerHeight - 12 ? below : Math.max(12, menu.y - height - 10)
@@ -35,6 +35,20 @@
         if (!item) return
         if (item.type === 'folder') ui.folder = null
         ui.edit = item.id
+        close()
+    }
+
+    function toggleDock() {
+        if (!item) return
+        if (item.dock !== undefined) {
+            unpinFromDock(db.items, item.id)
+            showToast(`${item.title} ya no está en el dock`)
+        } else if (pinToDock(db.items, item.id)) {
+            db.settings.dock = true
+            showToast(`${item.title} fijado en el dock`)
+        } else {
+            showToast('El dock ya tiene cinco imprescindibles')
+        }
         close()
     }
 
@@ -90,6 +104,11 @@
         </div>
         <button type="button" role="menuitem" onclick={open}><Icon name="open" size={20} />{item.type === 'folder' ? 'Abrir carpeta' : 'Abrir'}</button>
         <button type="button" role="menuitem" onclick={edit}><Icon name="pencil" size={20} />Editar</button>
+        {#if !item.parent}
+            <button type="button" role="menuitem" onclick={toggleDock}>
+                <Icon name="pin" size={20} />{item.dock !== undefined ? 'Quitar del dock' : 'Fijar en el dock'}
+            </button>
+        {/if}
         <button type="button" role="menuitem" onclick={arrange}><Icon name="grip" size={20} />Organizar</button>
         <button type="button" role="menuitem" class="danger" onclick={remove}><Icon name="trash" size={20} />Eliminar</button>
     </div>

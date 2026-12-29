@@ -81,6 +81,21 @@ describe('saneamiento de datos', () => {
     })
 })
 
+describe('dock de imprescindibles', () => {
+    it('posiciones únicas, compactas y como mucho cinco; dentro de carpeta no', () => {
+        const items = Array.from({ length: 7 }, (_, i) => ({
+            id: `l${i}`, type: 'link', title: `L${i}`, url: `l${i}.com`, group: 'g1', order: i, dock: i % 5,
+        }))
+        const d = sanitizeData({ settings: { dock: true }, groups: [{ id: 'g1', title: 'Uno' }], items })
+        expect(d.settings.dock).toBe(true)
+        expect(d.items.filter((i) => i.dock !== undefined).map((i) => i.dock).sort()).toEqual([0, 1, 2, 3, 4])
+    })
+
+    it('apagado de serie si no consta', () => {
+        expect(sanitizeData({}).settings.dock).toBe(false)
+    })
+})
+
 describe('importar con saneamiento', () => {
     it('un archivo tocado no rompe la rejilla', () => {
         const file = {

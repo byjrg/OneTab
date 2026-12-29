@@ -18,6 +18,8 @@ export interface LinkItem {
     /** Id de la carpeta que lo contiene, si está dentro de una. */
     parent?: string
     order: number
+    /** Posición en el dock de imprescindibles (0-4), si está fijado. */
+    dock?: number
 }
 
 export interface FolderItem {
@@ -27,6 +29,8 @@ export interface FolderItem {
     group: string
     parent?: undefined
     order: number
+    /** Posición en el dock de imprescindibles (0-4), si está fijada. */
+    dock?: number
 }
 
 export type Item = LinkItem | FolderItem
@@ -64,6 +68,8 @@ export interface Settings {
     perRow: number
     pages: boolean
     groups: boolean
+    /** Dock inferior con hasta cinco imprescindibles fijados, siempre visible en inicio. */
+    dock: boolean
     showNames: boolean
     newTab: boolean
     noGoogleIcons: boolean
