@@ -1,6 +1,6 @@
 <script lang="ts">
     import { flip } from 'svelte/animate'
-    import { mergeInto, moveTo, removeItem, topLevel } from '../lib/data'
+    import { dockItems, mergeInto, moveTo, removeItem, topLevel } from '../lib/data'
     import { iconSize } from '../lib/layout'
     import { db, showRemovedToast, ui } from '../lib/store.svelte'
     import type { Item } from '../lib/types'
@@ -13,8 +13,10 @@
     const s = $derived(db.settings)
     const grouped = $derived(s.groups)
     const icon = $derived(iconSize(grouped ? width - 48 : width, s.perRow))
-    const flat = $derived(topLevel(db.items))
-    const groups = $derived(db.groups.map((g) => ({ ...g, items: topLevel(db.items, g.id) })))
+    const dock = $derived(s.dock ? dockItems(db.items) : [])
+    const inGrid = (list: Item[]) => (s.dock ? list.filter((i) => i.dock === undefined) : list)
+    const flat = $derived(inGrid(topLevel(db.items)))
+    const groups = $derived(db.groups.map((g) => ({ ...g, items: inGrid(topLevel(db.items, g.id)) })))
 
     // ---- Arrastrar enlaces ----
     type Drag = { id: string; x: number; y: number; dx: number; dy: number; started: boolean; merge: string | null; pointer: number }
@@ -174,6 +176,38 @@
         showRemovedToast(item.title, snapshot)
     }
 
+    // ---- Reordenar el dock arrastrando en horizontal ----
+    let dockDrag = $state<{ id: string; pointer: number } | null>(null)
+
+    function onDockDown(e: PointerEvent, id: string) {
+        if (e.button !== 0 || dockDrag) return
+        dockDrag = { id, pointer: e.pointerId }
+        const move = (ev: PointerEvent) => {
+            if (!dockDrag || ev.pointerId !== e.pointerId) return
+            const el = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null
+            const targetId = el?.closest<HTMLElement>('[data-dock-id]')?.dataset.dockId
+            if (!targetId || targetId === dockDrag.id) return
+            const list = dockItems(db.items)
+            const from = list.findIndex((i) => i.id === dockDrag!.id)
+            const to = list.findIndex((i) => i.id === targetId)
+            if (from < 0 || to < 0) return
+            const [moved] = list.splice(from, 1)
+            if (moved) list.splice(to, 0, moved)
+            list.forEach((i, index) => (i.dock = index))
+        }
+        const up = (ev: PointerEvent) => {
+            if (ev.pointerId !== e.pointerId) return
+            window.removeEventListener('pointermove', move)
+            window.removeEventListener('pointerup', up)
+            window.removeEventListener('pointercancel', up)
+            dockDrag = null
+            draggedAt = Date.now()
+        }
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', up)
+        window.addEventListener('pointercancel', up)
+    }
+
     // ---- Ordenar grupos con los puntos ----
     let groupDrag = $state<{ id: string; pointer: number } | null>(null)
 
@@ -241,8 +275,32 @@
 <main class="arrange screen-in" style:--cols={s.perRow} class:dragging={drag?.started}>
     <h1 class="sr-only">Organizar enlaces</h1>
 
+    {#if dock.length > 0}
+        <section class="card dockrow" aria-label="Dock de imprescindibles">
+            <h2>Dock</h2>
+            <div class="dockgrid">
+                {#each dock as item (item.id)}
+                    <div class="cell" animate:flip={{ duration: 180 }}>
+                        <div class="tile" class:ghosted={dockDrag?.id === item.id} data-dock-id={item.id}>
+                            <button
+                                type="button"
+                                class="pick"
+                                aria-label="Mover {item.title} en el dock"
+                                onpointerdown={(e) => onDockDown(e, item.id)}
+                                onclick={() => onTileClick(item)}
+                            >
+                                <span class="icon"><LinkIcon {item} size={Math.min(icon, 54)} /></span>
+                                {#if s.showNames}<span class="name">{item.title}</span>{/if}
+                            </button>
+                        </div>
+                    </div>
+                {/each}
+            </div>
+        </section>
+    {/if}
+
     {#if grouped}
-        <div class="groups" bind:this={scroller} bind:clientWidth={width}>
+        <div class="groups" class:with-dock={dock.length > 0} bind:this={scroller} bind:clientWidth={width}>
             {#each groups as group (group.id)}
                 <section class="card group" class:lifted={groupDrag?.id === group.id} data-group={group.id} aria-label={group.title} animate:flip={{ duration: 180 }}>
                     <div class="ghead">
@@ -270,7 +328,7 @@
             </button>
         </div>
     {:else}
-        <section class="card main" aria-label="Enlaces">
+        <section class="card main" class:with-dock={dock.length > 0} aria-label="Enlaces">
             <div class="grid scroll" bind:this={scroller} bind:clientWidth={width}>
                 {#each flat as item (item.id)}
                     <div class="cell" animate:flip={{ duration: 180 }}>{@render tile(item)}</div>
@@ -443,6 +501,36 @@
         border-radius: 30%;
         align-items: center;
         justify-content: center;
+    }
+    .dockrow {
+        flex: none;
+        margin-top: calc(24px + env(safe-area-inset-top));
+        padding: 12px 8px 14px;
+    }
+    .dockrow h2 {
+        margin: 0 12px 10px;
+        font-size: var(--text-subhead);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+    }
+    .dockrow h2::before {
+        content: '';
+        width: 4px;
+        height: 1em;
+        border-radius: var(--radius-pill);
+        background: var(--accent);
+    }
+    .main.with-dock {
+        margin-top: 16px;
+    }
+    .groups.with-dock {
+        padding-top: 16px;
+    }
+    .dockgrid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
     .groups {
         flex: 1;

@@ -39,12 +39,15 @@
     }
 
     function toggleDock() {
-        if (!item) return
+        if (!item || !menu) return
+        const from = { id: item.id, x: menu.x, y: menu.y, w: menu.w }
         if (item.dock !== undefined) {
             unpinFromDock(db.items, item.id)
+            ui.dockFlight = from
             showToast(`${item.title} ya no está en el dock`)
         } else if (pinToDock(db.items, item.id)) {
             db.settings.dock = true
+            ui.dockFlight = from
             showToast(`${item.title} fijado en el dock`)
         } else {
             showToast('El dock ya tiene cinco imprescindibles')

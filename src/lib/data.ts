@@ -37,6 +37,10 @@ export const WALLPAPERS: {
     { value: 'ambar', kind: 'gradient', name: 'Ámbar', day: ['#FBBF24', '#D97706', '#92400E'], night: ['#5C3A10', '#33200A', '#170E04'], barDay: '#D97706', barNight: '#33200A', accentDay: '#B45309', accentNight: '#FBBF24' },
     { value: 'granate', kind: 'gradient', name: 'Granate', day: ['#E57373', '#C62828', '#7F1D1D'], night: ['#4A1420', '#2A0A12', '#12040A'], barDay: '#C62828', barNight: '#2A0A12', accentDay: '#B91C1C', accentNight: '#F87171' },
     { value: 'grafito', kind: 'gradient', name: 'Grafito', day: ['#94A3B8', '#475569', '#1E293B'], night: ['#334155', '#111827', '#030712'], barDay: '#475569', barNight: '#111827', accentDay: '#334155', accentNight: '#94A3B8' },
+    { value: 'bruma', kind: 'gradient', name: 'Bruma', day: ['#C7D6EE', '#8FA8CC', '#5B76A3'], night: ['#2A3A55', '#18263D', '#0A1220'], barDay: '#8FA8CC', barNight: '#18263D', accentDay: '#3D5A8A', accentNight: '#9DB8E2' },
+    { value: 'coral', kind: 'gradient', name: 'Coral', day: ['#FFB59E', '#FF7E67', '#D64550'], night: ['#5E2430', '#38141F', '#180A10'], barDay: '#FF7E67', barNight: '#38141F', accentDay: '#D64550', accentNight: '#FF9E8A' },
+    { value: 'menta', kind: 'gradient', name: 'Menta', day: ['#A7F3D0', '#34C79A', '#0E7C66'], night: ['#123C33', '#0A2822', '#04120F'], barDay: '#34C79A', barNight: '#0A2822', accentDay: '#0E7C66', accentNight: '#5EEAD4' },
+    { value: 'ultravioleta', kind: 'gradient', name: 'Ultravioleta', day: ['#C4B5FD', '#7C3AED', '#4C1D95'], night: ['#2E1065', '#1B0B40', '#0A0518'], barDay: '#7C3AED', barNight: '#1B0B40', accentDay: '#6D28D9', accentNight: '#C4B5FD' },
 ]
 
 /** Colores para los iconos de letras. */
@@ -73,6 +77,8 @@ export function defaultSettings(): Settings {
         pages: false,
         groups: false,
         dock: false,
+        anchorBottom: false,
+        groupTitle: 'bar',
         showNames: true,
         newTab: false,
         noGoogleIcons: false,

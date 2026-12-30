@@ -22,6 +22,8 @@ export const ui = $state({
     folderOrigin: null as null | { x: number; y: number },
     /** Menú contextual de la pulsación larga: elemento y rectángulo del icono. */
     contextMenu: null as null | { id: string; x: number; y: number; w: number; h: number },
+    /** Vuelo al dock (o de vuelta): elemento y rectángulo de origen, para animarlo en inicio. */
+    dockFlight: null as null | { id: string; x: number; y: number; w: number },
     /** Panel para elegir un archivo de ajustes (se abre desde el menú de la extensión). */
     importPick: false,
     groupDialog: null as string | null,

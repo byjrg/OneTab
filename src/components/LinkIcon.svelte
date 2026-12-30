@@ -26,6 +26,8 @@
     let bigger = $state<string | null>(null)
     /** Fondo del relleno inteligente, sacado de los colores del icono (si se pueden leer). */
     let plate = $state<string | null>(null)
+    /** El icono es transparente o blanco: lleva placa aunque sea grande. */
+    let sparse = $state(false)
     let lastUrl = first.type === 'link' ? first.url : ''
 
     const offset = $derived(db.settings.noGoogleIcons ? 1 : 0)
@@ -90,7 +92,9 @@
         const src = img.getAttribute('src') ?? ''
         if (bigger && src === bigger) {
             natural = img.naturalWidth
-            plate = plateFor(img, host)
+            const p = plateFor(img, host)
+            plate = p?.color ?? null
+            sparse = !!p?.sparse
             return
         }
         if (!current || src !== current.src) return
@@ -99,7 +103,9 @@
         loadedUrls.add(current.src)
         ready = true
         natural = img.naturalWidth
-        if (natural < SHARP_SIZE) plate = plateFor(img, host)
+        const p = plateFor(img, host)
+        plate = p?.color ?? null
+        sparse = !!p?.sparse
         // Icono pequeño: se busca (una sola vez por web) si otra fuente lo tiene más grande.
         if (natural < SHARP_SIZE && link) {
             findBigger(host, link.url, natural, db.settings.noGoogleIcons).then((src) => {
@@ -145,7 +151,7 @@
     {@const src = bigger ?? current.src}
     {@const fill = db.settings.iconFill === 'fill'}
     <!-- «Rellenar» con un icono pequeño: detrás, el propio icono ampliado y difuminado; delante, nítido y a un tamaño que no se emborrona. -->
-    {@const smart = fill && natural > 0 && natural < SHARP_SIZE}
+    {@const smart = fill && natural > 0 && (natural < SHARP_SIZE || sparse)}
     {@const front = smart ? Math.round(Math.min(size * 0.62, Math.max(size * 0.42, natural * 1.25))) : Math.round(size * 0.62)}
     <span
         class="{shape} web"

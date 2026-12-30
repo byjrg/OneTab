@@ -1,7 +1,7 @@
 <script lang="ts">
     import { dockItems, topLevel } from '../lib/data'
     import { chunk, iconSize, rowHeight } from '../lib/layout'
-    import { db } from '../lib/store.svelte'
+    import { db, ui } from '../lib/store.svelte'
     import Tile from './Tile.svelte'
 
     let gridWidth = $state(0)
@@ -26,6 +26,28 @@
         if (pager) page = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth))
     }
 
+    // Al fijar o quitar del dock, el icono vuela de su sitio antiguo al nuevo.
+    $effect(() => {
+        const flight = ui.dockFlight
+        if (!flight) return
+        ui.dockFlight = null
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+        requestAnimationFrame(() => {
+            const el = document.querySelector<HTMLElement>(`[data-item-id="${flight.id}"] .icon`)
+            if (!el) return
+            const r = el.getBoundingClientRect()
+            const dx = flight.x + flight.w / 2 - (r.left + r.width / 2)
+            const dy = flight.y - r.top
+            el.animate(
+                [
+                    { transform: `translate(${dx}px, ${dy}px) scale(${flight.w / Math.max(1, r.width)})`, opacity: 0.6 },
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                ],
+                { duration: 420, easing: 'cubic-bezier(0.3, 0.9, 0.25, 1.15)' },
+            )
+        })
+    })
+
     function goToPage(i: number) {
         pager?.scrollTo({ left: i * pager.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     }
@@ -38,10 +60,10 @@
 
     {#if grouped}
         <section class="card main" class:with-dock={dock.length > 0} aria-label="Enlaces por grupos">
-            <div class="groups" bind:clientWidth={gridWidth}>
+            <div class="groups" class:anchor={s.anchorBottom} bind:clientWidth={gridWidth}>
                 {#each groups as group (group.id)}
                     <section class="group" aria-labelledby="g-{group.id}">
-                        <h2 id="g-{group.id}">{group.title}</h2>
+                        <h2 id="g-{group.id}" class="title-{s.groupTitle}">{group.title}</h2>
                         <div class="grid">
                             {#each group.items as item (item.id)}
                                 <div class="cell"><Tile {item} size={icon} /></div>
@@ -55,7 +77,7 @@
         <section class="card main" class:with-dock={dock.length > 0} aria-label="Enlaces">
             <div class="pager" class:paged={pages.length > 1} bind:this={pager} onscroll={onPagerScroll} bind:clientWidth={gridWidth} bind:clientHeight={gridHeight}>
                 {#each pages as list, p (p)}
-                    <div class="grid page" class:fill={!s.pages}>
+                    <div class="grid page" class:fill={!s.pages} class:anchor={s.anchorBottom}>
                         {#each list as item (item.id)}
                             <div class="cell"><Tile {item} size={icon} /></div>
                         {/each}
@@ -157,6 +179,12 @@
         min-height: min-content;
         align-content: space-evenly;
     }
+    .page.anchor {
+        align-content: end;
+    }
+    .groups.anchor .group:first-child {
+        margin-top: auto;
+    }
     .pagedots {
         display: flex;
         justify-content: center;
@@ -224,5 +252,25 @@
         height: 1em;
         border-radius: var(--radius-pill);
         background: var(--accent);
+    }
+    .group h2.title-band {
+        margin: 0 4px var(--space-3);
+        padding: 9px 12px;
+        border-radius: var(--radius-control);
+        background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 5%, transparent));
+        color: color-mix(in srgb, var(--accent) 55%, var(--text));
+    }
+    .group h2.title-band::before {
+        display: none;
+    }
+    .group h2.title-line::before {
+        display: none;
+    }
+    .group h2.title-line::after {
+        content: '';
+        flex: 1;
+        height: 2px;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(90deg, var(--accent), transparent);
     }
 </style>

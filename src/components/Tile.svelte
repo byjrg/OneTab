@@ -103,6 +103,7 @@
 {#if item.type === 'link'}
     <a
         class="tile"
+        data-item-id={item.id}
         class:pressing
         href={item.url}
         target={db.settings.newTab ? '_blank' : undefined}
@@ -122,6 +123,7 @@
 {:else}
     <button
         class="tile"
+        data-item-id={item.id}
         class:pressing
         type="button"
         aria-label="Carpeta {item.title}"

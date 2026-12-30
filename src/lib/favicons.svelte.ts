@@ -292,18 +292,18 @@ export async function keepCopy(host: string, src: string, force = false) {
     }
 }
 
-const plates = new Map<string, string | null>()
+const plates = new Map<string, { color: string; sparse: boolean } | null>()
 
 /**
  * Color de fondo para el relleno inteligente, sacado del color medio del propio icono:
  * un tono pastel algo más intenso, para que los iconos claros no se fundan con el recuadro.
  * Solo se puede leer un icono guardado dentro de la extensión; si no, devuelve null.
  */
-export function plateFor(img: HTMLImageElement, host = ''): string | null {
+export function plateFor(img: HTMLImageElement, host = ''): { color: string; sparse: boolean } | null {
     // La clave es el dominio, no la data URL entera del icono guardado.
     const src = host || (img.getAttribute('src') ?? '')
     if (plates.has(src)) return plates.get(src) ?? null
-    let plate: string | null = null
+    let plate: { color: string; sparse: boolean } | null = null
     try {
         const canvas = document.createElement('canvas')
         canvas.width = canvas.height = 16
@@ -315,9 +315,13 @@ export function plateFor(img: HTMLImageElement, host = ''): string | null {
             let g = 0
             let b = 0
             let weight = 0
+            let covered = 0
+            let lum = 0
             for (let i = 0; i < data.length; i += 4) {
                 const a = (data[i + 3] ?? 0) / 255
                 if (a < 0.2) continue
+                covered += a
+                lum += ((data[i] ?? 0) + (data[i + 1] ?? 0) + (data[i + 2] ?? 0)) / 3 * a
                 // Los píxeles casi blancos cuentan poco: el color del icono está en el resto.
                 const light = Math.min(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0) > 235 ? 0.15 : 1
                 r += (data[i] ?? 0) * a * light
@@ -327,7 +331,18 @@ export function plateFor(img: HTMLImageElement, host = ''): string | null {
             }
             if (weight > 0) {
                 const [h, s] = toHsl(r / weight, g / weight, b / weight)
-                plate = s < 0.12 ? 'hsl(220 14% 86%)' : `hsl(${Math.round(h)} ${Math.round(Math.min(75, Math.max(40, s * 100)))}% 84%)`
+                // Icono transparente o blanco sobre transparente: flota o desaparece sobre la
+                // tarjeta, así que también lleva placa aunque sea grande. Si el dibujo es casi
+                // blanco, la placa va oscura para que se vea.
+                const sparse = covered / 256 < 0.6
+                const pale = covered > 0 && lum / covered > 225
+                const color =
+                    sparse && pale
+                        ? 'hsl(220 18% 16%)'
+                        : s < 0.12
+                          ? 'hsl(220 14% 86%)'
+                          : `hsl(${Math.round(h)} ${Math.round(Math.min(75, Math.max(40, s * 100)))}% 84%)`
+                plate = { color, sparse }
             }
         }
     } catch {

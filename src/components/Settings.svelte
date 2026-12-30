@@ -4,7 +4,7 @@
     import { exportData } from '../lib/importer'
     import { db, ui } from '../lib/store.svelte'
     import { openOneTab } from '../lib/open'
-    import type { IconShape, Theme, WallpaperKind } from '../lib/types'
+    import type { GroupTitle, IconShape, Theme, WallpaperKind } from '../lib/types'
     import logo from '../../public/icon/onetab.svg?raw'
     import AddCurrent from './AddCurrent.svelte'
     import Icon from './Icon.svelte'
@@ -27,6 +27,11 @@
         ['system', 'Sistema'],
         ['light', 'Claro'],
         ['dark', 'Oscuro'],
+    ]
+    const GROUP_TITLES: [GroupTitle, string][] = [
+        ['bar', 'Barra'],
+        ['band', 'Banda'],
+        ['line', 'Línea'],
     ]
     const SHAPES: [IconShape, string][] = [
         ['oneui', 'One UI'],
@@ -185,6 +190,7 @@
             {@render switchRow('Varias páginas', s.groups ? 'No disponible con grupos' : 'Desliza para pasar de una a otra', s.pages, s.groups, () => (s.pages = !s.pages))}
             {@render switchRow('Grupos', 'Organiza los enlaces por temas', s.groups, false, () => (s.groups = !s.groups))}
             {@render switchRow('Dock de imprescindibles', 'Hasta cinco fijados abajo, siempre visibles. Se fijan con pulsación larga', s.dock, false, () => (s.dock = !s.dock))}
+            {@render switchRow('Rejilla abajo', 'Ancla los enlaces cerca del pulgar', s.anchorBottom, false, () => (s.anchorBottom = !s.anchorBottom))}
             {@render switchRow('Mostrar nombres', '', s.showNames, false, () => (s.showNames = !s.showNames))}
             {@render switchRow('Abrir en pestaña nueva', '', s.newTab, false, () => (s.newTab = !s.newTab))}
             {@render switchRow('Iconos sin Google', 'Busca el icono en la propia web, sin pasar por Google', s.noGoogleIcons, false, () => (s.noGoogleIcons = !s.noGoogleIcons))}
@@ -194,6 +200,14 @@
     {#if s.groups}
         <section>
             <h2>Grupos</h2>
+            <div class="card pad col8">
+                <span class="label">Título de grupo</span>
+                <div class="seg" role="radiogroup" aria-label="Título de grupo" use:radioGroup>
+                    {#each GROUP_TITLES as [value, text] (value)}
+                        <button type="button" role="radio" aria-checked={s.groupTitle === value} onclick={() => (s.groupTitle = value)}>{text}</button>
+                    {/each}
+                </div>
+            </div>
             <button type="button" class="card list nav" onclick={() => openOneTab('arrange')}>
                 <span class="two">
                     <span class="label">Gestionar grupos</span>

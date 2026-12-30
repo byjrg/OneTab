@@ -37,7 +37,7 @@ export function sanitizeSettings(v: unknown): Settings {
     const s = defaultSettings()
     if (!isObj(v)) return s
     if (v.theme === 'system' || v.theme === 'light' || v.theme === 'dark') s.theme = v.theme
-    if (v.wallpaper === 'clasico' || v.wallpaper === 'arena' || v.wallpaper === 'rosa' || v.wallpaper === 'salvia' || v.wallpaper === 'lavanda' || v.wallpaper === 'humo' || v.wallpaper === 'azul' || v.wallpaper === 'oceano' || v.wallpaper === 'aurora' || v.wallpaper === 'atardecer' || v.wallpaper === 'bosque' || v.wallpaper === 'sakura' || v.wallpaper === 'ambar' || v.wallpaper === 'granate' || v.wallpaper === 'grafito') {
+    if (v.wallpaper === 'clasico' || v.wallpaper === 'arena' || v.wallpaper === 'rosa' || v.wallpaper === 'salvia' || v.wallpaper === 'lavanda' || v.wallpaper === 'humo' || v.wallpaper === 'azul' || v.wallpaper === 'oceano' || v.wallpaper === 'aurora' || v.wallpaper === 'atardecer' || v.wallpaper === 'bosque' || v.wallpaper === 'sakura' || v.wallpaper === 'ambar' || v.wallpaper === 'granate' || v.wallpaper === 'grafito' || v.wallpaper === 'bruma' || v.wallpaper === 'coral' || v.wallpaper === 'menta' || v.wallpaper === 'ultravioleta') {
         s.wallpaper = v.wallpaper
     } else if (v.style === 'crystal' && (v.palette === 'azul' || v.palette === 'oceano' || v.palette === 'aurora' || v.palette === 'atardecer' || v.palette === 'bosque')) {
         // Migración desde CrystalOS (hasta la 5.0): quien lo usaba conserva su degradado como fondo, ya sobre el estilo Clásico.
@@ -51,6 +51,8 @@ export function sanitizeSettings(v: unknown): Settings {
     if (typeof v.pages === 'boolean') s.pages = v.pages
     if (typeof v.groups === 'boolean') s.groups = v.groups
     if (typeof v.dock === 'boolean') s.dock = v.dock
+    if (typeof v.anchorBottom === 'boolean') s.anchorBottom = v.anchorBottom
+    if (v.groupTitle === 'bar' || v.groupTitle === 'band' || v.groupTitle === 'line') s.groupTitle = v.groupTitle
     if (typeof v.showNames === 'boolean') s.showNames = v.showNames
     if (typeof v.newTab === 'boolean') s.newTab = v.newTab
     if (typeof v.noGoogleIcons === 'boolean') s.noGoogleIcons = v.noGoogleIcons

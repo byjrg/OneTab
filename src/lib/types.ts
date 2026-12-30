@@ -45,8 +45,10 @@ export type Theme = 'system' | 'light' | 'dark'
 export type Wallpaper =
     | 'clasico' | 'arena' | 'rosa' | 'salvia' | 'lavanda' | 'humo'
     | 'azul' | 'oceano' | 'aurora' | 'atardecer' | 'bosque' | 'sakura' | 'ambar' | 'granate' | 'grafito'
+    | 'bruma' | 'coral' | 'menta' | 'ultravioleta'
 export type WallpaperKind = 'solid' | 'gradient'
 export type IconShape = 'oneui' | 'ios' | 'pixel'
+export type GroupTitle = 'bar' | 'band' | 'line'
 export type FontWeight = 400 | 500 | 700
 
 export interface CustomFont {
@@ -70,6 +72,10 @@ export interface Settings {
     groups: boolean
     /** Dock inferior con hasta cinco imprescindibles fijados, siempre visible en inicio. */
     dock: boolean
+    /** Rejilla anclada abajo, cerca del pulgar, en lugar de arriba. */
+    anchorBottom: boolean
+    /** Estilo del título de grupo: barrita de acento, banda tintada o línea que se desvanece. */
+    groupTitle: GroupTitle
     showNames: boolean
     newTab: boolean
     noGoogleIcons: boolean

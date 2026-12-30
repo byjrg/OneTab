@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 5.3
+
+- Pulido de movimiento: al fijar un enlace en el dock, su icono vuela desde la rejilla hasta su hueco abajo, y al quitarlo vuelve volando a su sitio. Al cambiar de fondo de pantalla o de tema, el degradado se funde en lugar de saltar de golpe. Todo respeta «menos movimiento» del sistema.
+- El dock se puede reordenar: en Organizar aparece su fila arriba y se arrastran los imprescindibles en horizontal a su sitio.
+- Nuevo ajuste opcional «Rejilla abajo»: ancla los enlaces cerca del pulgar en lugar de pegados arriba.
+- Título de grupo a elegir en Ajustes → Grupos: «Barra» (la barrita de acento de siempre), «Banda» (banda tintada con el acento a todo el ancho) o «Línea» (línea que nace en el acento y se desvanece hacia la derecha).
+- Iconos con placa también cuando el favicon viene transparente o blanco sobre transparente, no solo cuando es pequeño: fondo suave con su color dominante, oscuro si el dibujo es casi blanco, para que no flote ni desaparezca sobre la tarjeta. Solo en iconos que se pueden leer; el resto sigue como siempre.
+- Cuatro fondos en degradado nuevos, Bruma, Coral, Menta y Ultravioleta, y grano fino estático sobre los degradados para que no se vean planos.
+
 ## 5.2
 
 - Nuevo ajuste opcional «Dock de imprescindibles», apagado de serie: hasta cinco enlaces o carpetas fijados con pulsación larga («Fijar en el dock») viven en una barra de cristal flotante abajo, siempre visible en inicio y también con páginas. El fijado sale de la rejilla y vuelve a su grupo al quitarlo o al apagar el dock.

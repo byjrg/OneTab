@@ -1,5 +1,14 @@
 @import './theme.css';
 
+/* Colores del fondo como propiedades tipadas: así el degradado puede
+   fundirse al cambiar de fondo o de tema en lugar de saltar de golpe. */
+@property --grad-a { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --grad-b { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --grad-c { syntax: '<color>'; inherits: true; initial-value: transparent; }
+:root {
+    transition: --grad-a 0.45s ease, --grad-b 0.45s ease, --grad-c 0.45s ease;
+}
+
 *,
 *::before,
 *::after {
@@ -33,7 +42,9 @@ body.popup {
 }
 /* El fondo de pantalla vive solo en la pestaña; el menú de la extensión va sobre su página sólida. */
 body:not(.popup) {
-    background: var(--bg-grad);
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"),
+        var(--bg-grad);
 }
 /* En la pestaña, el tono neutro (placas de icono, segmentados de las hojas) se tiñe
    con el fondo para no desentonar; en el menú de ajustes se queda el de siempre. */
