@@ -27,6 +27,7 @@
         var root = document.documentElement
         root.dataset.theme = dark ? 'dark' : 'light'
         root.style.background = bg
+        root.style.setProperty('--bg', bg)
         root.style.setProperty('--grad-a', bg)
         root.style.setProperty('--grad-b', bg)
         root.style.setProperty('--grad-c', bg)

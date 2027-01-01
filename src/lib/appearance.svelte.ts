@@ -53,6 +53,7 @@ export function useAppearance(popup = false) {
         root.dataset.wallpaper = wp.value
         root.dataset.wallpaperKind = 'solid'
         const stops = dark ? wp.night : wp.day
+        root.style.setProperty('--bg', stops[0])
         root.style.setProperty('--grad-a', stops[0])
         root.style.setProperty('--grad-b', stops[1])
         root.style.setProperty('--grad-c', stops[2])

@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 5.7
+
+- Arreglo del destello: el fondo guardado también se aplica a la variable que pinta el body, que era la que tapaba el arranque con el azul del Clásico.
+
 ## 5.6
 
 - Nueve fondos sólidos nuevos de paletas de X: Periwinkle, Ignición, Mantequilla, Oliva, Petróleo, Ciruela, Herbes, Acuático y Coral, cada uno con su acento y su mitad de noche. Quince en total.
