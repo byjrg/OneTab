@@ -118,8 +118,6 @@
         background: var(--surface);
         border-radius: var(--radius-card);
         box-shadow: var(--shadow);
-        backdrop-filter: blur(18px) saturate(1.3);
-        -webkit-backdrop-filter: blur(18px) saturate(1.3);
     }
     /* Recuadro simétrico: el mismo margen arriba y abajo y el mismo relleno. */
     .main {

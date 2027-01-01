@@ -33,15 +33,22 @@ function sanitizeCustomFont(v: unknown): CustomFont | undefined {
     return Object.keys(files).length ? { family, files } : undefined
 }
 
+const LEGACY_WALLPAPERS: Record<string, Settings['wallpaper']> = {
+    azul: 'clasico', oceano: 'clasico', bruma: 'clasico', grafito: 'humo',
+    aurora: 'lavanda', ultravioleta: 'lavanda', 'aurora-malla': 'lavanda', 'noche-malla': 'lavanda',
+    atardecer: 'rosa', sakura: 'rosa', granate: 'rosa', coral: 'rosa', 'coral-malla': 'rosa',
+    bosque: 'salvia', menta: 'salvia', 'oceano-malla': 'salvia', ambar: 'arena',
+}
+
 export function sanitizeSettings(v: unknown): Settings {
     const s = defaultSettings()
     if (!isObj(v)) return s
     if (v.theme === 'system' || v.theme === 'light' || v.theme === 'dark') s.theme = v.theme
-    if (v.wallpaper === 'clasico' || v.wallpaper === 'arena' || v.wallpaper === 'rosa' || v.wallpaper === 'salvia' || v.wallpaper === 'lavanda' || v.wallpaper === 'humo' || v.wallpaper === 'azul' || v.wallpaper === 'oceano' || v.wallpaper === 'aurora' || v.wallpaper === 'atardecer' || v.wallpaper === 'bosque' || v.wallpaper === 'sakura' || v.wallpaper === 'ambar' || v.wallpaper === 'granate' || v.wallpaper === 'grafito' || v.wallpaper === 'bruma' || v.wallpaper === 'coral' || v.wallpaper === 'menta' || v.wallpaper === 'ultravioleta' || v.wallpaper === 'aurora-malla' || v.wallpaper === 'coral-malla' || v.wallpaper === 'oceano-malla' || v.wallpaper === 'noche-malla') {
+    if (v.wallpaper === 'clasico' || v.wallpaper === 'arena' || v.wallpaper === 'rosa' || v.wallpaper === 'salvia' || v.wallpaper === 'lavanda' || v.wallpaper === 'humo') {
         s.wallpaper = v.wallpaper
-    } else if (v.style === 'crystal' && (v.palette === 'azul' || v.palette === 'oceano' || v.palette === 'aurora' || v.palette === 'atardecer' || v.palette === 'bosque')) {
-        // Migración desde CrystalOS (hasta la 5.0): quien lo usaba conserva su degradado como fondo, ya sobre el estilo Clásico.
-        s.wallpaper = v.palette
+    } else if (typeof v.wallpaper === 'string' && v.wallpaper in LEGACY_WALLPAPERS) {
+        // Degradados y mallas retirados en la 5.5: cada uno cae en el sólido más cercano.
+        s.wallpaper = LEGACY_WALLPAPERS[v.wallpaper]!
     }
     if (typeof v.accentAuto === 'boolean') s.accentAuto = v.accentAuto
     if (typeof v.accent === 'string' && HEX.test(v.accent)) s.accent = v.accent

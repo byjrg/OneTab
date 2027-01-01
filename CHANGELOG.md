@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 5.5
+
+- Fondos de pantalla solo sólidos: fuera los degradados y las mallas. Quien tuviera uno puesto cae en el sólido más cercano al actualizar, y la tarjeta vuelve a ser opaca.
+
 ## 5.4
 
 - Fondos de malla nuevos en Apariencia, junto a sólidos y degradados: Aurora, Coral, Océano y Noche, manchas de luz suaves y estáticas con su mitad de noche.

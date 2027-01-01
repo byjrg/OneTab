@@ -1,4 +1,4 @@
-import type { Data, FolderItem, Group, Item, LinkItem, Settings, Wallpaper, WallpaperKind } from './types'
+import type { Data, FolderItem, Group, Item, LinkItem, Settings, Wallpaper } from './types'
 
 export const ACCENTS = [
     { name: 'Azul', short: 'Azul', value: '#2F6BEA' },
@@ -11,42 +11,21 @@ export const ACCENTS = [
  *  el color de la barra del navegador y el acento que le corresponde en cada mitad. */
 export const WALLPAPERS: {
     value: Wallpaper
-    kind: WallpaperKind
     name: string
-    day: [string, string, string] | [string, string, string, string]
-    night: [string, string, string] | [string, string, string, string]
+    day: [string, string, string]
+    night: [string, string, string]
     barDay: string
     barNight: string
     accentDay: string
     accentNight: string
 }[] = [
-    // Sólidos: color suave de día, profundo de noche, como el Clásico de siempre.
-    { value: 'clasico', kind: 'solid', name: 'Clásico', day: ['#D3E0F7', '#D3E0F7', '#D3E0F7'], night: ['#07111F', '#07111F', '#07111F'], barDay: '#ffffff', barNight: '#07111f', accentDay: '#2F6BEA', accentNight: '#5B8DEF' },
-    { value: 'arena', kind: 'solid', name: 'Arena', day: ['#F1E4D0', '#F1E4D0', '#F1E4D0'], night: ['#241A12', '#241A12', '#241A12'], barDay: '#F1E4D0', barNight: '#241A12', accentDay: '#B45309', accentNight: '#F59E0B' },
-    { value: 'rosa', kind: 'solid', name: 'Rosa', day: ['#FBE3EC', '#FBE3EC', '#FBE3EC'], night: ['#2A1420', '#2A1420', '#2A1420'], barDay: '#FBE3EC', barNight: '#2A1420', accentDay: '#C2185B', accentNight: '#F48FB1' },
-    { value: 'salvia', kind: 'solid', name: 'Salvia', day: ['#DDEBD9', '#DDEBD9', '#DDEBD9'], night: ['#12241A', '#12241A', '#12241A'], barDay: '#DDEBD9', barNight: '#12241A', accentDay: '#2E7D32', accentNight: '#81C784' },
-    { value: 'lavanda', kind: 'solid', name: 'Lavanda', day: ['#E4DEF7', '#E4DEF7', '#E4DEF7'], night: ['#1D1833', '#1D1833', '#1D1833'], barDay: '#E4DEF7', barNight: '#1D1833', accentDay: '#6D4AC8', accentNight: '#B39DDB' },
-    { value: 'humo', kind: 'solid', name: 'Humo', day: ['#E5E7EB', '#E5E7EB', '#E5E7EB'], night: ['#15181D', '#15181D', '#15181D'], barDay: '#E5E7EB', barNight: '#15181D', accentDay: '#374151', accentNight: '#9CA3AF' },
-    // Degradados: saturados de día, profundos de noche.
-    { value: 'azul', kind: 'gradient', name: 'Azul', day: ['#7FB0F5', '#2F6BEA', '#1D4FA3'], night: ['#33507F', '#14233D', '#07111F'], barDay: '#2F6BEA', barNight: '#14233D', accentDay: '#2F6BEA', accentNight: '#5B8DEF' },
-    { value: 'oceano', kind: 'gradient', name: 'Océano', day: ['#7DD3FC', '#0EA5C6', '#155E8A'], night: ['#164E63', '#0B2E42', '#04141F'], barDay: '#0EA5C6', barNight: '#0B2E42', accentDay: '#0A7C6E', accentNight: '#2BB3A3' },
-    { value: 'aurora', kind: 'gradient', name: 'Aurora', day: ['#FFB3C8', '#A78BFA', '#6D4AC8'], night: ['#5B2A5E', '#2A1650', '#120826'], barDay: '#A78BFA', barNight: '#2A1650', accentDay: '#7A4FE0', accentNight: '#A78BFA' },
-    { value: 'atardecer', kind: 'gradient', name: 'Atardecer', day: ['#FFC46B', '#FF7A7A', '#B84A6E'], night: ['#6E2145', '#38142E', '#160812'], barDay: '#FF7A7A', barNight: '#38142E', accentDay: '#C93A54', accentNight: '#FF8FA3' },
-    { value: 'bosque', kind: 'gradient', name: 'Bosque', day: ['#8FE3C0', '#1FA37A', '#0E6B4F'], night: ['#14532D', '#0B2E22', '#04150E'], barDay: '#1FA37A', barNight: '#0B2E22', accentDay: '#12805C', accentNight: '#3ECF9B' },
-    { value: 'sakura', kind: 'gradient', name: 'Sakura', day: ['#F9A8C9', '#EC5F92', '#B83A6E'], night: ['#5E2440', '#33142A', '#180812'], barDay: '#EC5F92', barNight: '#33142A', accentDay: '#C2185B', accentNight: '#F48FB1' },
-    { value: 'ambar', kind: 'gradient', name: 'Ámbar', day: ['#FBBF24', '#D97706', '#92400E'], night: ['#5C3A10', '#33200A', '#170E04'], barDay: '#D97706', barNight: '#33200A', accentDay: '#B45309', accentNight: '#FBBF24' },
-    { value: 'granate', kind: 'gradient', name: 'Granate', day: ['#E57373', '#C62828', '#7F1D1D'], night: ['#4A1420', '#2A0A12', '#12040A'], barDay: '#C62828', barNight: '#2A0A12', accentDay: '#B91C1C', accentNight: '#F87171' },
-    { value: 'grafito', kind: 'gradient', name: 'Grafito', day: ['#94A3B8', '#475569', '#1E293B'], night: ['#334155', '#111827', '#030712'], barDay: '#475569', barNight: '#111827', accentDay: '#334155', accentNight: '#94A3B8' },
-    { value: 'bruma', kind: 'gradient', name: 'Bruma', day: ['#C7D6EE', '#8FA8CC', '#5B76A3'], night: ['#2A3A55', '#18263D', '#0A1220'], barDay: '#8FA8CC', barNight: '#18263D', accentDay: '#3D5A8A', accentNight: '#9DB8E2' },
-    { value: 'coral', kind: 'gradient', name: 'Coral', day: ['#FFB59E', '#FF7E67', '#D64550'], night: ['#5E2430', '#38141F', '#180A10'], barDay: '#FF7E67', barNight: '#38141F', accentDay: '#D64550', accentNight: '#FF9E8A' },
-    { value: 'menta', kind: 'gradient', name: 'Menta', day: ['#A7F3D0', '#34C79A', '#0E7C66'], night: ['#123C33', '#0A2822', '#04120F'], barDay: '#34C79A', barNight: '#0A2822', accentDay: '#0E7C66', accentNight: '#5EEAD4' },
-    { value: 'ultravioleta', kind: 'gradient', name: 'Ultravioleta', day: ['#C4B5FD', '#7C3AED', '#4C1D95'], night: ['#2E1065', '#1B0B40', '#0A0518'], barDay: '#7C3AED', barNight: '#1B0B40', accentDay: '#6D28D9', accentNight: '#C4B5FD' },
-    // Malla: manchas de luz suaves sobre una base, estáticas y con grano. Cuatro paradas:
-    // luz de arriba, luz del lado, base y profundidad de abajo.
-    { value: 'aurora-malla', kind: 'mesh', name: 'Aurora', day: ['#FFB3C8', '#7DD3FC', '#A78BFA', '#6D4AC8'], night: ['#7A3358', '#1E4A6E', '#2A1650', '#120826'], barDay: '#A78BFA', barNight: '#2A1650', accentDay: '#7A4FE0', accentNight: '#A78BFA' },
-    { value: 'coral-malla', kind: 'mesh', name: 'Coral', day: ['#FDE68A', '#FF7E67', '#FF7A7A', '#7F1D3D'], night: ['#6E4A1E', '#6E2A30', '#38142E', '#160812'], barDay: '#FF7A7A', barNight: '#38142E', accentDay: '#D64550', accentNight: '#FF9E8A' },
-    { value: 'oceano-malla', kind: 'mesh', name: 'Océano', day: ['#A7F3D0', '#38BDF8', '#14B8A6', '#0B3B5E'], night: ['#14532D', '#164E63', '#0B2E42', '#04141F'], barDay: '#14B8A6', barNight: '#0B2E42', accentDay: '#0A7C6E', accentNight: '#2BB3A3' },
-    { value: 'noche-malla', kind: 'mesh', name: 'Noche', day: ['#F9A8D4', '#818CF8', '#312E81', '#111827'], night: ['#5E2440', '#2E1065', '#1B0B40', '#030712'], barDay: '#312E81', barNight: '#1B0B40', accentDay: '#4F46E5', accentNight: '#A5B4FC' },
+    // Color suave de día, profundo de noche, como el Clásico de siempre.
+    { value: 'clasico', name: 'Clásico', day: ['#D3E0F7', '#D3E0F7', '#D3E0F7'], night: ['#07111F', '#07111F', '#07111F'], barDay: '#ffffff', barNight: '#07111f', accentDay: '#2F6BEA', accentNight: '#5B8DEF' },
+    { value: 'arena', name: 'Arena', day: ['#F1E4D0', '#F1E4D0', '#F1E4D0'], night: ['#241A12', '#241A12', '#241A12'], barDay: '#F1E4D0', barNight: '#241A12', accentDay: '#B45309', accentNight: '#F59E0B' },
+    { value: 'rosa', name: 'Rosa', day: ['#FBE3EC', '#FBE3EC', '#FBE3EC'], night: ['#2A1420', '#2A1420', '#2A1420'], barDay: '#FBE3EC', barNight: '#2A1420', accentDay: '#C2185B', accentNight: '#F48FB1' },
+    { value: 'salvia', name: 'Salvia', day: ['#DDEBD9', '#DDEBD9', '#DDEBD9'], night: ['#12241A', '#12241A', '#12241A'], barDay: '#DDEBD9', barNight: '#12241A', accentDay: '#2E7D32', accentNight: '#81C784' },
+    { value: 'lavanda', name: 'Lavanda', day: ['#E4DEF7', '#E4DEF7', '#E4DEF7'], night: ['#1D1833', '#1D1833', '#1D1833'], barDay: '#E4DEF7', barNight: '#1D1833', accentDay: '#6D4AC8', accentNight: '#B39DDB' },
+    { value: 'humo', name: 'Humo', day: ['#E5E7EB', '#E5E7EB', '#E5E7EB'], night: ['#15181D', '#15181D', '#15181D'], barDay: '#E5E7EB', barNight: '#15181D', accentDay: '#374151', accentNight: '#9CA3AF' },
 ]
 
 /** Colores para los iconos de letras. */

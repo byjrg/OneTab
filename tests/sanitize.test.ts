@@ -22,15 +22,14 @@ describe('saneamiento de ajustes', () => {
         expect(s.font).toEqual({ id: 'inter', weight: 400 })
     })
 
-    it('conserva el fondo válido; sin él, Clásico; y migra el de CrystalOS', () => {
-        expect(sanitizeSettings({ wallpaper: 'aurora' }).wallpaper).toBe('aurora')
-        expect(sanitizeSettings({}).wallpaper).toBe('clasico')
-        // Hasta la 5.0: quien usaba CrystalOS conserva su degradado como fondo; quien estaba en Clásico, el fondo Clásico.
-        expect(sanitizeSettings({ style: 'crystal', palette: 'bosque' }).wallpaper).toBe('bosque')
-        expect(sanitizeSettings({ style: 'clasico', palette: 'bosque' }).wallpaper).toBe('clasico')
-        expect(sanitizeSettings({ style: 'crystal', palette: 'arcoiris' }).wallpaper).toBe('clasico')
-        expect(sanitizeSettings({ wallpaper: 'sakura' }).wallpaper).toBe('sakura')
+    it('conserva el fondo sólido válido; sin él, Clásico; y migra degradados y mallas retirados', () => {
         expect(sanitizeSettings({ wallpaper: 'arena' }).wallpaper).toBe('arena')
+        expect(sanitizeSettings({}).wallpaper).toBe('clasico')
+        // Degradados y mallas retirados en la 5.5: cada uno cae en el sólido más cercano.
+        expect(sanitizeSettings({ wallpaper: 'aurora' }).wallpaper).toBe('lavanda')
+        expect(sanitizeSettings({ wallpaper: 'sakura' }).wallpaper).toBe('rosa')
+        expect(sanitizeSettings({ wallpaper: 'oceano-malla' }).wallpaper).toBe('salvia')
+        expect(sanitizeSettings({ wallpaper: 'arcoiris' }).wallpaper).toBe('clasico')
         // El acento es automático salvo que se haya elegido uno a mano.
         expect(sanitizeSettings({}).accentAuto).toBe(true)
         expect(sanitizeSettings({ accentAuto: false, accent: '#C2410C' }).accentAuto).toBe(false)

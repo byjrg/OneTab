@@ -4,7 +4,7 @@
     import { exportData } from '../lib/importer'
     import { db, ui } from '../lib/store.svelte'
     import { openOneTab } from '../lib/open'
-    import type { GroupTitle, IconShape, Theme, WallpaperKind } from '../lib/types'
+    import type { GroupTitle, IconShape, Theme } from '../lib/types'
     import logo from '../../public/icon/onetab.svg?raw'
     import AddCurrent from './AddCurrent.svelte'
     import Icon from './Icon.svelte'
@@ -13,10 +13,6 @@
 
     const s = $derived(db.settings)
     const currentWallpaper = $derived(WALLPAPERS.find((w) => w.value === s.wallpaper) ?? WALLPAPERS[0]!)
-    // Qué galería de fondos se está mirando; empieza en la del fondo elegido y
-    // cambiar de galería no cambia el fondo hasta tocar una miniatura.
-    let wallpaperKind = $state<WallpaperKind | null>(null)
-    const shownKind = $derived(wallpaperKind ?? currentWallpaper.kind)
     const version = browser.runtime.getManifest().version
     let exported = $state(false)
 
@@ -91,13 +87,8 @@
             </div>
             <div class="col8">
                 <span class="label">Fondo de pantalla</span>
-                <div class="seg" role="radiogroup" aria-label="Tipo de fondo" use:radioGroup>
-                    <button type="button" role="radio" aria-checked={shownKind === 'solid'} onclick={() => (wallpaperKind = 'solid')}>Sólido</button>
-                    <button type="button" role="radio" aria-checked={shownKind === 'gradient'} onclick={() => (wallpaperKind = 'gradient')}>Degradado</button>
-                    <button type="button" role="radio" aria-checked={shownKind === 'mesh'} onclick={() => (wallpaperKind = 'mesh')}>Malla</button>
-                </div>
                 <div class="wallpapers" role="radiogroup" aria-label="Fondo de pantalla" use:radioGroup>
-                    {#each WALLPAPERS.filter((w) => w.kind === shownKind) as wp (wp.value)}
+                    {#each WALLPAPERS as wp (wp.value)}
                         <button
                             type="button"
                             role="radio"

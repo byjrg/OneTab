@@ -51,12 +51,11 @@ export function useAppearance(popup = false) {
         root.dataset.theme = dark ? 'dark' : 'light'
         const wp = WALLPAPERS.find((w) => w.value === db.settings.wallpaper) ?? WALLPAPERS[0]!
         root.dataset.wallpaper = wp.value
-        root.dataset.wallpaperKind = wp.kind
+        root.dataset.wallpaperKind = 'solid'
         const stops = dark ? wp.night : wp.day
         root.style.setProperty('--grad-a', stops[0])
         root.style.setProperty('--grad-b', stops[1])
         root.style.setProperty('--grad-c', stops[2])
-        root.style.setProperty('--grad-d', stops[3] ?? stops[2])
         const accent = db.settings.accentAuto ? (dark ? wp.accentNight : wp.accentDay) : db.settings.accent
         root.style.setProperty('--accent', accent)
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? wp.barNight : wp.barDay)
@@ -117,7 +116,7 @@ export function earlyTheme(popup = false) {
         if (!wallpaper && legacyStyle === 'crystal') wallpaper = localStorage.getItem('onetab-palette')
         const wp = WALLPAPERS.find((w) => w.value === wallpaper) ?? WALLPAPERS[0]!
         document.documentElement.dataset.wallpaper = wp.value
-        document.documentElement.dataset.wallpaperKind = wp.kind
+        document.documentElement.dataset.wallpaperKind = 'solid'
         const stops = theme === 'dark' ? wp.night : wp.day
         document.documentElement.style.setProperty('--grad-a', stops[0])
         document.documentElement.style.setProperty('--grad-b', stops[1])
