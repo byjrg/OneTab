@@ -46,7 +46,8 @@ export type Wallpaper =
     | 'clasico' | 'arena' | 'rosa' | 'salvia' | 'lavanda' | 'humo'
     | 'azul' | 'oceano' | 'aurora' | 'atardecer' | 'bosque' | 'sakura' | 'ambar' | 'granate' | 'grafito'
     | 'bruma' | 'coral' | 'menta' | 'ultravioleta'
-export type WallpaperKind = 'solid' | 'gradient'
+    | 'aurora-malla' | 'coral-malla' | 'oceano-malla' | 'noche-malla'
+export type WallpaperKind = 'solid' | 'gradient' | 'mesh'
 export type IconShape = 'oneui' | 'ios' | 'pixel'
 export type GroupTitle = 'bar' | 'band' | 'line'
 export type FontWeight = 400 | 500 | 700

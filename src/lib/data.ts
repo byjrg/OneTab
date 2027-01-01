@@ -13,8 +13,8 @@ export const WALLPAPERS: {
     value: Wallpaper
     kind: WallpaperKind
     name: string
-    day: [string, string, string]
-    night: [string, string, string]
+    day: [string, string, string] | [string, string, string, string]
+    night: [string, string, string] | [string, string, string, string]
     barDay: string
     barNight: string
     accentDay: string
@@ -41,6 +41,12 @@ export const WALLPAPERS: {
     { value: 'coral', kind: 'gradient', name: 'Coral', day: ['#FFB59E', '#FF7E67', '#D64550'], night: ['#5E2430', '#38141F', '#180A10'], barDay: '#FF7E67', barNight: '#38141F', accentDay: '#D64550', accentNight: '#FF9E8A' },
     { value: 'menta', kind: 'gradient', name: 'Menta', day: ['#A7F3D0', '#34C79A', '#0E7C66'], night: ['#123C33', '#0A2822', '#04120F'], barDay: '#34C79A', barNight: '#0A2822', accentDay: '#0E7C66', accentNight: '#5EEAD4' },
     { value: 'ultravioleta', kind: 'gradient', name: 'Ultravioleta', day: ['#C4B5FD', '#7C3AED', '#4C1D95'], night: ['#2E1065', '#1B0B40', '#0A0518'], barDay: '#7C3AED', barNight: '#1B0B40', accentDay: '#6D28D9', accentNight: '#C4B5FD' },
+    // Malla: manchas de luz suaves sobre una base, estáticas y con grano. Cuatro paradas:
+    // luz de arriba, luz del lado, base y profundidad de abajo.
+    { value: 'aurora-malla', kind: 'mesh', name: 'Aurora', day: ['#FFB3C8', '#7DD3FC', '#A78BFA', '#6D4AC8'], night: ['#7A3358', '#1E4A6E', '#2A1650', '#120826'], barDay: '#A78BFA', barNight: '#2A1650', accentDay: '#7A4FE0', accentNight: '#A78BFA' },
+    { value: 'coral-malla', kind: 'mesh', name: 'Coral', day: ['#FDE68A', '#FF7E67', '#FF7A7A', '#7F1D3D'], night: ['#6E4A1E', '#6E2A30', '#38142E', '#160812'], barDay: '#FF7A7A', barNight: '#38142E', accentDay: '#D64550', accentNight: '#FF9E8A' },
+    { value: 'oceano-malla', kind: 'mesh', name: 'Océano', day: ['#A7F3D0', '#38BDF8', '#14B8A6', '#0B3B5E'], night: ['#14532D', '#164E63', '#0B2E42', '#04141F'], barDay: '#14B8A6', barNight: '#0B2E42', accentDay: '#0A7C6E', accentNight: '#2BB3A3' },
+    { value: 'noche-malla', kind: 'mesh', name: 'Noche', day: ['#F9A8D4', '#818CF8', '#312E81', '#111827'], night: ['#5E2440', '#2E1065', '#1B0B40', '#030712'], barDay: '#312E81', barNight: '#1B0B40', accentDay: '#4F46E5', accentNight: '#A5B4FC' },
 ]
 
 /** Colores para los iconos de letras. */

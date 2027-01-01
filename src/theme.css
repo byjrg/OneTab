@@ -114,11 +114,21 @@
     color-scheme: dark;
 }
 
-/* Fondos en degradado: la tarjeta sigue siendo la sólida de siempre, solo que teñida
-   con el propio fondo para sentarse bien encima. Nada de cristal en la capa de contenido.
+/* Malla: manchas de luz en las esquinas sobre la base, como los degradados de archivo
+   pero estáticos. La cuarta parada es la profundidad de abajo. */
+:root[data-wallpaper-kind='mesh'] {
+    --bg-grad:
+        radial-gradient(120% 90% at 15% 0%, var(--grad-a) 0%, transparent 55%),
+        radial-gradient(120% 90% at 92% 18%, var(--grad-b) 0%, transparent 55%),
+        radial-gradient(145% 115% at 50% 112%, var(--grad-d, var(--grad-c)) 0%, transparent 62%),
+        linear-gradient(165deg, var(--grad-c), var(--grad-d, var(--grad-c)));
+}
+/* Fondos en degradado y malla: la tarjeta se tiñe con el fondo y deja pasar un 12 %,
+   con desenfoque detrás, para que el fondo respire sin tocar la lectura.
    Los sólidos suaves no necesitan nada de esto: la tarjeta clásica ya se sienta encima. */
-:root[data-wallpaper-kind='gradient'] {
-    --surface: color-mix(in srgb, var(--grad-a) 14%, #fff);
+:root[data-wallpaper-kind='gradient'],
+:root[data-wallpaper-kind='mesh'] {
+    --surface: color-mix(in srgb, color-mix(in srgb, var(--grad-a) 14%, #fff) 88%, transparent);
     --shadow: 0 12px 30px rgba(10, 20, 60, 0.22);
     --on-bg: #fff;
     --on-bg-soft: rgba(255, 255, 255, 0.88);
@@ -128,7 +138,7 @@
 /* De noche, cualquier fondo que no sea el Clásico tiñe la tarjeta con su propio color,
    para que el azul marino de siempre no desentone sobre un fondo ciruela o marrón. */
 :root[data-theme='dark'][data-wallpaper]:not([data-wallpaper='clasico']) {
-    --surface: color-mix(in srgb, var(--grad-b) 60%, #0B0F16);
+    --surface: color-mix(in srgb, color-mix(in srgb, var(--grad-b) 60%, #0B0F16) 88%, transparent);
     --shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
     --on-bg: var(--text);
     --on-bg-soft: var(--soft);

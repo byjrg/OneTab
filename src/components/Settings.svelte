@@ -94,6 +94,7 @@
                 <div class="seg" role="radiogroup" aria-label="Tipo de fondo" use:radioGroup>
                     <button type="button" role="radio" aria-checked={shownKind === 'solid'} onclick={() => (wallpaperKind = 'solid')}>Sólido</button>
                     <button type="button" role="radio" aria-checked={shownKind === 'gradient'} onclick={() => (wallpaperKind = 'gradient')}>Degradado</button>
+                    <button type="button" role="radio" aria-checked={shownKind === 'mesh'} onclick={() => (wallpaperKind = 'mesh')}>Malla</button>
                 </div>
                 <div class="wallpapers" role="radiogroup" aria-label="Fondo de pantalla" use:radioGroup>
                     {#each WALLPAPERS.filter((w) => w.kind === shownKind) as wp (wp.value)}

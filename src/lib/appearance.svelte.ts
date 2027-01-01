@@ -56,6 +56,7 @@ export function useAppearance(popup = false) {
         root.style.setProperty('--grad-a', stops[0])
         root.style.setProperty('--grad-b', stops[1])
         root.style.setProperty('--grad-c', stops[2])
+        root.style.setProperty('--grad-d', stops[3] ?? stops[2])
         const accent = db.settings.accentAuto ? (dark ? wp.accentNight : wp.accentDay) : db.settings.accent
         root.style.setProperty('--accent', accent)
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? wp.barNight : wp.barDay)

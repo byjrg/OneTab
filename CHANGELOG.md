@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 5.4
+
+- Fondos de malla nuevos en Apariencia, junto a sólidos y degradados: Aurora, Coral, Océano y Noche, manchas de luz suaves y estáticas con su mitad de noche.
+- Con fondos en degradado o malla, la tarjeta deja pasar un 12 % del fondo con desenfoque detrás: se tiñe del fondo sin que la lectura se resienta.
+
 ## 5.3
 
 - Pulido de movimiento: al fijar un enlace en el dock, su icono vuela desde la rejilla hasta su hueco abajo, y al quitarlo vuelve volando a su sitio. Al cambiar de fondo de pantalla o de tema, el degradado se funde en lugar de saltar de golpe. Todo respeta «menos movimiento» del sistema.

@@ -37,7 +37,7 @@ export function sanitizeSettings(v: unknown): Settings {
     const s = defaultSettings()
     if (!isObj(v)) return s
     if (v.theme === 'system' || v.theme === 'light' || v.theme === 'dark') s.theme = v.theme
-    if (v.wallpaper === 'clasico' || v.wallpaper === 'arena' || v.wallpaper === 'rosa' || v.wallpaper === 'salvia' || v.wallpaper === 'lavanda' || v.wallpaper === 'humo' || v.wallpaper === 'azul' || v.wallpaper === 'oceano' || v.wallpaper === 'aurora' || v.wallpaper === 'atardecer' || v.wallpaper === 'bosque' || v.wallpaper === 'sakura' || v.wallpaper === 'ambar' || v.wallpaper === 'granate' || v.wallpaper === 'grafito' || v.wallpaper === 'bruma' || v.wallpaper === 'coral' || v.wallpaper === 'menta' || v.wallpaper === 'ultravioleta') {
+    if (v.wallpaper === 'clasico' || v.wallpaper === 'arena' || v.wallpaper === 'rosa' || v.wallpaper === 'salvia' || v.wallpaper === 'lavanda' || v.wallpaper === 'humo' || v.wallpaper === 'azul' || v.wallpaper === 'oceano' || v.wallpaper === 'aurora' || v.wallpaper === 'atardecer' || v.wallpaper === 'bosque' || v.wallpaper === 'sakura' || v.wallpaper === 'ambar' || v.wallpaper === 'granate' || v.wallpaper === 'grafito' || v.wallpaper === 'bruma' || v.wallpaper === 'coral' || v.wallpaper === 'menta' || v.wallpaper === 'ultravioleta' || v.wallpaper === 'aurora-malla' || v.wallpaper === 'coral-malla' || v.wallpaper === 'oceano-malla' || v.wallpaper === 'noche-malla') {
         s.wallpaper = v.wallpaper
     } else if (v.style === 'crystal' && (v.palette === 'azul' || v.palette === 'oceano' || v.palette === 'aurora' || v.palette === 'atardecer' || v.palette === 'bosque')) {
         // Migración desde CrystalOS (hasta la 5.0): quien lo usaba conserva su degradado como fondo, ya sobre el estilo Clásico.
