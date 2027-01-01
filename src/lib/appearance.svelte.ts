@@ -61,6 +61,9 @@ export function useAppearance(popup = false) {
         root.style.setProperty('--accent', accent)
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? wp.barNight : wp.barDay)
         if (!ui.ready) return
+        // La transición de fondo se arma tras el primer pintado, para que al abrir
+        // no anime desde el color inicial de la hoja de estilos.
+        requestAnimationFrame(() => (root.dataset.ready = '1'))
         try {
             localStorage.setItem('onetab-theme', dark ? 'dark' : 'light')
             localStorage.setItem('onetab-bg', stops[0])

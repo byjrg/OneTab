@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 5.8
+
+- Destello, segunda parte: la transición de fondo se arma tras el primer pintado; al abrir ya no anima desde el azul inicial hasta tu fondo.
+
 ## 5.7
 
 - Arreglo del destello: el fondo guardado también se aplica a la variable que pinta el body, que era la que tapaba el arranque con el azul del Clásico.

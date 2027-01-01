@@ -5,8 +5,12 @@
 @property --grad-a { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --grad-b { syntax: '<color>'; inherits: true; initial-value: transparent; }
 @property --grad-c { syntax: '<color>'; inherits: true; initial-value: transparent; }
-:root {
+:root[data-ready='1'] {
     transition: --grad-a 0.45s ease, --grad-b 0.45s ease, --grad-c 0.45s ease;
+}
+
+:root {
+
 }
 
 *,
