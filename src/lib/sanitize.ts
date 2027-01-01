@@ -44,7 +44,7 @@ export function sanitizeSettings(v: unknown): Settings {
     const s = defaultSettings()
     if (!isObj(v)) return s
     if (v.theme === 'system' || v.theme === 'light' || v.theme === 'dark') s.theme = v.theme
-    if (v.wallpaper === 'clasico' || v.wallpaper === 'arena' || v.wallpaper === 'rosa' || v.wallpaper === 'salvia' || v.wallpaper === 'lavanda' || v.wallpaper === 'humo') {
+    if (v.wallpaper === 'clasico' || v.wallpaper === 'arena' || v.wallpaper === 'rosa' || v.wallpaper === 'salvia' || v.wallpaper === 'lavanda' || v.wallpaper === 'humo' || v.wallpaper === 'periwinkle' || v.wallpaper === 'ignicion' || v.wallpaper === 'mantequilla' || v.wallpaper === 'oliva' || v.wallpaper === 'petroleo' || v.wallpaper === 'ciruela' || v.wallpaper === 'herbes' || v.wallpaper === 'acuatico' || v.wallpaper === 'coral') {
         s.wallpaper = v.wallpaper
     } else if (typeof v.wallpaper === 'string' && v.wallpaper in LEGACY_WALLPAPERS) {
         // Degradados y mallas retirados en la 5.5: cada uno cae en el sólido más cercano.

@@ -1,5 +1,10 @@
 # Registro de cambios
 
+## 5.6
+
+- Nueve fondos sólidos nuevos de paletas de X: Periwinkle, Ignición, Mantequilla, Oliva, Petróleo, Ciruela, Herbes, Acuático y Coral, cada uno con su acento y su mitad de noche. Quince en total.
+- Sin destello al abrir: el fondo y el acento guardados se pintan antes del primer fotograma.
+
 ## 5.5
 
 - Fondos de pantalla solo sólidos: fuera los degradados y las mallas. Quien tuviera uno puesto cae en el sólido más cercano al actualizar, y la tarjeta vuelve a ser opaca.

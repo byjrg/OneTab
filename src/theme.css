@@ -132,3 +132,11 @@
 :root[data-theme='dark'][data-wallpaper-kind='solid']:not([data-wallpaper='clasico']) {
     --on-bg-dashed: var(--dashed);
 }
+
+/* Herbes es oscuro también de día: el texto sobre el fondo va en blanco. */
+:root[data-theme='light'][data-wallpaper='herbes'] {
+    --on-bg: #fff;
+    --on-bg-soft: rgba(255, 255, 255, 0.88);
+    --on-bg-action: #fff;
+    --on-bg-dashed: rgba(255, 255, 255, 0.7);
+}

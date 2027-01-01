@@ -62,6 +62,7 @@ export function useAppearance(popup = false) {
         if (!ui.ready) return
         try {
             localStorage.setItem('onetab-theme', dark ? 'dark' : 'light')
+            localStorage.setItem('onetab-bg', stops[0])
             localStorage.setItem('onetab-wallpaper', db.settings.wallpaper)
             localStorage.removeItem('onetab-style')
             localStorage.removeItem('onetab-palette')

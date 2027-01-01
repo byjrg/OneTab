@@ -42,7 +42,10 @@ export interface Group {
 
 export type Theme = 'system' | 'light' | 'dark'
 /** Fondos de pantalla predefinidos, solo sólidos, cada uno con su mitad de día y su mitad de noche. No hay foto propia. */
-export type Wallpaper = 'clasico' | 'arena' | 'rosa' | 'salvia' | 'lavanda' | 'humo'
+export type Wallpaper =
+    | 'clasico' | 'arena' | 'rosa' | 'salvia' | 'lavanda' | 'humo'
+    | 'periwinkle' | 'ignicion' | 'mantequilla' | 'oliva' | 'petroleo' | 'ciruela'
+    | 'herbes' | 'acuatico' | 'coral'
 export type IconShape = 'oneui' | 'ios' | 'pixel'
 export type GroupTitle = 'bar' | 'band' | 'line'
 export type FontWeight = 400 | 500 | 700

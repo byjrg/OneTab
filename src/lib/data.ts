@@ -26,6 +26,15 @@ export const WALLPAPERS: {
     { value: 'salvia', name: 'Salvia', day: ['#DDEBD9', '#DDEBD9', '#DDEBD9'], night: ['#12241A', '#12241A', '#12241A'], barDay: '#DDEBD9', barNight: '#12241A', accentDay: '#2E7D32', accentNight: '#81C784' },
     { value: 'lavanda', name: 'Lavanda', day: ['#E4DEF7', '#E4DEF7', '#E4DEF7'], night: ['#1D1833', '#1D1833', '#1D1833'], barDay: '#E4DEF7', barNight: '#1D1833', accentDay: '#6D4AC8', accentNight: '#B39DDB' },
     { value: 'humo', name: 'Humo', day: ['#E5E7EB', '#E5E7EB', '#E5E7EB'], night: ['#15181D', '#15181D', '#15181D'], barDay: '#E5E7EB', barNight: '#15181D', accentDay: '#374151', accentNight: '#9CA3AF' },
+    { value: 'periwinkle', name: 'Periwinkle', day: ['#B6C4F6', '#B6C4F6', '#B6C4F6'], night: ['#1B2340', '#1B2340', '#1B2340'], barDay: '#B6C4F6', barNight: '#1B2340', accentDay: '#950314', accentNight: '#FF8A94' },
+    { value: 'ignicion', name: 'Ignición', day: ['#F3E9E2', '#F3E9E2', '#F3E9E2'], night: ['#2A1408', '#2A1408', '#2A1408'], barDay: '#F3E9E2', barNight: '#2A1408', accentDay: '#942702', accentNight: '#FF9A5C' },
+    { value: 'mantequilla', name: 'Mantequilla', day: ['#FFEFC0', '#FFEFC0', '#FFEFC0'], night: ['#2E2408', '#2E2408', '#2E2408'], barDay: '#FFEFC0', barNight: '#2E2408', accentDay: '#AB1D0B', accentNight: '#FFB35C' },
+    { value: 'oliva', name: 'Oliva', day: ['#E6E8D5', '#E6E8D5', '#E6E8D5'], night: ['#20240F', '#20240F', '#20240F'], barDay: '#E6E8D5', barNight: '#20240F', accentDay: '#5B6236', accentNight: '#C4CC8A' },
+    { value: 'petroleo', name: 'Petróleo', day: ['#D7E8EA', '#D7E8EA', '#D7E8EA'], night: ['#0B2429', '#0B2429', '#0B2429'], barDay: '#D7E8EA', barNight: '#0B2429', accentDay: '#0E5A63', accentNight: '#5CC8D6' },
+    { value: 'ciruela', name: 'Ciruela', day: ['#EFDCE8', '#EFDCE8', '#EFDCE8'], night: ['#2B1220', '#2B1220', '#2B1220'], barDay: '#EFDCE8', barNight: '#2B1220', accentDay: '#7A2E5A', accentNight: '#E58FC0' },
+    { value: 'herbes', name: 'Herbes', day: ['#3A5F49', '#3A5F49', '#3A5F49'], night: ['#14241B', '#14241B', '#14241B'], barDay: '#3A5F49', barNight: '#14241B', accentDay: '#2E7D5B', accentNight: '#99C1CC' },
+    { value: 'acuatico', name: 'Acuático', day: ['#99C1CC', '#99C1CC', '#99C1CC'], night: ['#16262C', '#16262C', '#16262C'], barDay: '#99C1CC', barNight: '#16262C', accentDay: '#3A5F49', accentNight: '#8FD0B8' },
+    { value: 'coral', name: 'Coral', day: ['#FBE0D8', '#FBE0D8', '#FBE0D8'], night: ['#2E1712', '#2E1712', '#2E1712'], barDay: '#FBE0D8', barNight: '#2E1712', accentDay: '#D64550', accentNight: '#FF9A8A' },
 ]
 
 /** Colores para los iconos de letras. */
