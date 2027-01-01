@@ -46,6 +46,9 @@ export function useAppearance(popup = false) {
     })
 
     $effect(() => {
+        // Hasta leer los datos guardados no se toca la apariencia: montar con los
+        // ajustes de fábrica pintaba el fondo Clásico encima del arranque (destello azul).
+        if (!ui.ready) return
         const dark = db.settings.theme === 'dark' || (db.settings.theme === 'system' && systemDark)
         const root = document.documentElement
         root.dataset.theme = dark ? 'dark' : 'light'
@@ -53,6 +56,7 @@ export function useAppearance(popup = false) {
         root.dataset.wallpaper = wp.value
         root.dataset.wallpaperKind = 'solid'
         const stops = dark ? wp.night : wp.day
+        root.style.background = stops[0]
         root.style.setProperty('--bg', stops[0])
         root.style.setProperty('--grad-a', stops[0])
         root.style.setProperty('--grad-b', stops[1])
@@ -60,12 +64,12 @@ export function useAppearance(popup = false) {
         const accent = db.settings.accentAuto ? (dark ? wp.accentNight : wp.accentDay) : db.settings.accent
         root.style.setProperty('--accent', accent)
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? wp.barNight : wp.barDay)
-        if (!ui.ready) return
-        // La transición de fondo se arma tras el primer pintado, para que al abrir
+        // La transición de fondo se arma tras dos fotogramas, para que al abrir
         // no anime desde el color inicial de la hoja de estilos.
-        requestAnimationFrame(() => (root.dataset.ready = '1'))
+        requestAnimationFrame(() => requestAnimationFrame(() => (root.dataset.ready = '1')))
         try {
             localStorage.setItem('onetab-theme', dark ? 'dark' : 'light')
+            localStorage.setItem('onetab-mode', db.settings.theme)
             localStorage.setItem('onetab-bg', stops[0])
             localStorage.setItem('onetab-wallpaper', db.settings.wallpaper)
             localStorage.removeItem('onetab-style')
@@ -78,6 +82,7 @@ export function useAppearance(popup = false) {
 
     // Fuente: solo se carga la elegida.
     $effect(() => {
+        if (!ui.ready) return
         const { id, weight, custom } = db.settings.font
         const root = document.documentElement
         root.style.setProperty('--font', cssFamily(id, custom))
@@ -122,7 +127,8 @@ export function earlyTheme(popup = false) {
         const wp = WALLPAPERS.find((w) => w.value === wallpaper) ?? WALLPAPERS[0]!
         document.documentElement.dataset.wallpaper = wp.value
         document.documentElement.dataset.wallpaperKind = 'solid'
-        const stops = theme === 'dark' ? wp.night : wp.day
+        const stops = document.documentElement.dataset.theme === 'dark' ? wp.night : wp.day
+        document.documentElement.style.setProperty('--bg', stops[0])
         document.documentElement.style.setProperty('--grad-a', stops[0])
         document.documentElement.style.setProperty('--grad-b', stops[1])
         document.documentElement.style.setProperty('--grad-c', stops[2])

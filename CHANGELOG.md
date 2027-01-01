@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 5.9
+
+- Destello, causa raíz: la apariencia ya no se aplica hasta leer los datos guardados. Al montar con los ajustes de fábrica se pintaba el fondo Clásico encima del arranque. Misma guarda para la fuente, barra del navegador con tu color desde el primer fotograma y modo Sistema resuelto al arrancar.
+
 ## 5.8
 
 - Destello, segunda parte: la transición de fondo se arma tras el primer pintado; al abrir ya no anima desde el azul inicial hasta tu fondo.

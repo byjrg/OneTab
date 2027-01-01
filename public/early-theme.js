@@ -19,8 +19,17 @@
             acuatico: ['#99C1CC', '#16262C'],
             coral: ['#FBE0D8', '#2E1712'],
         }
+        var mode = localStorage.getItem('onetab-mode')
         var theme = localStorage.getItem('onetab-theme')
-        var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        var dark =
+            mode === 'dark' ||
+            (mode === 'system'
+                ? matchMedia('(prefers-color-scheme: dark)').matches
+                : mode === 'light'
+                  ? false
+                  : theme
+                    ? theme === 'dark'
+                    : matchMedia('(prefers-color-scheme: dark)').matches)
         var saved = localStorage.getItem('onetab-bg')
         var pair = solids[localStorage.getItem('onetab-wallpaper')] || solids.clasico
         var bg = saved || pair[dark ? 1 : 0]
@@ -31,6 +40,8 @@
         root.style.setProperty('--grad-a', bg)
         root.style.setProperty('--grad-b', bg)
         root.style.setProperty('--grad-c', bg)
+        var meta = document.querySelector('meta[name="theme-color"]')
+        if (meta) meta.setAttribute('content', bg)
         var accent = localStorage.getItem('onetab-accent')
         if (accent) root.style.setProperty('--accent', accent)
     } catch (e) {

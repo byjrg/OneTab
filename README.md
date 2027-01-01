@@ -1,4 +1,4 @@
-# OneTab 5.8
+# OneTab 5.9
 
 <img src="public/icon/onetab.svg" width="96" alt="Logotipo de OneTab">
 
